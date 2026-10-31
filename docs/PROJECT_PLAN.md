@@ -73,7 +73,7 @@ Avoids strapping pins GPIO2/8/9 (GPIO8 = on-board LED, GPIO9 = BOOT) and USB GPI
 Power: LD2410 → 5 V; everything else → 3V3. Details in [`wiring.md`](wiring.md).
 
 ## 6. Pressure compensation (Q12 explained)
-The SCD40's NDIR CO₂ reading depends on ambient pressure (~0.13 % of reading per hPa). Weather swings of ±20–30 hPa mean roughly **±3–4 % error (≈ ±30–40 ppm at 1000 ppm)**; altitude matters more (≈ 1 % per 100 m). For ventilation control that is negligible, so v1 uses a fixed **altitude setting** (`altitude_m` substitution). Cheap upgrade without hardware: feed a Home Assistant weather-pressure entity into the SCD40's `ambient_pressure_compensation_source`. A BMP280 inside the warm housing is the least attractive option.
+The SCD40's NDIR CO₂ reading depends on ambient pressure (~0.13 % of reading per hPa). Weather swings of ±20–30 hPa mean roughly **±3–4 % error (≈ ±30–40 ppm at 1000 ppm)**; altitude matters more (≈ 12 hPa ≈ 1.5 % per 100 m, handled by the fixed altitude setting); the SCD40's own accuracy spec is already about ±(40 ppm + 5 %). For ventilation control that is negligible, so v1 uses a fixed **altitude setting** (`altitude_m` substitution). Cheap upgrade without hardware: feed a Home Assistant weather-pressure entity into the SCD40's `ambient_pressure_compensation_source`. A BMP280 (pressure only) is the only sensor that would make sense; a BME280 adds humidity/temperature that would be wrong inside a warm housing. Not needed.
 
 ## 7. Firmware
 - Layout: `esphome/sniffy.yaml` + `esphome/packages/{board,connectivity,base,sensors,presence,display}`.

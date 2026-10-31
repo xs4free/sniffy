@@ -32,6 +32,7 @@ Last updated: 2026-10-31
 | D21 | Repo layout: `esphome/ hardware/ docs/ BOM.md`; issues on GitHub; roadmap items added later | active | Owner |
 | D22 | Validation: compare CO₂ with an Aranet4 (optional); goal: ventilation need + WTW/HRV automation in HA | active | Owner |
 | D23 | v1 done = all values in HA, display shows at least CO₂, housing prints and assembles, 7-day stable | active | Owner |
+| D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
 | ~~D2a~~ | ~~Solder wires directly to the ESP32-C3~~ | rejected (D2/D19) | owner does not want soldering |
@@ -52,7 +53,7 @@ Last updated: 2026-10-31
 ## Open items
 | ID | Item | Notes |
 |---|---|---|
-| O1 | **Shared nets with dupont** | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
+| O1 | ~~**Shared nets with dupont**~~ → resolved by D24; remaining: reserve space in the housing | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
 
 ## History (what was asked → what changed)
 1. **Initial grill** (32 questions) → scope, wiring plan, display/refresh/offline behaviour, security, CAD, licence, BOM, v1 definition (D2–D23 in first form).
@@ -63,6 +64,7 @@ Last updated: 2026-10-31
 6. **Round 6:** the 2×4 display header is **not used**; the display is wired through its small white connector with a cable ending in 8 dupont connectors (D6b); panel 59.2 mm at the left edge, active area starts ~6 mm from the left (D6); centred window kept (D6c) → display module offset recalculated (5.7 mm), display-side connector stack reduced from 16.5 mm to 9 mm.
 7. **Round 7:** owner verified the display connector: on the back, 26 mm from the edge (back view), cable leaves towards the display side; module thickness 3.1 mm, connector adds 3 mm → model updated (cable runs over the back of the module, no clash; previous right-edge risk resolved).
 8. **Round 8:** images refreshed; a render with component models was requested. No redistributable 3D models were found (candidate repos have no licence or no model files), so simplified preview models were built from public dimensions (`SNIFFY_PREVIEW_DIR` export in `build_housing.py`, renderer in `hardware/tools/render_docs.py`). Building the illustration exposed open item O1.
+9. **Round 9:** splitter will be home-made from soldered male pin headers (D24). Pressure sensor question answered: not needed (D8 confirmed; altitude figure in the plan corrected to ~1.5 % per 100 m).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
