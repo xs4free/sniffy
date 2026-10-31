@@ -52,11 +52,12 @@ P = dict(
     # vents
     slot=1.6, slot_pitch=3.6,
     # SCD40 chamber: divider plate above the sensor, wire slot for its 4 dupont wires
-    div_z=26.0, div_t=1.6, div_y0=5.7, div_groove=1.0, div_fit=0.15,   # removable divider plate, slides in from the back
+    div_z=26.0, div_t=1.6, div_y0=5.7, div_fit=0.15,   # removable divider plate, slides in from the back
+    rail_d=2.0, rail_t=1.2,                           # guide rails on the inner wall (above + below the divider); the wall itself stays solid
     div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0,            # wire notch (open to the back edge)
     side_rows=5, side_z0=7.5, side_y0=19.5, side_y1=26.5,         # SCD40 chamber slots in the side walls (behind the stand arms)
     # snap fit
-    tongue_len=10.0, tongue_h=24.0, tongue_t=1.6, bump=0.8, tongue_dz=3.0,   # tongues sit above the divider
+    tongue_len=10.0, tongue_h=24.0, tongue_t=1.6, bump=0.8, tongue_dz=3.5,   # tongues sit above the divider rails
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
     pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, pin_len=4.5, hole_clear=0.3,
     boss_r=4.5, boss_t=3.0,
@@ -183,6 +184,11 @@ for s in (-1, 1):
     xi = s * inner_x
     xa, xb = sorted((xi + s * 0.05, xi - s * boss_t))
     ribs.append(box(xa, xb, pivot_y - boss_r, pivot_y + boss_r, pivot_z - boss_r, pivot_z + boss_r))
+# divider guide rails: two small ribs per side wall (above and below the divider), open to the back
+for s_ in (-1, 1):
+    xa, xb = sorted((s_ * (inner_x + 0.05), s_ * (inner_x - rail_d)))
+    ribs.append(box(xa, xb, div_y0 - 0.2, Ds, div_z - div_fit - rail_t, div_z - div_fit))
+    ribs.append(box(xa, xb, div_y0 - 0.2, Ds, div_z + div_t + div_fit, div_z + div_t + div_fit + rail_t))
 shell = fuse_all(shell, ribs)
 
 cuts = []
@@ -193,10 +199,6 @@ cuts.append(box(-(act_w + 2 * win_margin) / 2, (act_w + 2 * win_margin) / 2, -1,
 cuts.append(box(radar_x - 10, radar_x + 10, radar_skin, t_front + 0.6, strip_zc - 7, strip_zc + 7))
 # light window: blind pocket from inside, leaves bh_skin of (translucent white) plastic
 cuts.append(cyl_y(bh_x, strip_zc, bh_win_d / 2, bh_skin, t_front + 0.6))
-# divider grooves in both side walls (blind in front, open to the back so the plate slides in)
-for s in (-1, 1):
-    xa, xb = sorted((s * (inner_x - 0.05), s * (inner_x + div_groove)))
-    cuts.append(box(xa, xb, div_y0 - 0.2, Ds + 0.1, div_z - div_fit, div_z + div_t + div_fit))
 # SCD40 chamber ventilation slots in the side walls (rear part only: the stand arms cover y = 2..18)
 for i in range(side_rows):
     z0 = side_z0 + i * slot_pitch
@@ -251,8 +253,8 @@ ccuts.append(box(usb_xc - 4.5, usb_xc + 4.5, Ds - 0.1, D + 0.1, esp_zc - 7.5, es
 cover = cut_all(cover, ccuts).removeSplitter()
 
 # ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
-# Plate that slides into the side-wall grooves from the back (cover removed); the back cover holds it in place.
-div_half = inner_x + div_groove - 0.2
+# Plate that slides between the guide rails from the back (cover removed); the back cover holds it in place.
+div_half = inner_x - 0.2
 divider = box(-div_half, div_half, div_y0, Ds - 0.2, div_z, div_z + div_t)
 divider = divider.cut(box(div_slot_x0, div_slot_x1, div_slot_y0, Ds + 1, div_z - 0.1, div_z + div_t + 0.1)).removeSplitter()   # wire notch
 
@@ -418,6 +420,15 @@ for s in (-1, 1):
         if overlap(soft, boss) > 0.5:
             report.append("pivot boss (%+d) x %s wire-bend zone: CHECK" % (s, n))
 
+# divider slide-in path: the plate enters from the back (cover removed) and travels along -Y to its seat
+blocked = []
+for dy in (30, 24, 18, 12, 6, 3, 0):
+    d = divider.copy()
+    d.translate(V(0, dy, 0))
+    v = overlap(d, shell) + sum(overlap(d, m) for m in mock.values()) + sum(overlap(d, h) for _, (h, _) in wires.values())
+    if v > 0.5:
+        blocked.append(dy)
+report.append("DIVIDER slide-in path (offsets 30..0 mm from the seat): %s" % ("clear" if not blocked else "BLOCKED at %s" % blocked))
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3
 items = [(shell.Volume * rho, cm(shell)), (cover.Volume * rho, cm(cover)), (divider.Volume * rho, cm(divider))]
