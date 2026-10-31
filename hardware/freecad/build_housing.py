@@ -78,6 +78,9 @@ P = dict(
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
     pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, hole_clear=0.3,
     pin_head_r=4.5, pin_head_t=1.2, pin_press=0.05,   # separate pivot pins (printed upright): press fit in the arm, turn in the body
+    det_r=7.0, det_step=10.0, det_range=40.0,          # tilt detents: ring of radial V-grooves in the body side walls ...
+    det_w=1.2, det_depth=0.4, det_len=2.2,
+    nub_w=1.0, nub_h=0.35,                             # ... and 2 radial V-ridges on each arm (above + below the pin)
     boss_r=4.5, boss_t=3.0,
     arm_t=3.2, arm_w=16.0, base_d=96.0, base_t=6.0,
     stud_r=4.0, stud_wall=1.5, stud_slot=1.8, head_over=0.6, head_h=1.6,   # swivel: hollow slotted snap stud on the base
@@ -164,6 +167,22 @@ def cm(sh):
 
 def overlap(a, b):
     return a.common(b).Volume
+
+def radial_v(cy, cz, theta, r, length, width, height, x_face, xdir):
+    """V-shaped radial prism on a side face (x = x_face): base on the face, apex `height` towards xdir, centred at
+    radius r and polar angle theta (deg, in the y-z plane around (cy, cz), measured from +y towards +z), `length` long
+    radially. The base starts 0.05 behind the face so cuts/fuses are clean."""
+    t_ = math.radians(theta)
+    uy, uz = math.cos(t_), math.sin(t_)
+    ty, tz = -uz, uy
+    c0y, c0z = cy + uy * (r - length / 2), cz + uz * (r - length / 2)
+    xb = x_face - xdir * 0.05
+    wb = width / 2 + 0.05 * width / (2 * height)
+    pts = [V(xb, c0y - ty * wb, c0z - tz * wb), V(xb, c0y + ty * wb, c0z + tz * wb), V(x_face + xdir * height, c0y, c0z)]
+    tri = Part.Face(Part.makePolygon(pts + [pts[0]]))
+    return tri.extrude(V(0, uy * length, uz * length))
+
+DET_ANGLES = [a_ for a_ in range(-int(det_range), int(det_range) + 1, int(det_step))]
 
 # ----------------------------------------------------------------------------- derived values
 inner_x = W / 2 - wall                         # inner face of the side walls
@@ -301,6 +320,12 @@ for s_ in (-1, 1):                                                              
     cuts.append(box(xa, xb, g_y0, g_y1, H / 2 + tongue_dz - tongue_h / 2 - 0.5, H / 2 + tongue_dz + tongue_h / 2 + 0.5))
 cuts.append(box(snap_top_x[0] - 0.5, snap_top_x[1] + 0.5, g_y0, g_y1, H - wall - 0.05, H - wall + 0.9))   # top
 cuts.append(box(snap_bot_x[0] - 0.5, snap_bot_x[1] + 0.5, g_y0, g_y1, wall - 0.9, wall + 0.05))           # bottom
+# tilt detents: radial V-grooves in the outer side walls around the pivot (hidden under the arms). The arm ridges sit at
+# 270 deg (below the pin) and 90 deg (above); at tilt angle a a groove at 270 - a / 90 - a lines up -> one click per det_step.
+for s in (-1, 1):
+    for a_ in DET_ANGLES:
+        for base_ in (270, 90):
+            cuts.append(radial_v(pivot_y, pivot_z, base_ - a_, det_r, det_len, det_w, det_depth, s * W / 2, -s))
 # pivot holes (blind, from the outside)
 for s in (-1, 1):
     xo = s * (W / 2)
@@ -483,12 +508,17 @@ divider = divider.cut(box(div_slot_x0, div_slot_x1, div_slot_y0, Ds + 1, div_z -
 pz = gap_bottom + pivot_z                      # pivot height above the yoke plate top (z = 0)
 swivel_y = pivot_y                             # swivel axis (centre of the yoke plate and the base)
 
-def make_yoke(arm_in):
+def arm_nubs(arm_in, cz):
+    return [radial_v(pivot_y, cz, ang_, det_r, det_len - 0.4, nub_w, nub_h, s_ * arm_in, -s_) for s_ in (-1, 1) for ang_ in (270, 90)]
+
+def make_yoke(arm_in, nubs=True):
     parts = [box(-arm_in - arm_t, arm_in + arm_t, pivot_y - arm_w / 2, pivot_y + arm_w / 2, -5, 0)]
     for s_ in (-1, 1):
         xa, xb = sorted((s_ * arm_in, s_ * (arm_in + arm_t)))
         parts.append(box(xa, xb, pivot_y - arm_w / 2, pivot_y + arm_w / 2, -0.05, pz))
         parts.append(cyl_x(pivot_y, pz, arm_w / 2, xa, xb))
+    if nubs:
+        parts += arm_nubs(arm_in, pz)
     y = fuse_all(parts[0], parts[1:])
     for s_ in (-1, 1):                                                         # pin holes (press fit for the pins)
         xa, xb = sorted((s_ * (arm_in - 0.1), s_ * (arm_in + arm_t + 0.1)))
@@ -498,7 +528,8 @@ def make_yoke(arm_in):
     return y.removeSplitter()
 
 yoke = make_yoke(W / 2 - arm_preload)          # printed: arms press on the body with arm_preload per side (tilt friction)
-yoke_nom = make_yoke(W / 2 + 0.3)              # nominal, used for fit/tilt checks
+yoke_nom = make_yoke(W / 2 + 0.3)              # nominal, used for fit checks
+yoke_clear = make_yoke(W / 2 + 0.3, nubs=False)  # tilt clearance sweep (the arms flex over the detent ridges)
 
 def make_pin(side, arm_in):
     """pivot pin at its assembled position: head on the outside of the arm, shaft through the arm into the body's blind hole"""
@@ -530,12 +561,14 @@ base = base.cut(box(-stud_r - 2, stud_r + 2, swivel_y - stud_slot / 2, swivel_y 
 # ----------------------------------------------------------------------------- ACCESSORIES
 # Wall bracket (body frame, no stand): back plate on the wall + 2 horizontal arms to the same pivot holes and pins.
 wb_y0 = D + wall_gap                                    # plate front face
-def make_wall_bracket(arm_in):
+def make_wall_bracket(arm_in, nubs=True):
     parts = [box(-arm_in - arm_t, arm_in + arm_t, wb_y0, wb_y0 + wplate_t, pivot_z - arm_w / 2, pivot_z + arm_w / 2)]
     for s_ in (-1, 1):
         xa, xb = sorted((s_ * arm_in, s_ * (arm_in + arm_t)))
         parts.append(box(xa, xb, pivot_y, wb_y0 + 0.05, pivot_z - arm_w / 2, pivot_z + arm_w / 2))
         parts.append(cyl_x(pivot_y, pivot_z, arm_w / 2, xa, xb))
+    if nubs:
+        parts += arm_nubs(arm_in, pivot_z)
     wb = fuse_all(parts[0], parts[1:])
     for s_ in (-1, 1):
         xa, xb = sorted((s_ * (arm_in - 0.1), s_ * (arm_in + arm_t + 0.1)))
@@ -546,6 +579,7 @@ def make_wall_bracket(arm_in):
     return wb.removeSplitter()
 wall_bracket = make_wall_bracket(W / 2 - arm_preload)
 wall_bracket_nom = make_wall_bracket(W / 2 + 0.3)
+wall_bracket_clear = make_wall_bracket(W / 2 + 0.3, nubs=False)
 wall_pins = [p.copy() for p in pins_nom]
 for p in wall_pins:
     p.translate(V(0, 0, pivot_z - pz))                                                # same pins, at the wall-mount pivot height
@@ -642,7 +676,7 @@ for n, s in (("yoke", yoke_nom), ("base", base), ("pins", pins_nom[0].fuse(pins_
         report.append("INTERFERENCE %-5s x %-5s = %.3f mm3 %s" % (n, pn, v, "OK" if v < 0.5 else "<-- CHECK"))
 
 # tilt sweep: rotate the body about the pivot axis (parallel to X)
-standing = yoke_nom.fuse(base).fuse(pins_nom[0]).fuse(pins_nom[1])
+standing = yoke_clear.fuse(base).fuse(pins_nom[0]).fuse(pins_nom[1])
 body = shell_up.fuse(cover_up)
 free = []
 for ang in range(-40, 41, 5):
@@ -804,7 +838,7 @@ for ang in (-40, 40):                                       # the clip sits outs
 body0 = shell.fuse(cover)
 v_ = overlap(wall_bracket_nom, body0) + sum(overlap(p, body0) for p in wall_pins)
 report.append("INTERFERENCE wall bracket x body = %.3f mm3 %s" % (v_, "OK" if v_ < 0.5 else "<-- CHECK"))
-wall_set = wall_bracket_nom.fuse(wall_pins[0]).fuse(wall_pins[1])
+wall_set = wall_bracket_clear.fuse(wall_pins[0]).fuse(wall_pins[1])
 wfree = []
 for ang in range(-40, 41, 5):
     b = body0.copy()
@@ -829,6 +863,25 @@ path_clear("bh1750", mock["bh1750"], (1, 0, 0), (44, 40, 32, 24, 16, 8, 4, 0))  
 path_clear("radar", mock["radar"], (0, 1, 0), (24, 18, 12, 6, 3, 0), extra=(mock["bh1750"],))        # pushed in from the back
 
 # Printability (supports, bridges, overhangs) is checked on the exported STLs by hardware/tools/check_printability.py
+
+# DETENT checks: ridges at the assembled arm position (arm face on the body side, x = W/2) must sit free in a groove at every
+# click and must ride over a ridge half-way between clicks (that is the click). Holding torque from the arm preload.
+_n = arm_nubs(W / 2, gap_bottom + pivot_z)
+nubs_on_body = fuse_all(_n[0], _n[1:])
+seated, between = [], []
+for a_ in DET_ANGLES + [a_ + det_step / 2 for a_ in DET_ANGLES[:-1]]:
+    b_ = shell_up.copy()
+    b_.rotate(V(0, pivot_y, gap_bottom + pivot_z), V(1, 0, 0), a_)
+    v_ = overlap(b_, nubs_on_body)
+    (seated if a_ in DET_ANGLES else between).append((a_, v_))
+ok_seat = all(v < 0.01 for _, v in seated)
+ok_click = all(v > 0.02 for _, v in between)
+flank = math.atan(2 * det_depth / det_w)
+F_arm = 3 * 2000.0 * (arm_w * arm_t ** 3 / 12.0) * arm_preload / (pz ** 3)
+T_hold = 2 * F_arm * math.tan(flank + math.atan(0.35)) * det_r
+report.append("DETENT %d clicks every %.0f deg (%+d..%+d): ridges seated free at every click: %s; ride over a ridge between clicks: %s"
+              % (len(DET_ANGLES), det_step, DET_ANGLES[0], DET_ANGLES[-1], "yes" if ok_seat else "NO <-- CHECK", "yes" if ok_click else "NO <-- CHECK"))
+report.append("DETENT holding torque ~%.0f N*mm (vs ~3 N*mm needed at 40 deg); extra arm flex per click %.2f mm" % (T_hold, nub_h))
 
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3
@@ -915,6 +968,16 @@ def export(name, shape, rot, shift):
     Mesh.export([o], os.path.join(stl_dir, name + ".stl"))
     App.closeDocument(tmp.Name)
     report.append("STL %-22s bbox %.1f x %.1f x %.1f mm" % (name, bb.XLength, bb.YLength, bb.ZLength))
+
+# geometry the doc renderer needs (hardware/tools/render_docs.py), body frame, mm
+import json as _json
+_json.dump({
+    "display_active": {"x0": -act_w / 2, "x1": act_w / 2, "z0": disp_zc - act_h / 2, "z1": disp_zc + act_h / 2, "y": panel_y0},
+    "display_window": {"x0": -(act_w + 2 * win_margin) / 2, "x1": (act_w + 2 * win_margin) / 2,
+                       "z0": disp_zc - (act_h + 2 * win_margin) / 2, "z1": disp_zc + (act_h + 2 * win_margin) / 2},
+    "D": D, "body_lift": gap_bottom, "yoke_back_y": pivot_y + arm_w / 2, "base_shift": 5 + base_t,
+    "clip_z": clip_z, "wall_bracket_shift": pivot_z - arm_w / 2,
+}, open(os.path.join(here, "render_meta.json"), "w"), indent=1)
 
 export("sniffy_front_shell", shell, 90, (0, 0, 0))
 export("sniffy_back_cover", cover, -90, (0, 0, D))

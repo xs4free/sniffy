@@ -45,7 +45,7 @@ Alternatively compile in the ESPHome Builder and flash the binary with <https://
 ## Housing (v0.2, not yet printed)
 ![Sniffy housing v0.2](docs/images/housing-front.png)
 
-White shell + back cover that **snap together (no screws, no glue, re-openable)**, rear cable exit, chimney airflow, tilt/swivel stand or **wall bracket**, cable clip. **All 6 parts print without supports** (≈ 9 h total, verified with PrusaSlicer and a layer-by-layer check). Details: [docs/enclosure.md](docs/enclosure.md), source: [hardware/](hardware/).
+White shell + back cover that **snap together (no screws, no glue, re-openable)**, rear cable exit, chimney airflow, tilt/swivel stand with **10° click positions** or **wall bracket**, cable clip. **All 6 parts print without supports** (≈ 9 h total, verified with PrusaSlicer and a layer-by-layer check). Details: [docs/enclosure.md](docs/enclosure.md), source: [hardware/](hardware/).
 
 ## Repository layout
 ```

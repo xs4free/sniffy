@@ -33,6 +33,8 @@ Display outline, active area and FPC position (calipers), ESP32-C3 SuperMini (ke
 ![on its stand](images/housing-stand.png)
 ![inside, seen from the back (mirrored): radar tray, BH1750 rails, ESP32 rails/lips, display pocket, SCD40 posts with print gussets](images/housing-inside.png)
 
+The renders show the e-paper with typical content (`docs/images/display-example.png`, drawn like the firmware layout).
+
 Status: **modelled and collision-checked, not printed.** Values marked *assumed* are in [`DECISIONS.md`](DECISIONS.md) until measured.
 Changes vs v0.1: WeAct **2.13″** module, **dupont connectors on every module (ESP32 included)**, ESP32 moved to the right wall, body 94 × 76 × 30 mm.
 
@@ -105,8 +107,10 @@ Known limits: the BH1750's open (+X) end is locked by the stop clip (checked: `R
 - **Parts:** yoke (U-shaped, arms press on the body sides), **2 separate pivot pins** (head Ø9, shaft Ø5; press fit in the arm, the body turns on them), **base** with a hollow, 4-finger **snap stud** that clicks through the yoke plate (swivel).
 - **Assembly:** hold the yoke arms against the body sides (holes aligned), push a pin through each arm into the body's blind hole; click the yoke onto the base stud.
 - **Whole-stand tipping is not an issue:** combined centre of mass stays within ~2 mm of the base centre at any tilt (base radius 48 mm). Loads are ~1 N.
-- **Pivot friction:** the pivot sits at the centre of mass (weight torque ≈ 0–3 N·mm) and the arms press on the body sides with 1.0 mm preload (≈ 11 N·mm friction, ~4× margin at 40°). Arms only flex by the preload (~0.2 % strain), the snap fingers ~1.7 %.
-- Friction depends on PETG stiffness/creep and print quality: test, then tune `arm_preload`. If it creeps, add a spring washer under a pin head.
+- **Tilt clicks (detents):** the tilt clicks into **9 positions, every 10° from −40° to +40°**. Each arm has 2 small radial V-ridges on its inner face (above and below the pin); the body side walls have a ring of radial V-grooves around the pivot hole (hidden under the arms). The arm preload (1 mm) is the spring. Holding torque ≈ 57 N·mm vs ≈ 3 N·mm needed at 40° (friction alone gave ≈ 11 N·mm), so the tilt cannot creep. Checked: ridges sit free in a groove at every click and ride over a ridge between clicks. Same detents on the wall bracket.
+- **Why not ribs on the pins:** the pin turns in a rigid 5 mm hole in a solid boss, so nothing could flex for a rib to click; it would jam or wear, and FDM cannot print fine splines on a 5 mm pin. The face detents reuse the arm flex that is already there.
+- **Pivot:** at the centre of mass (weight torque ≈ 0–3 N·mm). Arms flex by the preload (~0.2 % strain) plus 0.35 mm per click; the snap fingers ~1.7 %.
+- Click feel depends on PETG stiffness and print quality: tune `nub_h` (ridge height) or `arm_preload` if the clicks are too hard/soft.
 - A stiff cable at the back can still move it. Keep the cable slack and route it along the base.
 
 ## Printing
@@ -128,7 +132,8 @@ Known limits: the BH1750's open (+X) end is locked by the stop clip (checked: `R
 Total ≈ 8 h 50 m for the desk version (times re-measured after the snap changes: shell ~3 h 49 m, base ~1 h 42 m, yoke ~55 m). Fits any bed ≥ 120 × 120 mm.
 
 ## Accessories
-![wall mount](images/housing-wallmount.png)
+![wall mount, front](images/housing-wallmount-front.png)
+![wall mount, back](images/housing-wallmount.png)
 - **Wall bracket** (`sniffy_wall_bracket.stl`): a back plate with 2 countersunk holes (Ø4.5, for 3.5–4 mm screws and plugs, 50 mm apart; or strong double-sided tape) and two arms that use the **same pivot pins and holes** as the desk stand. Same arm preload, so the tilt holds the same way; tilt range ±40° (checked). The wall is 25 mm behind the cover: enough for a **90° (angled) USB-C cable**; a straight plug is tight.
 - **Cable clip** (`sniffy_cable_clip.stl`, 5 mm tall): pushes onto a yoke or wall-bracket arm from the outside (the arm's inner face touches the body, so the clip never does; checked at all tilt angles). Two small ridges bite into the arm; the cable snaps into the Ø4.2 ring. Route the USB cable from the rear exit to the right arm and clip it, so a pull on the cable does not reach the USB-C plug.
 - **BH1750 stop clip** (`sniffy_bh1750_stop_clip.stl`): see "How every part is held".
