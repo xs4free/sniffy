@@ -11,6 +11,7 @@ Prices intentionally omitted. Links are search links – check current listings/
 | 1 | WeAct 2.13″ e-paper module, black/white | 250×122, SPI, PCB 72×30 mm, 2×4 header | [search](https://www.aliexpress.com/wholesale?SearchText=weact+2.13+epaper) | Search "WeAct 2.13 e-paper" at EU resellers |
 | 1 | Electrolytic/tantalum cap 470 µF, 6.3 V+ | 3V3 near SCD40 | | Reichelt, Conrad |
 | 1 | Electrolytic cap 100–220 µF, 6.3 V+ | 5 V near LD2410 | | Reichelt, Conrad |
+| 1 | Display cable: small white 8-pin connector → 8 female dupont (you have it) | WeAct 2.13″; its 2×4 pin header is not used |
 | 1 | Male pin headers 2.54 mm: 2×8 for the ESP32-C3 (soldered to the board), others as supplied | ESP32 needs headers for dupont | | Reichelt, Conrad |
 | ~25 | Female-female dupont jumper wires, 10–15 cm | max. ~20 mm connector housing; prefer short | | |
 | 1 | USB-A→C cable | | | |

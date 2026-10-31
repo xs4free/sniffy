@@ -12,7 +12,9 @@ Last updated: 2026-10-31
 | D3 | CO₂: SCD40, ASC on, low-power periodic (30 s), manual calibration only via HA | active | Less self-heating; owner |
 | D4 | Presence: **HLK-LD2410C** (5 pins, normal 2.54 mm pitch – owner) via ESPHome `ld2410`; module Bluetooth off | active | Primary use: HA automations + occupancy stats |
 | D5 | Light: BH1750 behind the front wall, facing the room (away from a window) | active | Owner |
-| D6 | Display: **WeAct 2.13″ b/w e-paper**, module PCB 72 × 30 mm, 2×4 header at the right edge, centred in height (owner measured) | active, supersedes the 2.9″ plan | Owner ordered the 2.13″ by mistake/choice; 2.9″ (296×128) dropped for now |
+| D6 | Display: **WeAct 2.13″ b/w e-paper**, module PCB 72 × 30 mm, panel 59.2 mm wide at the left edge, active area starts ~6 mm from the left edge (owner measured) | active, supersedes the 2.9″ plan | Owner ordered the 2.13″; 2.9″ (296×128) dropped for now |
+| D6b | Display cable: via the module's **small white 8-pin connector** (long side along the PCB width) with a cable that ends in 8 female dupont connectors; the **2×4 pin header is not used** (not soldered) | active | Owner. Removes the 16.5 mm dupont stack at the display |
+| D6c | Display window stays **centred** on the front (module is shifted ~5.7 mm inside the housing); body stays 94 mm wide | active | Owner chose centred over a smaller asymmetric body |
 | D7 | No visible LEDs (Sniffy must be dark at night): mask/remove module LEDs, opaque inner barrier | active | Owner |
 | D8 | Pressure: no BMP280 in v1; fixed altitude setting; HA pressure entity later | active | Benefit explained (≈ ±3–4 % CO₂ from weather) – plan §6 |
 | D9 | Display content: CO₂ value, temperature, presence; no colour bands, no history; smiley in v2; connection-lost symbol | active | Owner |
@@ -37,8 +39,8 @@ Last updated: 2026-10-31
 ## Assumptions to verify (not yet measured)
 | Item | Assumption | Where it matters |
 |---|---|---|
-| WeAct 2.13″ panel | panel 59.2 × 29.2 × 1.05 at the **left** of the 72 × 30 PCB, active area 48.55 × 23.71 centred on the panel, PCB 1.6 mm | window size/position, module offset |
-| Display header | 2 columns × 4 rows (5.08 × 10.16 mm) at ~4 mm from the right edge, **on the back of the PCB** pointing to the back cover | clearance to pivot boss and cover (if it is on the panel side, the design must change) |
+| WeAct 2.13″ panel | panel 59.2 (owner) × 29.2 × 1.05 at the left edge; active area 48.55 × 23.71, starting 6 mm (owner) from the left PCB edge, vertically centred; PCB 1.6 mm | window size/position, module offset |
+| Display white connector | on the **back** of the PCB, ~27 mm right of the PCB centre, 12 mm long along the width, the plug enters **from the back** (cable leaves towards the back/left over the display) | cable clearance. **If the cable leaves towards the right edge there are only ~2.9 mm to the wall + the pivot boss → would not fit** |
 | ESPHome display model | `2.13inv2` (250 × 122); alternatives `2.13inv3`, `2.13in-ttgo-b74` | first bring-up |
 | ESP32-C3 SuperMini | 22.52 × 18, 2 × 8 header, 3.2 mm parts on the top side (≤16 mm wide), USB-C at one short end, LED on GPIO8 | mount, pins |
 | LD2410C | 22 × 16, header on the back, 5 pins 2.54 mm | radar pocket |
@@ -53,6 +55,7 @@ Last updated: 2026-10-31
 3. **Round 3:** add Bluetooth proxy for Bermuda (D14); remove ESP32-H2; start FreeCAD design → parametric housing v0.1 (D15–D17).
 4. **Round 4:** owner asked about wires and stability → wiring/dupont check and stand analysis added to the script; pivot moved to the centre of mass, arm preload, depth +2 mm (D18).
 5. **Round 5:** LD2410C is 2.54 mm (D4); ESP32 must use headers + dupont, no soldering (D2/D19); display is the **2.13″**, 72 × 30, header at the right edge middle (D6) → housing v0.2: 94 × 76 × 30 mm, ESP32 vertical on the right wall, display module offset so the window stays centred, firmware layout for 250 × 122; this log created.
+6. **Round 6:** the 2×4 display header is **not used**; the display is wired through its small white connector with a cable ending in 8 dupont connectors (D6b); panel 59.2 mm at the left edge, active area starts ~6 mm from the left (D6); centred window kept (D6c) → display module offset recalculated (5.7 mm), display-side connector stack reduced from 16.5 mm to 9 mm.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

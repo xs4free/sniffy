@@ -39,7 +39,7 @@ Changes vs v0.1: WeAct **2.13″** module, **dupont connectors on every module (
 | Zone (top → bottom) | Content | Why |
 |---|---|---|
 | Forehead strip | LD2410C (flat behind a 1.2 mm skin), BH1750 (behind a 0.5 mm skin, Ø5), **ESP32-C3 on its long edge against the right wall**, USB-C towards the back | Radar cannot see through the e-paper; hot parts at the top |
-| Middle | WeAct 2.13″ module in a corner-bracket pocket; window = active area + 0.5 mm, **centred on the front** (module is shifted right because its panel sits at the left of the PCB) | Number-first front |
+| Middle | WeAct 2.13″ module in a corner-bracket pocket; window = active area + 0.5 mm, **centred on the front** (module is shifted right ~5.7 mm because the active area sits at the left of the PCB) | Number-first front |
 | Bottom chamber | SCD40 on 4 snap posts, chip up, 4-pin header pointing up | Coolest spot, first to see fresh air |
 
 Airflow: bottom-face slots + rear-bottom slots (intake) → past SCD40 → up behind the display module → top slots (outlet).
@@ -63,7 +63,7 @@ Worst case: straight 2.54 mm header (2.5 mm) + female dupont housing (14 mm) = *
 | LD2410C (5 pins) | y 3.0 → 19.5 at the left end of the strip | OK (cover inner face at y = 28) |
 | BH1750 (5 pins) | y 3.6 → 20.1 | OK |
 | SCD40 (4 pins, header up) | z 8 → 24.5 behind the display | OK |
-| WeAct 2.13″ (2 × 4 header, right edge, mid-height) | y 4.7 → 21.1, x 35.6–40.6 (1 mm from the pivot boss) | OK **if the header is on the back of the PCB** – verify |
+| WeAct 2.13″ (small white connector + plug, 8 dupont ends at the ESP32) | y 4.7 → 13.7, x 29.7–35.7 (6 mm from the pivot boss) | OK **if the plug enters from the back / cable leaves towards the display** – if it leaves towards the right edge it does not fit (only ~2.9 mm to the wall) |
 
 Wires from the ESP32 (top right) to the others run down the open space behind the display (plan ~15 cm per wire, ≥6 mm bend radius). Cable ties/tie points are not modelled yet.
 
@@ -80,8 +80,8 @@ The board stands on its long edge, components towards the right wall (0.6 mm cle
 1. **Radar skin 1.2 mm** and **light skin 0.5 mm**: test detection range through the skin and calibrate lux (translucent white PLA attenuates; compensate with a `multiply` filter in ESPHome).
 2. **ESP32 hooks** and **SCD40 snap posts** (thin flexing posts): may need thicker/longer parts or a dab of glue.
 3. **Yoke arms**: snapping onto the pivots needs ~5 mm of flex → print in PETG. Friction of the preload sets how well the tilt holds.
-4. **Display module retention**: corner brackets only (the 2×4 header and its dupont connectors also hold it). Add foam tape between module and back cover; the module's real thickness is unknown.
-5. **Window vs housing size:** the 2.13″ active area is small (49.6 × 24.7 mm) on a 94 × 76 mm front. The module's PCB (72 mm) and its right-hand header force the width. Alternative: shift the window left (asymmetric) and shrink the body by ~10 mm.
+4. **Display module retention**: corner brackets only (the unused 2×4 header holds nothing). Add foam tape between module and back cover; the module's real thickness and where the white connector sits are unverified.
+5. **Window vs housing size:** the 2.13″ active area is small (49.6 × 24.7 mm) on a 94 × 76 mm front. A centred window was chosen on purpose (D6c); an asymmetric front would allow ~10 mm less width.
 6. **Vents**: slot sizes are first guesses; validate thermal behaviour with a 48 h temperature comparison.
 7. **Cable exit** 9 × 15 mm: check against your plug.
 8. Cover tongues/grooves: expect to tune `bump` and tolerances (0.2–0.3 mm).
