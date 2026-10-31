@@ -76,8 +76,19 @@ fail |= bool(mismatch)
 # 3. exports
 subprocess.run([CLI, "sch", "export", "pdf", "-o", os.path.join(D, PROJ + ".pdf"), SCH], check=True, capture_output=True)
 subprocess.run([CLI, "sch", "export", "bom", "-o", os.path.join(D, PROJ + "-bom.csv"),
-                "--fields", "Reference,Value,Footprint,${QUANTITY},${DNP}", "--group-by", "Value,Footprint,${DNP}", SCH],
+                "--fields", "Reference,Value,Footprint,LCSC,${QUANTITY},${DNP}", "--labels", "Designator,Comment,Footprint,LCSC,Quantity,DNP", "--group-by", "Value,Footprint,LCSC,${DNP}", SCH],
                check=True, capture_output=True)
-print("exported %s.pdf and %s-bom.csv" % (PROJ, PROJ))
+import csv
+rows = list(csv.DictReader(open(os.path.join(D, PROJ + "-bom.csv"))))
+jlc = [r for r in rows if r["LCSC"] and not r["DNP"]]                  # JLCPCB assembles only these (SMD with an LCSC number)
+with open(os.path.join(D, PROJ + "-jlcpcb-bom.csv"), "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["Comment", "Designator", "Footprint", "LCSC"])
+    for r in jlc:
+        w.writerow([r["Comment"], r["Designator"], r["Footprint"].split(":")[-1], r["LCSC"]])
+missing = [r["Designator"] for r in rows if not r["LCSC"] and "SMD" in r["Footprint"]]
+if missing:
+    print("   SMD part(s) without an LCSC number:", ", ".join(missing)); fail = True
+print("exported %s.pdf, %s-bom.csv and %s-jlcpcb-bom.csv (%d SMD lines for JLCPCB assembly)" % (PROJ, PROJ, PROJ, len(jlc)))
 print("RESULT:", "FAIL" if fail else "schematic OK (ERC clean, netlist matches the pin map)")
 sys.exit(1 if fail else 0)

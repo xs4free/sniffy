@@ -47,6 +47,7 @@ Last updated: 2026-10-31
 | D37 | **Firmware quick wins:** humidity + CO₂ trend arrow on the display; temperature offset (with Magnus humidity correction) and lux factor as HA numbers; pressure compensation from an HA entity (optional package, falls back to altitude); display pause while the room is empty; LD2410C tuning entities; diagnostics (Wi-Fi signal, chip temperature, reset reason, version); HA ventilation blueprint | active | Owner approved quick wins 1–7. Compiles (flash 74 %), blueprint validated with HA 2026.10 `check_config` |
 | D38 | **CAD CI:** GitHub Actions builds all parts with FreeCAD 1.1.3 (conda-forge), fails on any model-check or printability failure, uploads STLs; `v*` tags publish a release with the STLs | active | Owner approved project 1. Verified locally with the same conda-forge FreeCAD (found + fixed a kernel segfault, missing `networkx` dependency); workflow lint-checked with actionlint; first GitHub run still to be watched |
 | D39 | **v2 PCB, step 1:** carrier-board schematic (KiCad 10, generated from a pin map) with sockets for the same modules, bulk caps, I²C expansion; verified with KiCad ERC + netlist-vs-pin-map check. Layout waits for the v2 housing architecture (recommended: carrier behind the display) and for 3 pin orders to be verified | active (layout open) | Owner asked for project 3. A board cannot replace the v1 wiring in the v1 housing (modules on 3 planes), so the layout needs an architecture decision first |
+| D40 | **v2 PCB decisions:** architecture A (one carrier behind the display), **JLCPCB assembles the SMD passives** (LCSC: C15008 ×2, C45783, C14663 ×3, C23162 ×2 DNP), modules stay socketed (THT, hand-soldered), **SCD40 on a thermally isolated strip of the board** (milled slot) | active | Owner, round 30. MLCC instead of electrolytics (2 × 100 µF for DC-bias derating) |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -74,7 +75,7 @@ Last updated: 2026-10-31
 
 | O2 | ~~Display module retention in y~~ → resolved by D29 | |
 
-| O3 | **v2 PCB architecture** (A carrier behind the display / B hub / C all-SMD), SCD40 tail vs cable, THT vs SMT assembly | see `hardware/pcb/README.md` |
+| O3 | ~~v2 PCB architecture~~ → decided (D40); remaining: board outline from housing v0.3 | see `hardware/pcb/README.md` |
 | O4 | Verify pin orders: ESP32-C3 SuperMini rows, SCD40 breakout, LD2410C header | before ordering any PCB |
 
 ## History (what was asked → what changed)
@@ -107,6 +108,7 @@ Last updated: 2026-10-31
 27. **Round 27:** firmware quick wins + HA blueprint (D37).
 28. **Round 28:** CAD CI + release workflow (D38).
 29. **Round 29:** v2 PCB schematic (D39); open items O3/O4.
+30. **Round 30:** pushed; CAD CI ran green on GitHub on its first run. v2 PCB decisions (D40): SMD passives with LCSC numbers, JLCPCB-only BOM export, SCD40 strip, architecture A.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
