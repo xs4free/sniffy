@@ -35,7 +35,7 @@ Last updated: 2026-10-31
 | D25 | Top vents: 10 slot rows, including a group directly above the ESP32; outlet area ≈ 0.6 × inlet area | active | Owner question: heat rises, ESP32 is at the top |
 | D26 | SCD40 gets its **own chamber**: divider plate above it, own inlet (bottom + rear low) and outlet (rear high + side walls); the electronics compartment gets its own rear inlet above the divider | active | Owner request; keeps warm air away from the CO₂/temperature sensor |
 | D27 | The divider is **removable** (separate plate sliding from the back between **guide rails standing on the side walls**, so the outer wall stays solid; wire notch open to the back) and the SCD40 chamber gets **extra slots in the side walls** (2 × 5, at the rear) | active | Owner request; service access, more air exchange |
-| D28 | **Board retention:** LD2410C and BH1750 in lipped slide-in rails (BH1750 left, LD2410C right of it); ESP32 held by ledge + cap, rigid front lips and matching lips on the back cover; no part relies only on corner locators | active | Owner question 'how do they stay in place / rails?'. Previous corner brackets did not stop boards moving backwards; edge rails are impossible for the ESP32 because its pins/dupont occupy the long edges |
+| D28 | **Board retention:** LD2410C and BH1750 in lipped slide-in rails (BH1750 left, LD2410C right of it); ESP32 held by ledge + cap, rigid front lips and matching lips on the back cover; no part relies only on corner locators | active | Owner question 'how do they stay in place / rails?'. Owner confirmed: **keep the rails for the BH1750** (its two Ø3.2 mounting holes stay unused; pegs/M3 screws were offered as alternatives). Previous corner brackets did not stop boards moving backwards; edge rails are impossible for the ESP32 because its pins/dupont occupy the long edges |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -75,6 +75,7 @@ Last updated: 2026-10-31
 12. **Round 12:** removable divider + side-wall slots for the SCD40 chamber (D27); chamber outlet 346 → 458 mm² (out/in 0.70); pivot unchanged at 39 mm, friction margin ×4.3.
 13. **Round 13:** divider guides changed from grooves cut into the walls to rails above/below on the inner wall faces (solid outer wall); cover tongues raised 0.5 mm to clear the upper rails; slide-in path check added.
 14. **Round 14:** retention review → D28. Radar/BH1750 order swapped so the taller board enters first; ESP32 lips on shell and cover; cover tongue shortened to 22 mm (clears the ESP32 ledge); slide-in path checks added for all three boards. Open: X-retention of the sliding boards at the open end is friction only.
+15. **Round 15:** owner photo of the BH1750 recorded (size, pin order, mounting holes); decision: keep the rails, holes unused.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
