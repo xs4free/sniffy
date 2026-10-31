@@ -1,0 +1,11 @@
+# Python packages for hardware/tools (printability check + doc renders). Install: pip install -r hardware/tools/requirements.txt
+numpy
+trimesh
+shapely
+scipy
+networkx
+rtree
+mapbox-earcut
+manifold3d
+numpy-stl
+pillow

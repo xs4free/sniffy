@@ -390,6 +390,10 @@ _step = logo_depth / logo_steps
 def _offset_faces(f_, d):
     if d <= 1e-9:
         return [f_]
+    if len(f_.Edges) == 1 and isinstance(f_.Edges[0].Curve, Part.Circle):     # eye/nose dots: shrink the circle exactly
+        c_ = f_.Edges[0].Curve                                                 # (makeOffset2D on a circle face segfaults
+        r_ = c_.Radius - d                                                     #  with the conda-forge FreeCAD 1.1.3 kernel)
+        return [Part.Face(Part.Wire(Part.makeCircle(r_, c_.Center, c_.Axis)))] if r_ > 0.05 else []
     try:
         o_ = f_.makeOffset2D(-d)
     except Exception:

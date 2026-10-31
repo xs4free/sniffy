@@ -7,3 +7,4 @@ esphome/.esphome/
 .DS_Store
 __pycache__/
 *.pyc
+hardware/freecad/build.log

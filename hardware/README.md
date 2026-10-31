@@ -33,9 +33,17 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 
 Check printability after every change:
 ```bash
-pip install numpy trimesh shapely scipy rtree mapbox-earcut manifold3d
+pip install -r tools/requirements.txt
 python3 tools/check_printability.py        # layer-by-layer support check of all STLs, exit code 1 on failure
 ```
+
+## CI and releases
+`.github/workflows/cad.yml` runs on every change under `hardware/` (and on pull requests / manually):
+FreeCAD 1.1.3 (conda-forge) builds all parts → the model checks must pass (collisions, fits, tilt, retention, snaps, wiring) →
+the support-free printability check must pass → the STLs, the `.FCStd` and the build log are uploaded as the `sniffy-stl` artifact.
+Pushing a tag `v*` (e.g. `git tag v0.2.0 && git push origin v0.2.0`) also publishes a **GitHub release** with the STLs and a zip.
+
+Note: the conda-forge geometry kernel segfaults on `makeOffset2D` of a circle face; the script shrinks circles directly (eye/nose of the logo).
 Details and print times: [`../docs/enclosure.md`](../docs/enclosure.md) ("Printing").
 
 ## Engraved name

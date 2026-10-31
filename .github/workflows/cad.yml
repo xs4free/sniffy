@@ -1,0 +1,78 @@
+name: CAD build
+on:
+  push:
+    branches: [main]
+    paths: ["hardware/**", ".github/workflows/cad.yml"]
+    tags: ["v*"]
+  pull_request:
+    paths: ["hardware/**", ".github/workflows/cad.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      # FreeCAD from conda-forge, pinned (the script is tested with 1.1.3 from conda-forge and 1.1.4 desktop)
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: cad
+          create-args: >-
+            python=3.11
+            freecad=1.1.3
+          init-shell: bash
+          cache-environment: true
+
+      - name: Install check tools
+        run: python -m pip install -r hardware/tools/requirements.txt
+
+      - name: Build all parts and run the model checks (collisions, fits, tilt, retention, snaps)
+        working-directory: hardware/freecad
+        run: |
+          set -o pipefail
+          freecadcmd build_housing.py 2>&1 | tr '\r' '\n' | grep -v -E '^\s*\([0-9]+ %\)|^\s*$' | tee build.log
+          parts=$(grep -c 'valid=True' build.log || true)
+          echo "valid parts: $parts"
+          if [ "$parts" -lt 9 ]; then echo "::error::expected 9 valid parts, got $parts"; exit 1; fi
+          if grep -E 'valid=False|CHECK|FREE|NOT HELD|BLOCKED|FLOATING|HARD|bend zone|TIPS|Traceback|Exception' build.log; then
+            echo "::error::a model check failed (see the lines above)"; exit 1
+          fi
+
+      - name: Support-free printability check (layer by layer)
+        run: python hardware/tools/check_printability.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sniffy-stl
+          path: |
+            hardware/stl/*.stl
+            hardware/freecad/sniffy_housing.FCStd
+            hardware/freecad/build.log
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sniffy-stl
+          path: dist
+      - name: Publish a release with the printable files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          zip -r "../sniffy-stl-${GITHUB_REF_NAME}.zip" .
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
+            "../sniffy-stl-${GITHUB_REF_NAME}.zip" stl/*.stl
