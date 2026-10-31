@@ -37,6 +37,7 @@ Last updated: 2026-10-31
 | D27 | The divider is **removable** (separate plate sliding from the back between **guide rails standing on the side walls**, so the outer wall stays solid; wire notch open to the back) and the SCD40 chamber gets **extra slots in the side walls** (2 × 5, at the rear) | active | Owner request; service access, more air exchange |
 | D28 | **Board retention:** LD2410C and BH1750 in lipped slide-in rails (BH1750 left, LD2410C right of it); ESP32 held by ledge + cap, rigid front lips and matching lips on the back cover; no part relies only on corner locators | active | Owner question 'how do they stay in place / rails?'. Owner confirmed: **keep the rails for the BH1750**; the **LD2410C does not use rails** (photo: header along the long edge, parts within ~1 mm of the edges) but a locating tray + cover pressure blade (its two Ø3.2 mounting holes stay unused; pegs/M3 screws were offered as alternatives). Previous corner brackets did not stop boards moving backwards; edge rails are impossible for the ESP32 because its pins/dupont occupy the long edges |
 | D29 | Display module retention: 2 pressure blades on the back cover (bare top strip) + the divider as bottom stop + corner brackets; mounting holes unused | active | Owner's photo of the module back: bare strips known, parts ≤ 2 mm except the white connector (3 mm) |
+| D30 | The name **"Sniffy"** is engraved (0.6 mm blind recess, never through the 2.0 mm front wall) below the display, DejaVu Sans Bold | active | Owner request; font vendored with its licence for reproducible builds |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -85,6 +86,7 @@ Last updated: 2026-10-31
 18. **Round 18:** owner asked whether the divider can serve as the display's back stop → no: 0.6 mm gap, one height only, collision risk with parts on the module's back; display retention is an open item (O2).
 19. **Round 19:** photo of the display module's back → real connector size (16 mm long), parts and bare strips in the model; display retention solved with 2 cover blades + divider (D29, O2 closed); `RETAIN` check added for all boards (cover on, divider in).
 20. **Round 20:** owner asked what keeps the ESP32 from moving sideways / needing a blade → six-direction check added to the script, all blocked; no blade needed.
+21. **Round 21:** engraved "Sniffy" on the front plate (D30); check confirms the recess does not reach the cavity (1.4 mm wall left).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

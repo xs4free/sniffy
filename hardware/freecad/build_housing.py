@@ -56,6 +56,8 @@ P = dict(
     scd_w=26.0, scd_l=18.0, scd_t=1.6, scd_post=4.0, scd_chip=6.5,
     # dupont model (worst case: straight header + female housing)
     HDR=2.5, DUP=14.0, BEND=6.0,
+    # engraved name on the front plate (blind recess, never through the wall)
+    logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_zc=12.0,
     # vents
     slot=1.6, slot_pitch=3.6,
     # SCD40 chamber: divider plate above the sensor, wire slot for its 4 dupont wires
@@ -269,7 +271,31 @@ for s in (-1, 1):
     cuts.append(cyl_x(pivot_y, pivot_z, pin_r + hole_clear, xa, xb))
 shell = cut_all(shell, cuts).removeSplitter()
 
+# engraved name on the front face (below the display): blind recess logo_depth deep, leaves t_front - logo_depth of wall
+try:
+    _HERE = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    _HERE = os.getcwd()
+_font = os.path.join(_HERE, "fonts", "DejaVuSans-Bold.ttf")          # DejaVu Sans Bold (free licence, see fonts/LICENSE-DejaVu.txt)
+_chars = Part.makeWireString(logo_text, _font, logo_size, 0)         # [[wires of char 1], [wires of char 2], ...] in the XY plane
+_faces = [Part.Face(w) for ch in _chars for w in ch]                  # "Sniffy" has no letters with counters (no inner holes)
+_bb = _faces[0].BoundBox
+for f_ in _faces[1:]:
+    _bb.add(f_.BoundBox)
+_cut_logo = []
+for f_ in _faces:
+    f_ = f_.copy()
+    f_.translate(V(-(_bb.XMin + _bb.XMax) / 2, -(_bb.YMin + _bb.YMax) / 2, 0))       # centre the text
+    f_.rotate(V(0, 0, 0), V(1, 0, 0), 90)                                              # XY -> XZ plane: text runs along +X, up = +Z
+    f_.translate(V(0, -0.1, logo_zc))
+    _cut_logo.append(f_.extrude(V(0, logo_depth + 0.1, 0)))
+logo_solid = _cut_logo[0]
+for c_ in _cut_logo[1:]:
+    logo_solid = logo_solid.fuse(c_)
+shell = shell.cut(logo_solid).removeSplitter()
+
 # ----------------------------------------------------------------------------- BACK COVER
+_lb = logo_solid.BoundBox
 cover = outline(Ds, D, D)
 lips = [box(-20, 10, Ds - 3, Ds + 0.05, H - wall - 0.2 - 1.2, H - wall - 0.2),
         box(-20, 20, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2)]
@@ -389,6 +415,8 @@ for i in range(len(pairs)):
         if v > 0.5 and {pairs[i][0], pairs[j][0]} != {"panel", "dispcb"}:
             report.append("INTERFERENCE %s x %s = %.3f mm3 <-- CHECK" % (pairs[i][0], pairs[j][0], v))
 report.append("INTERFERENCE cover x shell = %.3f mm3" % overlap(cover, shell))
+report.append("LOGO '%s': %.1f x %.1f mm at z %.1f..%.1f, engraved %.2f mm deep, wall left %.2f mm, reaches the inside: %s (volume into the cavity %.3f mm3)"
+              % (logo_text, _lb.XLength, _lb.ZLength - 0.0, _lb.ZMin, _lb.ZMax, logo_depth, t_front - logo_depth, "NO" if inner.common(logo_solid).Volume < 1e-6 else "YES <-- CHECK", inner.common(logo_solid).Volume))
 for pn_, part in (("shell", shell), ("cover", cover)):
     report.append("INTERFERENCE divider x %s = %.3f mm3" % (pn_, overlap(divider, part)))
 for mn, m in mock.items():

@@ -90,6 +90,7 @@ def housing_images():
     render([(shell, white)], 180, 0, os.path.join(OUT, "housing-inside.png"))
     render([(shell, white), (cover, white2)], -35, -22, os.path.join(OUT, "housing-front.png"))
     render([(shell, white), (cover, white2)], 150, -25, os.path.join(OUT, "housing-back.png"))
+    render([(shell, white)], 0, 0, os.path.join(OUT, "housing-front-flat.png"), size=900, edge=0.12)   # straight-on front view (engraved name)
     up = (0, 0, 5)
     yoke = load(os.path.join(STL, "sniffy_stand_yoke.stl"), None, (0, 0, -5))
     base = load(os.path.join(STL, "sniffy_stand_base.stl"), None, (0, 0, -11))

@@ -64,4 +64,4 @@ Per-device API key and OTA password via `secrets.yaml` (never committed). See [p
 Issues and ideas welcome on GitHub.
 
 ## Licence
-[Apache-2.0](LICENSE) for firmware, CAD and docs (see [plan §10](docs/PROJECT_PLAN.md) for the open hardware-licence question).
+[Apache-2.0](LICENSE) for firmware, CAD and docs (the engraved lettering uses the DejaVu Sans Bold font, free licence, see `hardware/freecad/fonts/`) (see [plan §10](docs/PROJECT_PLAN.md) for the open hardware-licence question).
