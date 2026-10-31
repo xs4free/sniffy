@@ -104,21 +104,23 @@ interval:
   - interval: 5s
     then:
       - lambda: |-
-          if (!id(co2).has_state()) return;
+          bool have = id(co2).has_state();
+          bool never = id(last_refresh) == 0;
+          if (!have && !never) return;             // only the very first refresh may show "warming up..."
+          bool first_value = have && isnan(id(last_co2));   // first real CO2 value after "warming up..."
           uint32_t now = millis();
           uint32_t since = now - id(last_refresh);
-          if (id(last_refresh) != 0 && since < (uint32_t) ${min_refresh_s} * 1000UL) return;
+          if (!never && !first_value && since < (uint32_t) ${min_refresh_s} * 1000UL) return;
           bool connected = api::global_api_server->is_connected();
           bool present = id(presence).state;
-          bool first = isnan(id(last_co2));
-          bool changed = first
-              || fabsf(id(co2).state - id(last_co2)) >= id(refresh_delta).state
+          bool changed = never || first_value
+              || (have && fabsf(id(co2).state - id(last_co2)) >= id(refresh_delta).state)
               || present != id(last_presence)
               || connected != id(last_connected);
           bool overdue = since >= (uint32_t) (id(refresh_max).state * 60000.0f);
           if (changed || overdue) {
             id(epd).update();
-            id(last_co2) = id(co2).state;
+            id(last_co2) = have ? id(co2).state : NAN;
             id(last_presence) = present;
             id(last_connected) = connected;
             id(last_refresh) = now == 0 ? 1 : now;

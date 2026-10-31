@@ -18,14 +18,22 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 > The `.FCStd` contains plain `Part::Feature` solids, not a feature tree. Change dimensions in the script, not in the GUI.
 > The `Parameters` sheet only documents the values used.
 
-## Parts (v0.2, untested – not printed yet)
+## Parts (v0.2, not printed yet) – all support-free
 | STL | Print orientation | Material | Notes |
 |---|---|---|---|
-| `sniffy_front_shell` | front face down | white PLA/PETG | vent slots are front-to-back vertical slits: no supports for them; see "Printing without supports" in `docs/enclosure.md` for the few marginal spots; 0.2 mm layers, 3 perimeters |
+| `sniffy_front_shell` | front face down | white PLA/PETG | ~3 h 56 m; 0.2 mm layers, 3 perimeters |
 | `sniffy_back_cover` | outer face down | white PLA/PETG | snap tongues print vertically |
-| `sniffy_divider` | flat | white PLA/PETG | slides between the guide rails on the side walls from the back; 4 perimeters, watch warping |
-| `sniffy_stand_yoke` | plate down | **PETG** (arms flex to snap onto the pivots) | pins print horizontally |
-| `sniffy_stand_base` | flat | any | add self-adhesive felt feet |
+| `sniffy_divider` | flat | PLA/PETG | slides between the guide rails on the side walls from the back |
+| `sniffy_stand_yoke` | lying on its back edge (as exported) | **PETG** | arms press on the body (preload) |
+| `sniffy_pivot_pin` | upright, head down | PETG/PLA | **print 2**; press fit in the yoke arms |
+| `sniffy_stand_base` | flat, stud up | **PETG** | snap stud fingers flex; add felt feet |
+
+Check printability after every change:
+```bash
+pip install numpy trimesh shapely scipy rtree mapbox-earcut manifold3d
+python3 tools/check_printability.py        # layer-by-layer support check of all STLs, exit code 1 on failure
+```
+Details and print times: [`../docs/enclosure.md`](../docs/enclosure.md) ("Printing").
 
 ## Engraved name
 The name on the front plate is engraved by the script from `freecad/fonts/DejaVuSans-Bold.ttf` (DejaVu fonts, free licence, text in `freecad/fonts/LICENSE-DejaVu.txt`). A line-art sitting dog (from `freecad/logo_dog.py`, each curve engraved as a constant-width stroke) is engraved before the text. Parameters `logo_text`, `logo_size`, `logo_depth`, `logo_zc`, `logo_dog`, `logo_dog_h`, `logo_dog_stroke`, `logo_gap` at the top of `build_housing.py`. Note: calling `removeSplitter()` after the engraving makes the shell invalid, so the script does not.

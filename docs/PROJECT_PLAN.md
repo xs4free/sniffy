@@ -41,7 +41,7 @@ Other risks:
 | R9 | C3 Wi-Fi drops (weak antenna) | Lower TX power, antenna placement, test in each room |
 | R11 | Shared nets (3V3, GND, SDA/SCL) cannot share ESP pins with dupont | Splitter cables or a small hub board; see DECISIONS O1 |
 | R12 | Closed SCD40 chamber may exchange air slowly (slow CO₂ response) | Check response time against the Aranet4 in the 48 h test; side slots already added, more rows possible |
-| R10 | Wi-Fi + BLE share one radio on the C3 | Test with proxy on/off; tune scan window; fall back to an ESP32-S3/C6 or a dedicated proxy if needed |
+| R10 | Wi-Fi + BLE share one radio on the C3 | Scan window reduced to 300/320 ms (ESPHome warned about 1100 ms); test with proxy on/off; fall back to an ESP32-S3/C6 or a dedicated proxy if needed |
 | R6 | Radar sees through the wall (and through housing walls) | Tilt/swivel, tune gates/distance in HA |
 | R7 | White PLA is translucent → module LEDs glow | Remove/mask LEDs, inner light barrier |
 | R8 | 3.3 V rail dips on SCD40/EPD peaks | Bulk caps (§5), measure |
@@ -53,7 +53,7 @@ See [`../BOM.md`](../BOM.md).
 ### Power budget (estimates – measure in bring-up)
 | Part | Rail | Typical | Peak |
 |---|---|---|---|
-| HLK-LD2410 | 5 V | ~80 mA | ~100 mA |
+| HLK-LD2410C | 5 V | ~80 mA | ~100 mA |
 | ESP32-C3 (Wi-Fi, power-save) | 3.3 V | ~40–80 mA | ~300+ mA TX bursts |
 | SCD40 (low-power periodic) | 3.3 V | ~3–5 mA avg | ~200 mA short peaks |
 | WeAct e-paper | 3.3 V | ~0 idle | ~30 mA for 2–3 s |
@@ -79,21 +79,21 @@ The SCD40's NDIR CO₂ reading depends on ambient pressure (~0.13 % of reading p
 ## 7. Firmware
 - Layout: `esphome/sniffy.yaml` + `esphome/packages/{board,connectivity,base,sensors,presence,display}`.
 - Exposed to HA: CO₂, temperature, humidity, illuminance, presence (+moving/still, distances), uptime, restart, CO₂-high flag; config entities for refresh delta/interval and CO₂ alert level; hidden by default: CO₂ forced calibration, factory reset.
-- **Offline behaviour:** `api.reboot_timeout: 0s` (the default would reboot after 15 min without HA). Display keeps updating; a crossed-circle symbol shows connection lost.
-- **Display refresh:** redraw when |ΔCO₂| ≥ delta (default 50 ppm), presence changes, connection changes, or max interval (default 10 min) passes; never faster than 120 s; periodic full refresh against ghosting.
+- **Offline behaviour:** `api.reboot_timeout: 0s` and `wifi.reboot_timeout: 0s` (the defaults reboot after 15 min without HA or Wi-Fi). `safe_mode` gives an OTA-only recovery boot after repeated crashes. Display keeps updating; a crossed-circle symbol shows connection lost.
+- **Display refresh:** a "warming up..." screen right after boot, the first value immediately, then redraw when |ΔCO₂| ≥ delta (default 50 ppm), presence changes, connection changes, or max interval (default 10 min) passes; never faster than 120 s; periodic full refresh against ghosting.
 - **Local logic:** `CO₂ high` threshold (HA-adjustable) shows "AIR ME!" on the display even without HA.
 - **ASC:** on. Needs ~400 ppm air at least once a week (ventilated bedroom normally ok). Manual forced calibration only via HA, outdoors.
 - v2: smiley for CO₂ level.
 
 ## 8. Enclosure
-Full brief in [`enclosure.md`](enclosure.md). Summary: white, minimal, desktop, cable out the rear; snap-fit, repairable; **tilt + swivel stand** to aim the radar; chimney airflow with the SCD40 at the intake and heat sources above/behind a wall; ~1.5–2 mm plastic radar window; BH1750 light window; no visible LEDs; FreeCAD, parametric.
+Full brief in [`enclosure.md`](enclosure.md). Summary: white, minimal, desktop, cable out the rear; snap-fit, repairable; all parts print without supports; **tilt + swivel stand** to aim the radar; chimney airflow with the SCD40 at the intake and heat sources above/behind a wall; ~1.5–2 mm plastic radar window; BH1750 light window; no visible LEDs; FreeCAD, parametric.
 
 ## 9. Security
-- API encryption key per device; OTA password; both via `!secret`; `secrets.yaml` git-ignored, `secrets.yaml.example` committed.
+- API encryption key per device via `!secret`; **OTA uploads use the same key (Noise encryption, ESPHome's recommendation; no OTA password)**; `secrets.yaml` git-ignored, `secrets.yaml.example` committed.
 - No `web_server`, no captive portal, no fallback AP.
 - LD2410 Bluetooth switched off (`restore_mode: ALWAYS_OFF`); factory defaults of that module are otherwise weak.
 - Wi-Fi credentials are secrets.
-- Bluetooth proxy is passive (`active: false`).
+- Bluetooth proxy is passive (`active: false`); scan window 300 ms / interval 320 ms so Wi-Fi is not starved on the C3's shared radio.
 - CI validates the config with dummy secrets; pin the ESPHome version when releasing.
 - Later: ESP32-C3 flash encryption/secure boot (evaluate), signed releases.
 - Repo hygiene: no credentials, SSIDs, serials or personal data in any committed file or photo.
@@ -118,7 +118,7 @@ Single licence for simplicity: **Apache-2.0** (`LICENSE`), covering firmware, CA
 | M0 | Repo, plan, README, BOM, ESPHome skeleton (this commit) |
 | M1 | **Bring-up spike:** C3 + Wi-Fi + SCD40 + display (find correct display model) |
 | M2 | All sensors on dupont/perfboard, firmware v0.1, HA entities verified |
-| M3 | FreeCAD housing v0.2 modelled ✅ (`hardware/freecad/build_housing.py`); **printed + fit-checked: todo**, fit check, airflow/thermal test |
+| M3 | FreeCAD housing v0.2 modelled ✅, **support-free printability verified ✅** (PrusaSlicer + `check_printability.py`); printed + fit-checked: todo; airflow/thermal test |
 | M4 | v1.0: housing v1, calibrated offsets, docs with photos, 7-day stability |
 | M5 | v2: JLCPCB PCB, CO₂ smiley, refinements |
 
@@ -128,5 +128,5 @@ Use hysteresis and presence: CO₂ > ~900 ppm for 5 min **or** presence + CO₂ 
 ## 14. Open questions
 1. WeAct panel revision / ESPHome model string (see §4 R5): check the label on the panel's flex cable/back; test `2.13inv2` first.
 2. C3 SuperMini pin labels and LED/antenna behaviour on your exact board.
-3. Preferred hinge: friction pivot yoke (default) vs. ball joint.
+3. Hinge: friction pivot yoke with separate pins (current) vs. ball joint.
 4. Open hardware licence for `hardware/` later (Apache-2.0 confirmed for now).

@@ -9,14 +9,15 @@
 | BH1750 | VCC / GND | 3V3 / GND |
 | BH1750 | SDA / SCL | GPIO4 / GPIO5 |
 | BH1750 | ADDR | not connected (module default 0x23, as the ESPHome config assumes; confirm in the I2C scan) |
-| HLK-LD2410 | 5V / GND | 5V (VBUS) / GND |
-| HLK-LD2410 | TX → | GPIO20 (RX) |
-| HLK-LD2410 | RX ← | GPIO21 (TX) |
+| HLK-LD2410C | 5V / GND | 5V (VBUS) / GND |
+| HLK-LD2410C | TX → | GPIO20 (RX) |
+| HLK-LD2410C | RX ← | GPIO21 (TX) |
 | WeAct 2.13″ | VCC / GND | 3V3 / GND |
 | WeAct 2.13″ | SCK / DIN(MOSI) | GPIO6 / GPIO7 |
 | WeAct 2.13″ | CS / D/C / RES / BUSY | GPIO10 / GPIO3 / GPIO1 / GPIO0 |
 
 Notes
+- **Shared nets (3V3, GND, SDA, SCL)**: one male pin takes one dupont connector, so use home-made splitters (male headers soldered together, D24): GND 1→5 (radar, SCD40, BH1750, display + ESP32), 3V3 1→3, SDA 1→2, SCL 1→2. Insulate them (heat-shrink) and park them in the open space behind the display module, away from the SCD40 chamber.
 - **ESP32-C3: solder 2×8 male headers to the board** (pins pointing away from the components), then plug dupont connectors on. The housing holds the board on its long edge with the pins facing the housing centre (see docs/enclosure.md).
 - BH1750 (GY-302) header order, seen from the label side: ADDR, SDA, SCL, GND, VCC. Only 4 dupont wires are needed.
 - LD2410C: 5 pins, 2.54 mm pitch → plain dupont. BH1750 and SCD40: dupont on their headers.

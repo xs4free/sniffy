@@ -28,7 +28,7 @@ P = dict(
     W=94.0, H=76.0, D=30.0,          # outer size
     Ds=28.0,                         # depth of the front shell (back cover occupies Ds..D)
     wall=2.4, t_front=2.0, t_back=2.0,
-    R=6.0, R_edge=1.5,               # corner radius (around Y), front/back edge radius
+    R=6.0, edge_ch=1.0,              # corner radius (around Y); 45-deg chamfer on the front/back edge (bed side when printed: a fillet there droops)
     # display module: WeAct 2.13" (USER: PCB 72 x 30, panel 59.2 wide at the left edge, active area starts ~6 mm from the left)
     pcb_w=72.0, pcb_h=30.0, pcb_t=1.6,
     panel_w=59.2, panel_h=29.2, panel_t=1.5, panel_edge_gap=0.3,   # USER: PCB + e-paper = 3.1 mm thick (pcb_t + panel_t)
@@ -49,7 +49,8 @@ P = dict(
     radar_x=-12.9, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=1.2,       # LD2410C (USER photo): 5-pin 2.54 header along the LONG edge
     radar_hdr_from_left=3.6, radar_hdr_edge=0.5,                                  # header x-offset / distance to the top edge (photo, board seen from the component side)
     radar_bar_w=5.5, radar_bar_t=1.2, radar_bar_dz=0.4,                           # pressure blade on the back cover (bare strip under the silkscreen text)
-    brail_leg=1.2, brail_lip=0.6, brail_lip_t=0.9, brail_clear=0.2, brail_gap=0.15,   # board rails (leg, lip overlap, lip thickness)
+    brail_leg=1.2, brail_lip=0.6, brail_lip_t=0.9, brail_clear=0.2, brail_gap=0.25,   # board rails (leg, lip overlap, lip thickness)
+    esp_fit=0.2,                                                                       # FDM sliding clearance around the ESP32 board
     esp_w=18.0, esp_l=22.52, esp_t=1.0, esp_top=3.2, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z)
     esp_hdr_rows=8,                  # 2 x 8 pin header, pins pointing at the housing centre
     # SCD40 breakout (ASSUMED 26 x 18), horizontal on 4 posts in the bottom chamber, 4-pin header pointing up
@@ -57,7 +58,7 @@ P = dict(
     # dupont model (worst case: straight header + female housing)
     HDR=2.5, DUP=14.0, BEND=6.0,
     # engraved name on the front plate (blind recess, never through the wall)
-    logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_zc=12.0,
+    logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_zc=12.0, logo_steps=6,   # V-carved: 45-deg walls in logo_steps steps
     logo_dog=True, logo_dog_h=15.0, logo_dog_stroke=0.8, logo_gap=4.0,        # line-art sitting dog engraved before the name (see logo_dog.py)
     # vents
     slot=1.6, slot_pitch=3.6,
@@ -69,9 +70,11 @@ P = dict(
     # snap fit
     tongue_len=10.0, tongue_h=22.0, tongue_t=1.6, bump=0.8, tongue_dz=3.5,   # tongues sit above the divider rails
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
-    pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, pin_len=4.5, hole_clear=0.3,
+    pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, hole_clear=0.3,
+    pin_head_r=4.5, pin_head_t=1.2, pin_press=0.05,   # separate pivot pins (printed upright): press fit in the arm, turn in the body
     boss_r=4.5, boss_t=3.0,
-    arm_t=3.2, arm_w=16.0, base_d=96.0, base_t=6.0, stud_r=5.0,
+    arm_t=3.2, arm_w=16.0, base_d=96.0, base_t=6.0,
+    stud_r=4.0, stud_wall=1.5, stud_slot=1.8, head_over=0.6, head_h=1.6,   # swivel: hollow slotted snap stud on the base
 )
 globals().update(P)
 
@@ -129,7 +132,26 @@ def prism_xy(pts, z0, z1):
 
 def outline(y0, y1, edge_y):
     s = fillet_y(box(-W / 2, W / 2, y0, y1, 0, H), R)
-    return fillet_face_edges(s, edge_y, R_edge)
+    es = [e for e in s.Edges if all(abs(v.Point.y - edge_y) < 1e-6 for v in e.Vertexes)]
+    return s.makeChamfer(edge_ch, es)
+
+def gusset_yz(x0, x1, y_face, z_root, z_far, y_min):
+    """45-degree support under a feature whose print-bottom (-Y) face is at y_face, rooted on a wall at z_root and reaching
+    to z_far: triangle (y_face, z_root) - (y_face, z_far) - (y_face - |z_far - z_root|, z_root), extruded over x0..x1, clipped
+    at y_min (front wall)"""
+    d = abs(z_far - z_root)
+    pts = [V(x0, y_face, z_root), V(x0, y_face, z_far), V(x0, y_face - d, z_root), V(x0, y_face, z_root)]
+    tri = Part.Face(Part.makePolygon(pts)).extrude(V(x1 - x0, 0, 0))
+    zl, zh = sorted((z_root, z_far))
+    return tri.common(box(x0 - 1, x1 + 1, y_min, y_face + 1, zl - 1, zh + 1))
+
+def gusset_xy(x_root, x_far, y_face, z0, z1, y_min):
+    """same, for a feature rooted on a SIDE wall at x_root reaching to x_far"""
+    d = abs(x_far - x_root)
+    pts = [V(x_root, y_face, z0), V(x_far, y_face, z0), V(x_root, y_face - d, z0), V(x_root, y_face, z0)]
+    tri = Part.Face(Part.makePolygon(pts)).extrude(V(0, 0, z1 - z0))
+    xl, xh = sorted((x_root, x_far))
+    return tri.common(box(xl - 1, xh + 1, y_min, y_face + 1, z0 - 1, z1 + 1))
 
 def cm(sh):
     return sh.Solids[0].CenterOfMass
@@ -198,17 +220,17 @@ for sz in (-1, 1):
     ribs.append(box(rl - 1.2, rl + 0.05, t_front - 0.05, y_tray, ha, hb))                       # left stop block
     ribs.append(box(rr - 0.05, rr + 1.2, t_front - 0.05, y_tray, ha, hb))                       # right stop block
 # ESP32-C3 (pins + dupont on both long edges, so no edge rails): the board slides in from the back along -Y and is held by
-#  - 4 stand-off ribs on the component side (0.1 mm gap), a ledge below and a cap above (z),
+#  - 2 stand-off rails on the component side (esp_fit gap), a ledge below and a cap above (z); all run to the front wall,
+#    so they print as columns (shell is printed front-face-down),
 #  - 2 rigid lips at the front end (pin side) + 2 matching lips on the back cover (x, pull-off of dupont connectors),
 #  - the front arms (y stop) and the back cover (rear stop).
 for zz in (esp_z1 - 1.0, esp_z0):
-    for yy in (esp_y0 + 1.5, esp_y1 - 4.5):
-        ribs.append(box(esp_xp + esp_t + 0.1, inner_x + 0.05, yy, yy + 3.0, zz, zz + 1.0))
+    ribs.append(box(esp_xp + esp_t + esp_fit, inner_x + 0.05, t_front - 0.05, esp_y1, zz, zz + 1.0))
 for zz in (esp_z1 - 1.5, esp_z0):
     ribs.append(box(esp_xp - 1.0, inner_x + 0.05, t_front - 0.05, esp_y0 - 0.2, zz, zz + 1.5))        # front arm (runs to the front wall)
-    ribs.append(box(esp_xp - 1.0, esp_xp - 0.1, esp_y0 - 0.2 - 1.4, esp_y0 + 0.8, zz, zz + 1.5))      # lip over the board end
-ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z0 - 1.2, esp_z0 - 0.1))      # ledge below the board (runs to the front wall: no overhang when printed)
-ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z1 + 0.1, H - wall + 0.05))    # cap above the board (runs to the front wall)
+    ribs.append(box(esp_xp - 1.0, esp_xp - esp_fit, esp_y0 - 0.2 - 1.4, esp_y0 + 0.8, zz, zz + 1.5))  # lip over the board end
+ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z0 - 1.2, esp_z0 - esp_fit))      # ledge below the board (runs to the front wall: no overhang when printed)
+ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z1 + esp_fit, H - wall + 0.05))    # cap above the board (runs to the front wall)
 # SCD40 posts (outside the board edges, board lies flat, chip up, air passes above and below).
 # Each post has a ledge under the board edge (support) and a lip over it (retention); the board sits ~4 mm above the bottom wall.
 # -X side: rigid hooks (board is tilted in under them); +X side: thin flexing snap posts.
@@ -220,6 +242,7 @@ for sx, thick, ytab in ((-1, 3.0, 4.0), (1, 1.2, 6.0)):
     for yy in (scd_y0 + 1.0, scd_y0 + scd_l - 1.0 - ytab):
         xa, xb = sorted((xin, xin + sx * thick))
         ribs.append(box(xa, xb, yy, yy + ytab, wall - 0.05, scd_top + 1.0))
+        ribs.append(gusset_yz(xa, xb, yy + 0.01, wall - 0.05, scd_top + 1.0, t_front - 0.05))       # print support (45 deg)
         la, lb = sorted((xin, xin - sx * 0.7))
         ribs.append(box(la, lb, yy, yy + ytab, scd_top + 0.2, scd_top + 1.0))                  # lip over the board's top face
         ribs.append(box(la, lb, yy, yy + ytab, scd_zb - 1.0, scd_zb - 0.05))                   # LEDGE under the board's edge (carries the weight)
@@ -228,11 +251,13 @@ for s in (-1, 1):
     xi = s * inner_x
     xa, xb = sorted((xi + s * 0.05, xi - s * boss_t))
     ribs.append(box(xa, xb, pivot_y - boss_r, pivot_y + boss_r, pivot_z - boss_r, pivot_z + boss_r))
+    ribs.append(gusset_xy(s * (inner_x + 0.05), s * (inner_x - boss_t), pivot_y - boss_r + 0.01,
+                          pivot_z - boss_r, pivot_z + boss_r, t_front - 0.05))                            # print support (45 deg)
 # divider guide rails: two small ribs per side wall (above and below the divider), open to the back
 for s_ in (-1, 1):
     xa, xb = sorted((s_ * (inner_x + 0.05), s_ * (inner_x - rail_d)))
-    ribs.append(box(xa, xb, div_y0 - 0.2, Ds, div_z - div_fit - rail_t, div_z - div_fit))
-    ribs.append(box(xa, xb, div_y0 - 0.2, Ds, div_z + div_t + div_fit, div_z + div_t + div_fit + rail_t))
+    ribs.append(box(xa, xb, t_front - 0.05, Ds, div_z - div_fit - rail_t, div_z - div_fit))           # run to the front wall:
+    ribs.append(box(xa, xb, t_front - 0.05, Ds, div_z + div_t + div_fit, div_z + div_t + div_fit + rail_t))   # columns when printed
 shell = fuse_all(shell, ribs)
 
 cuts = []
@@ -350,16 +375,31 @@ _groups.append((_text_faces, _text_bb))
 _total = sum(bb.XLength for _, bb in _groups) + logo_gap * (len(_groups) - 1)
 _x = -_total / 2
 _cut_logo = []
+# V-carved engraving: the walls step inwards at 45 deg (each step offset = step depth). The shell prints FRONT-FACE-DOWN, so the
+# engraving faces the bed: straight walls would leave every letter floor as a bridge (rough visible letter bottoms); 45-deg walls
+# make each layer self-supporting and leave only tiny floors.
+_step = logo_depth / logo_steps
+def _offset_faces(f_, d):
+    if d <= 1e-9:
+        return [f_]
+    try:
+        o_ = f_.makeOffset2D(-d)
+    except Exception:
+        return []
+    return [fc for fc in o_.Faces if fc.Area > 0.01]
 for faces_, bb_ in _groups:
     dx_ = _x - bb_.XMin
     dy_ = -(bb_.YMin + bb_.YMax) / 2
     for f_ in faces_:
-        for fc in (f_.Faces if hasattr(f_, "Faces") else [f_]):
-            fc = fc.copy()
-            fc.translate(V(dx_, dy_, 0))
-            fc.rotate(V(0, 0, 0), V(1, 0, 0), 90)                       # XY -> XZ plane: runs along +X, up = +Z
-            fc.translate(V(0, -0.1, logo_zc))
-            _cut_logo.append(fc.extrude(V(0, logo_depth + 0.1, 0)))
+        for fbase in (f_.Faces if hasattr(f_, "Faces") else [f_]):
+            for k in range(logo_steps):
+                for fc in _offset_faces(fbase, k * _step):
+                    fc = fc.copy()
+                    fc.translate(V(dx_, dy_, 0))
+                    fc.rotate(V(0, 0, 0), V(1, 0, 0), 90)                   # XY -> XZ plane: runs along +X, up = +Z
+                    y_lo = -0.1 if k == 0 else k * _step
+                    fc.translate(V(0, y_lo, logo_zc))
+                    _cut_logo.append(fc.extrude(V(0, (k + 1) * _step - y_lo + 0.001, 0)))
     _x += bb_.XLength + logo_gap
 logo_solid = _cut_logo[0]
 for c_ in _cut_logo[1:]:
@@ -381,7 +421,7 @@ for s in (-1, 1):
     tongue_parts.append(prism_xy(pts, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2))
 esp_cover_lips = []
 for zz in (esp_z1 - 1.5, esp_z0):      # rear lips on the cover: block the board's rear end from lifting off the wall
-    esp_cover_lips.append(box(esp_xp - 1.0, esp_xp - 0.1, esp_y1 - 0.8, Ds + 0.05, zz, zz + 1.5))
+    esp_cover_lips.append(box(esp_xp - 1.0, esp_xp - esp_fit, esp_y1 - 0.8, Ds + 0.05, zz, zz + 1.5))
 rbx = radar_x + 0.75                                  # blade centre (x): bare strip under the silkscreen text, ~middle of the board
 rbz = strip_zc + radar_bar_dz
 radar_blade = [box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, 9.0, Ds + 0.05, rbz - 1.5, rbz + 1.5),                       # stiff root
@@ -410,34 +450,55 @@ div_half = inner_x - 0.2
 divider = box(-div_half, div_half, div_y0, Ds - 0.2, div_z, div_z + div_t)
 divider = divider.cut(box(div_slot_x0, div_slot_x1, div_slot_y0, Ds + 1, div_z - 0.1, div_z + div_t + 0.1)).removeSplitter()   # wire notch
 
-# ----------------------------------------------------------------------------- STAND (yoke + swivel base)
+# ----------------------------------------------------------------------------- STAND (yoke + pivot pins + swivel base)
+# Printability: the yoke prints plate-down with nothing sticking out (no horizontal pins, no stud under the plate);
+# the 2 pivot pins are separate parts printed upright (head down); the swivel stud stands on the base (printed flat).
 pz = gap_bottom + pivot_z                      # pivot height above the yoke plate top (z = 0)
-stud_bot = -5 - base_t + 0.4                    # barb tip sits 0.4 above the base bottom
+swivel_y = pivot_y                             # swivel axis (centre of the yoke plate and the base)
 
 def make_yoke(arm_in):
     parts = [box(-arm_in - arm_t, arm_in + arm_t, pivot_y - arm_w / 2, pivot_y + arm_w / 2, -5, 0)]
-    for s in (-1, 1):
-        xa, xb = sorted((s * arm_in, s * (arm_in + arm_t)))
+    for s_ in (-1, 1):
+        xa, xb = sorted((s_ * arm_in, s_ * (arm_in + arm_t)))
         parts.append(box(xa, xb, pivot_y - arm_w / 2, pivot_y + arm_w / 2, -0.05, pz))
         parts.append(cyl_x(pivot_y, pz, arm_w / 2, xa, xb))
-        pa, pb = sorted((s * arm_in, s * (arm_in - pin_len)))
-        parts.append(cyl_x(pivot_y, pz, pin_r, pa, pb))
-        tip0 = s * (arm_in - pin_len)
-        parts.append(Part.makeCone(pin_r, pin_r - 0.7, 0.8, V(tip0, pivot_y, pz), V(-s, 0, 0)))
-    stud = cyl_z(0, pivot_y, stud_r, stud_bot, -4.95)
-    barb = Part.makeCone(stud_r, stud_r + 1.0, 1.4, V(0, pivot_y, stud_bot + 1.4), V(0, 0, -1))
-    y = fuse_all(parts[0], parts[1:] + [stud, barb])
-    y = y.cut(box(-0.8, 0.8, pivot_y - 7, pivot_y + 7, stud_bot - 0.1, -8.0))
-    y = y.cut(box(-7, 7, pivot_y - 0.8, pivot_y + 0.8, stud_bot - 0.1, -8.0)).removeSplitter()
-    return y
+    y = fuse_all(parts[0], parts[1:])
+    for s_ in (-1, 1):                                                         # pin holes (press fit for the pins)
+        xa, xb = sorted((s_ * (arm_in - 0.1), s_ * (arm_in + arm_t + 0.1)))
+        y = y.cut(cyl_x(pivot_y, pz, pin_r - pin_press, xa, xb))
+    y = y.cut(cyl_z(0, swivel_y, stud_r + 0.3, -5.1, 0.1))                   # swivel hole
+    y = y.cut(Part.makeCone(stud_r + 0.3, stud_r + 0.9, 0.6, V(0, swivel_y, -0.6), V(0, 0, 1)))   # chamfer: seat for the snap head
+    return y.removeSplitter()
 
 yoke = make_yoke(W / 2 - arm_preload)          # printed: arms press on the body with arm_preload per side (tilt friction)
 yoke_nom = make_yoke(W / 2 + 0.3)              # nominal, used for fit/tilt checks
 
-base = cyl_z(0, pivot_y, base_d / 2, -5 - base_t, -5)
-base = base.makeFillet(1.5, [e for e in base.Edges if e.Curve.__class__.__name__ == "Circle"])
-base = base.cut(cyl_z(0, pivot_y, stud_r + 0.3, -5 - base_t - 0.1, -4.9))
-base = base.cut(cyl_z(0, pivot_y, 7.0, -5 - base_t - 0.1, -5 - base_t + 2.5)).removeSplitter()
+def make_pin(side, arm_in):
+    """pivot pin at its assembled position: head on the outside of the arm, shaft through the arm into the body's blind hole"""
+    x_out = side * (arm_in + arm_t)
+    x_tip = side * (W / 2 - wall - boss_t + 0.4)                                   # 0.4 short of the hole bottom
+    xa, xb = sorted((x_out, x_tip))
+    shaft = cyl_x(pivot_y, pz, pin_r, xa, xb)
+    ha, hb = sorted((x_out, x_out + side * pin_head_t))
+    head = cyl_x(pivot_y, pz, pin_head_r, ha, hb)
+    tip = Part.makeCone(pin_r, pin_r - 0.4, 0.4, V(x_tip, pivot_y, pz), V(-side, 0, 0))
+    return fuse_all(shaft.cut(cyl_x(pivot_y, pz, pin_r + 1, *sorted((x_tip, x_tip - side * 0.4)))), [head, tip]).removeSplitter()
+
+pins_nom = [make_pin(s_, W / 2 + 0.3) for s_ in (-1, 1)]
+pin_print = make_pin(1, W / 2 + 0.3)
+
+# base: disk (bottom chamfered, top filleted) + hollow stud with 4 flexing fingers and a snap head above the yoke plate
+base = cyl_z(0, swivel_y, base_d / 2, -5 - base_t, -5)
+base = base.makeFillet(1.5, [e for e in base.Edges if e.Curve.__class__.__name__ == "Circle" and e.Vertexes[0].Point.z > -5.5])
+base = base.makeChamfer(1.0, [e for e in base.Edges if e.Curve.__class__.__name__ == "Circle" and e.Vertexes[0].Point.z < -5 - base_t + 0.1])
+z_head = 0.25                                                                   # catch face, just above the yoke plate top
+stud = cyl_z(0, swivel_y, stud_r, -5.05, z_head)
+head = Part.makeCone(stud_r + head_over, stud_r - 0.4, head_h, V(0, swivel_y, z_head), V(0, 0, 1))
+base = fuse_all(base, [stud, head])
+z_slot0 = -5 - 2.0                                                              # fingers start 2 mm inside the base
+base = base.cut(cyl_z(0, swivel_y, stud_r - stud_wall, z_slot0, z_head + head_h + 0.1))
+base = base.cut(box(-stud_slot / 2, stud_slot / 2, swivel_y - stud_r - 2, swivel_y + stud_r + 2, z_slot0, z_head + head_h + 0.1))
+base = base.cut(box(-stud_r - 2, stud_r + 2, swivel_y - stud_slot / 2, swivel_y + stud_slot / 2, z_slot0, z_head + head_h + 0.1)).removeSplitter()
 
 # ----------------------------------------------------------------------------- MOCK-UPS (fit check only)
 # LD2410C component side (from the owner's photo, mm from the left edge / from the top edge as seen in the photo, height).
@@ -473,7 +534,7 @@ mock = {
 
 # ----------------------------------------------------------------------------- checks
 report = []
-for n, s in (("shell", shell), ("cover", cover), ("divider", divider), ("yoke", yoke), ("base", base)):
+for n, s in (("shell", shell), ("cover", cover), ("divider", divider), ("yoke", yoke), ("base", base), ("pin", pin_print)):
     report.append("%-6s valid=%s solids=%d volume=%.1f mm3 (~%.1f g PLA)" % (n, s.isValid(), len(s.Solids), s.Volume, s.Volume * 1.24e-3))
 
 for n, m in mock.items():
@@ -498,13 +559,13 @@ body_lift = V(0, 0, gap_bottom)
 shell_up, cover_up = shell.copy(), cover.copy()
 shell_up.translate(body_lift)
 cover_up.translate(body_lift)
-for n, s in (("yoke", yoke_nom), ("base", base)):
+for n, s in (("yoke", yoke_nom), ("base", base), ("pins", pins_nom[0].fuse(pins_nom[1]))):
     for pn, part in (("shell", shell_up), ("cover", cover_up)):
         v = overlap(s, part)
         report.append("INTERFERENCE %-5s x %-5s = %.3f mm3 %s" % (n, pn, v, "OK" if v < 0.5 else "<-- CHECK"))
 
 # tilt sweep: rotate the body about the pivot axis (parallel to X)
-standing = yoke_nom.fuse(base)
+standing = yoke_nom.fuse(base).fuse(pins_nom[0]).fuse(pins_nom[1])
 body = shell_up.fuse(cover_up)
 free = []
 for ang in range(-40, 41, 5):
@@ -642,31 +703,7 @@ path_clear("esp32c3", mock["esp32c3"], (0, 1, 0), (24, 18, 12, 6, 3, 0))
 path_clear("bh1750", mock["bh1750"], (1, 0, 0), (44, 40, 32, 24, 16, 8, 4, 0))        # enters from the back right of the rails
 path_clear("radar", mock["radar"], (0, 1, 0), (24, 18, 12, 6, 3, 0), extra=(mock["bh1750"],))        # pushed in from the back
 
-# PRINT check: overhangs in the print orientation. Shell: front face down (print Z = body y), so every face looking towards the front
-# (normal -Y) above the bed is an overhang. Cover: outer face down, so faces looking towards the back (normal +Y) are overhangs.
-def overhangs(shape, sign, y_bed, min_area=2.0):
-    found = []
-    for f_ in shape.Faces:
-        try:
-            u0, u1, v0, v1 = f_.ParameterRange
-            nrm = f_.normalAt((u0 + u1) / 2, (v0 + v1) / 2)
-        except Exception:
-            continue
-        if sign * nrm.y < 0.7:                                   # steeper than ~45 deg overhang (normal has a big component towards the bed)
-            continue
-        bb = f_.BoundBox
-        if abs(bb.YMin - y_bed) < 0.06 or abs(bb.YMax - y_bed) < 0.06:   # the bed face itself
-            continue
-        if f_.Area >= min_area:
-            found.append((f_.Area, bb))
-    return sorted(found, key=lambda t: -t[0])
-
-for pname, part, sgn, ybed in (("shell", shell, -1, 0.0), ("cover", cover, +1, D)):
-    oh = overhangs(part, sgn, ybed)
-    tot = sum(a_ for a_, _ in oh)
-    report.append("PRINT %-5s overhang faces >= 2 mm2: %d (total %.0f mm2)" % (pname, len(oh), tot))
-    for a_, bb in oh[:8]:
-        report.append("      %.1f mm2 at y=%.1f  size x %.1f z %.1f  (x %.1f..%.1f, z %.1f..%.1f)" % (a_, bb.YMin, bb.XLength, bb.ZLength, bb.XMin, bb.XMax, bb.ZMin, bb.ZMax))
+# Printability (supports, bridges, overhangs) is checked on the exported STLs by hardware/tools/check_printability.py
 
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3
@@ -677,6 +714,9 @@ items.append((14.0, V(0, 15, H / 2)))                 # dupont connectors + wire
 mb = sum(m for m, _ in items)
 com = V(sum(m * c.x for m, c in items) / mb, sum(m * c.y for m, c in items) / mb, sum(m * c.z for m, c in items) / mb)
 dz, dy = com.z - pivot_z, com.y - pivot_y
+L_f = (z_head + head_h) - z_slot0
+eps_f = 1.5 * stud_wall * head_over / L_f ** 2
+report.append("SWIVEL snap: finger length %.1f mm, wall %.1f, head overhang %.1f -> strain ~%.1f %% (PLA ok < ~2.5 %%, PETG < ~4 %%)" % (L_f, stud_wall, head_over, eps_f * 100))
 report.append("--- STABILITY ---")
 report.append("body mass ~%.0f g, COM at x=%.1f y=%.1f z=%.1f; pivot z=%.1f y=%.1f -> COM %.1f mm above / %.1f mm behind the pivot  (set pivot_z=%.0f)"
               % (mb, com.x, com.y, com.z, pivot_z, pivot_y, dz, dy, round(com.z)))
@@ -687,18 +727,18 @@ for ang in (20, 40):
 I_arm = arm_w * arm_t ** 3 / 12.0
 F_pre = 3 * 2000.0 * I_arm * arm_preload / (pz ** 3)
 fric = 2 * 0.35 * F_pre * (arm_w / 3.0)
-eps_inst = 3 * arm_t * (pin_len + arm_preload) / (2 * pz ** 2)
+eps_inst = 3 * arm_t * arm_preload / (2 * pz ** 2)            # arms only flex by the preload (pins are inserted afterwards)
 need = mb * g * (abs(dz) * math.sin(math.radians(40)) + abs(dy))
 report.append("arm preload %.2f mm/side -> ~%.1f N/arm, friction ~%.1f N*mm vs ~%.1f N*mm needed at 40 deg (margin x%.1f); install strain ~%.1f %%"
               % (arm_preload, F_pre, fric, need, fric / max(need, 1e-6), eps_inst * 100))
-stand = [(yoke.Volume * rho, cm(yoke)), (base.Volume * rho, cm(base))]
+stand = [(yoke.Volume * rho, cm(yoke)), (base.Volume * rho, cm(base))] + [(p.Volume * rho, cm(p)) for p in pins_nom]
 ms = sum(m for m, _ in stand)
 for ang in (0, 40, -40):
     a = math.radians(ang)
     comy = pivot_y + dy * math.cos(a) + dz * math.sin(a)
     tot_y = (mb * comy + sum(m * c.y for m, c in stand)) / (mb + ms)
     report.append("  tilt %+3d deg: combined COM %.1f mm from the base centre (base radius %.0f) -> %s"
-                  % (ang, abs(tot_y - pivot_y), base_d / 2, "stable" if abs(tot_y - pivot_y) < base_d / 2 - 5 else "TIPS"))
+                  % (ang, abs(tot_y - swivel_y), base_d / 2, "stable" if abs(tot_y - swivel_y) < base_d / 2 - 5 else "TIPS"))
 
 # ----------------------------------------------------------------------------- document + export
 try:
@@ -722,6 +762,8 @@ add("BackCover", cover, App.Placement(body_lift, App.Rotation()))
 add("Divider", divider, App.Placement(body_lift, App.Rotation()))
 add("Yoke", yoke)
 add("Base", base)
+for i_, p_ in enumerate(pins_nom):
+    add("PivotPin%d" % (i_ + 1), p_)
 for n, m in mock.items():
     add("MOCK_" + n, m, App.Placement(body_lift, App.Rotation()))
 for n, (own, (hard, soft)) in wires.items():
@@ -749,8 +791,13 @@ def export(name, shape, rot, shift):
 export("sniffy_front_shell", shell, 90, (0, 0, 0))
 export("sniffy_back_cover", cover, -90, (0, 0, D))
 export("sniffy_divider", divider, 0, (0, 0, -div_z))
-export("sniffy_stand_yoke", yoke, 0, (0, 0, 5))
+export("sniffy_stand_yoke", yoke, -90, (0, 0, pivot_y + arm_w / 2))   # lying on its back edge: low, wide, strong arms
 export("sniffy_stand_base", base, 0, (0, 0, 5 + base_t))
+_pin_up = pin_print.copy()                       # print upright, head down: axis +X -> +Z
+_pin_up.translate(V(-(W / 2 + 0.3 + arm_t + pin_head_t), -pivot_y, -pz))
+_pin_up.rotate(V(0, 0, 0), V(0, 1, 0), 90)
+_bb = _pin_up.BoundBox
+export("sniffy_pivot_pin", _pin_up, 0, (-(_bb.XMin + _bb.XMax) / 2, -(_bb.YMin + _bb.YMax) / 2, -_bb.ZMin))
 
 print("\n".join(report))
 

@@ -19,7 +19,6 @@ jobs:
         run: |
           cat > secrets.yaml <<'S'
           api_encryption_key: "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
-          ota_password: "ci-only-dummy"
           wifi_ssid: "ci"
           wifi_password: "ci-dummy-pass"
           S

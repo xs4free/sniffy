@@ -10,7 +10,9 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    encryption:          # bare block: OTA uploads are authenticated + encrypted with the API key (Noise), no separate password
+
+safe_mode:               # after repeated failed boots, start in a minimal OTA-only mode (recovery without USB)
 
 # web_server and captive_portal are intentionally NOT enabled (attack surface).
 

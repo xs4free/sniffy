@@ -5,8 +5,8 @@
 # Note: the C3 has ONE radio shared by Wi-Fi and BLE; watch Wi-Fi stability (plan R10).
 esp32_ble_tracker:
   scan_parameters:
-    interval: 1100ms
-    window: 1100ms     # continuous scanning, as recommended for proxies
+    interval: 320ms
+    window: 300ms      # C3: Wi-Fi and BLE share ONE radio; windows > 600 ms starve Wi-Fi (ESPHome warning)
     active: false
 
 bluetooth_proxy:

@@ -14,7 +14,7 @@ Looks: minimal and white, inspired by the Aranet4 and IKEA Alpstuga, with a rear
 |---|---|
 | ESP32-C3 SuperMini | MCU (Wi-Fi + BLE) |
 | Sensirion SCD40 | CO₂, temperature, humidity |
-| HLK-LD2410 | 24 GHz presence radar |
+| HLK-LD2410C | 24 GHz presence radar |
 | BH1750 | Illuminance |
 | WeAct 2.13″ e-paper (b/w, 250×122) | Local display |
 | USB-C 5 V charger | Power (<1 W, any ≥1 A charger) |
@@ -33,7 +33,7 @@ Full list with sourcing: [BOM.md](BOM.md) · Wiring: [docs/wiring.md](docs/wirin
 ## Quick start
 ```bash
 git clone <this repo> && cd Sniffy/esphome
-cp secrets.yaml.example secrets.yaml      # fill in API key, OTA password, Wi-Fi
+cp secrets.yaml.example secrets.yaml      # fill in API key and Wi-Fi
 $EDITOR sniffy.yaml                        # name, room, altitude
 esphome run sniffy.yaml                    # first flash via USB, then OTA
 ```
@@ -42,7 +42,7 @@ Alternatively compile in the ESPHome Builder and flash the binary with <https://
 ## Housing (v0.2, not yet printed)
 ![Sniffy housing v0.2](docs/images/housing-front.png)
 
-White snap-fit shell + back cover, rear cable exit, chimney airflow, tilt/swivel stand. Details: [docs/enclosure.md](docs/enclosure.md), source: [hardware/](hardware/).
+White snap-fit shell + back cover, rear cable exit, chimney airflow, tilt/swivel stand. **All 6 parts print without supports** (≈ 9 h total, verified with PrusaSlicer and a layer-by-layer check). Details: [docs/enclosure.md](docs/enclosure.md), source: [hardware/](hardware/).
 
 ## Repository layout
 ```
@@ -58,7 +58,7 @@ BOM.md       Bill of materials with sourcing
 - **Later:** 2.9″ and open-frame debug housings, pressure compensation, web installer
 
 ## Security
-Per-device API key and OTA password via `secrets.yaml` (never committed). See [plan §9](docs/PROJECT_PLAN.md). Please report security issues privately through GitHub's security advisories.
+Per-device API encryption key (also encrypts OTA updates) and Wi-Fi credentials via `secrets.yaml` (never committed). See [plan §9](docs/PROJECT_PLAN.md). Please report security issues privately through GitHub's security advisories.
 
 ## Contributing
 Issues and ideas welcome on GitHub.

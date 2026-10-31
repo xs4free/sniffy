@@ -95,8 +95,9 @@ def housing_images():
     render([(shell, white), (cover, white2)], 0, 88, os.path.join(OUT, "housing-top.png"), size=1000, edge=0.3)
     render([(shell, white), (cover, white2)], 0, -88, os.path.join(OUT, "housing-bottom.png"), size=1000, edge=0.3)   # straight-on front view (engraved name)
     up = (0, 0, 5)
-    yoke = load(os.path.join(STL, "sniffy_stand_yoke.stl"), None, (0, 0, -5))
-    base = load(os.path.join(STL, "sniffy_stand_base.stl"), None, (0, 0, -11))
+    # yoke STL lies on its back edge (print orientation): undo the -90 deg rotation about X and the shift (pivot_y + arm_w/2 = 18)
+    yoke = load(os.path.join(STL, "sniffy_stand_yoke.stl"), [[1, 0, 0], [0, 0, -1], [0, 1, 0]], (0, 18.0, 0))
+    base = load(os.path.join(STL, "sniffy_stand_base.stl"), None, (0, 0, -11))       # base bottom at z = -11 (stud up)
     render([(shell + up, white), (cover + up, white2), (yoke, (150, 170, 200)), (base, (120, 130, 150))],
            -35, -12, os.path.join(OUT, "housing-stand.png"))
 

@@ -21,7 +21,7 @@ Last updated: 2026-10-31
 | D10 | Display refresh: on meaningful change or on an interval; both adjustable from HA; never faster than 120 s | active | Owner; e-paper life |
 | D11 | Keeps measuring and showing values when HA is offline; local "AIR ME!" threshold alert | active | Owner |
 | D12 | Provisioning: compile with ESPHome, flash via USB (web.esphome.io), Wi-Fi from `secrets.yaml`; no captive portal, no fallback AP | active | Simplest; security |
-| D13 | Security: encrypted API, OTA password, no web server, secrets git-ignored | active | Owner: security is an important topic |
+| D13 | Security: encrypted API, **OTA encrypted with the API key (no OTA password, since round 25)**, no web server, secrets git-ignored | active | Owner: security is an important topic |
 | D14 | **Passive Bluetooth proxy** for Bermuda BLE trilateration (later) | active | Owner; passive = advertisements only |
 | D15 | CAD: **FreeCAD** (parametric script), PLA or PETG, snap-fit, repairable, white, minimal | active | Owner |
 | D16 | Housing form: desktop, cable exit at the rear, **tilt + swivel** stand, one housing for now (open-frame debug later) | active | Owner; Aranet4 / IKEA Alpstuga as look-and-feel reference |
@@ -32,7 +32,7 @@ Last updated: 2026-10-31
 | D21 | Repo layout: `esphome/ hardware/ docs/ BOM.md`; issues on GitHub; roadmap items added later | active | Owner |
 | D22 | Validation: compare CO₂ with an Aranet4 (optional); goal: ventilation need + WTW/HRV automation in HA | active | Owner |
 | D23 | v1 done = all values in HA, display shows at least CO₂, housing prints and assembles, 7-day stable | active | Owner |
-| D25 | Top vents: 10 slot rows, including a group directly above the ESP32; outlet area ≈ 0.6 × inlet area | active | Owner question: heat rises, ESP32 is at the top |
+| D25 | Top vents above the ESP32 too; outlet area ≥ 0.6 × inlet area (layout now 20 front-to-back slots, see D32) | active (amended by D32) | Owner question: heat rises, ESP32 is at the top |
 | D26 | SCD40 gets its **own chamber**: divider plate above it, own inlet (bottom + rear low) and outlet (rear high + side walls); the electronics compartment gets its own rear inlet above the divider | active | Owner request; keeps warm air away from the CO₂/temperature sensor |
 | D27 | The divider is **removable** (separate plate sliding from the back between **guide rails standing on the side walls**, so the outer wall stays solid; wire notch open to the back) and the SCD40 chamber gets **extra slots in the side walls** (2 × 5, at the rear) | active | Owner request; service access, more air exchange |
 | D28 | **Board retention:** LD2410C and BH1750 in lipped slide-in rails (BH1750 left, LD2410C right of it); ESP32 held by ledge + cap, rigid front lips and matching lips on the back cover; no part relies only on corner locators | active | Owner question 'how do they stay in place / rails?'. Owner confirmed: **keep the rails for the BH1750**; the **LD2410C does not use rails** (photo: header along the long edge, parts within ~1 mm of the edges) but a locating tray + cover pressure blade (its two Ø3.2 mounting holes stay unused; pegs/M3 screws were offered as alternatives). Previous corner brackets did not stop boards moving backwards; edge rails are impossible for the ESP32 because its pins/dupont occupy the long edges |
@@ -40,6 +40,8 @@ Last updated: 2026-10-31
 | D30 | The name **"Sniffy"** is engraved (0.6 mm blind recess, never through the 2.0 mm front wall) below the display, DejaVu Sans Bold | active | Owner request; font vendored with its licence for reproducible builds |
 | D31 | A **line-art sitting dog** (continuous-line wire style, facing the name) is engraved before "Sniffy", same 0.6 mm blind depth, 0.8 mm lines | active | Owner request, first as a head outline, then restyled after the owner showed a wire-art dog sculpture as the look to follow (not copied: mirrored, own ear/paw/tail). Drawn as splines in `logo_dog.py`, no third-party artwork |
 | D32 | **All wall vent slots run front-to-back** (top and bottom slots turned 90°, columns instead of rows, same open area) so they are vertical slits when the shell prints front-face-down: no supports. ESP32 arms/ledge/cap extended to the front wall for the same reason | active | Owner request: print without supports. A `PRINT` overhang report was added to the script; remaining marginal overhangs are listed in `enclosure.md` |
+| D33 | **Review fixes for support-free printing:** pivot pins became separate upright-printed parts; yoke prints lying on its back edge; swivel stud moved to the base (hollow 4-finger snap); 45° gussets under SCD40 posts and pivot bosses; divider rails and ESP32 rails run to the front wall; V-carved engraving; 1 mm chamfers on bed-side edges; 0.2–0.3 mm sliding fits | active | Full review: the yoke (stud under the plate) could not be printed at all; shell had 8 failing overhangs. Verified with PrusaSlicer + `check_printability.py` (0 failures, no warnings) |
+| D34 | **Firmware review fixes:** `wifi.reboot_timeout: 0s`; BLE scan 300/320 ms; OTA encryption instead of password; `safe_mode`; "warming up..." screen and immediate first value | active | Offline requirement (D11) was broken by the Wi-Fi default; ESPHome warnings |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -63,7 +65,7 @@ Last updated: 2026-10-31
 ## Open items
 | ID | Item | Notes |
 |---|---|---|
-| O1 | ~~**Shared nets with dupont**~~ → resolved by D24; remaining: reserve space in the housing | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
+| O1 | ~~**Shared nets with dupont**~~ → resolved by D24; splitters go behind the display module (wiring.md); not modelled | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
 
 | O2 | ~~Display module retention in y~~ → resolved by D29 | |
 
@@ -92,6 +94,7 @@ Last updated: 2026-10-31
 22. **Round 22:** dog-head outline added before the name (D31); fixed an invalid-shell problem (`removeSplitter` after the engraving); eye/nose moved off the outline stroke.
 23. **Round 23:** owner photo of a wire-art sitting dog → logo redrawn as a continuous-line sitting dog in that style, altered (mirrored, pointed ear, curled paw, up-curling tail); strokes are built as polygon outlines (FreeCAD's offset gave invalid faces); the ear is an open stroke because a closed ring was too small.
 24. **Round 24:** vents turned front-to-back for support-free printing (D32); top outlet 544 → 560 mm², bottom inlet unchanged; overhang analysis added (73 → 69 shell overhang faces, mostly engraving floors); ESP32 arms/ledge/cap extended to the front wall. Not pushed to GitHub yet.
+25. **Round 25 (full review):** printability verified for real (PrusaSlicer CLI + new layer-by-layer checker) → yoke was unprintable, 8 shell overhangs failed → D33; firmware review → Wi-Fi reboot bug, BLE/Wi-Fi starvation warning, OTA encryption, safe_mode, boot screen → D34; stale docs fixed (LD2410C, OTA, pivot height, stand, splitters).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
