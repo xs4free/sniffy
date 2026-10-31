@@ -49,7 +49,8 @@ Last updated: 2026-10-31
 | ESPHome display model | `2.13inv2` (250 × 122); alternatives `2.13inv3`, `2.13in-ttgo-b74` | first bring-up |
 | ESP32-C3 SuperMini | 22.52 × 18, 2 × 8 header, 3.2 mm parts on the top side (≤16 mm wide), USB-C at one short end, LED on GPIO8 | mount, pins |
 | LD2410C | 22 × 16, header on the back, 5 pins 2.54 mm | radar pocket |
-| BH1750 / SCD40 breakouts | 18.5 × 13.9 and 26 × 18 | pockets |
+| BH1750 (GY-302) | **verified from the owner's photo:** ≈ 13.8 × 18.2 mm (scale from the 2.54 mm header pitch, ±0.5 mm), 5-pin header on the short edge with the plastic on the label/back side, pins ADDR-SDA-SCL-GND-VCC, long edges free of components, **2 mounting holes ≈ Ø3.2, 9.0 mm apart, 2.5 mm from the long edges and 3.1 mm from the end opposite the header** (not used yet). Board thickness assumed 1.6 | rails/lips, option to use the holes |
+| SCD40 breakout | 26 × 18 | pocket |
 | Masses | housing from volume at 1.24 g/cm³, electronics typical | pivot height, friction |
 | PETG arm flex | E ≈ 2000 MPa, μ ≈ 0.35 | tilt friction margin ×3.7 – test and tune `arm_preload` |
 | Front skins | 1.2 mm radar skin and 0.5 mm light skin work | radar range, lux calibration |

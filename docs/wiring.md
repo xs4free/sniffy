@@ -7,7 +7,8 @@
 | SCD40 | VCC / GND | 3V3 / GND |
 | SCD40 | SDA / SCL | GPIO4 / GPIO5 |
 | BH1750 | VCC / GND | 3V3 / GND |
-| BH1750 | SDA / SCL, ADDR→GND | GPIO4 / GPIO5 |
+| BH1750 | SDA / SCL | GPIO4 / GPIO5 |
+| BH1750 | ADDR | not connected (module default 0x23, as the ESPHome config assumes; confirm in the I2C scan) |
 | HLK-LD2410 | 5V / GND | 5V (VBUS) / GND |
 | HLK-LD2410 | TX → | GPIO20 (RX) |
 | HLK-LD2410 | RX ← | GPIO21 (TX) |
@@ -17,6 +18,7 @@
 
 Notes
 - **ESP32-C3: solder 2×8 male headers to the board** (pins pointing away from the components), then plug dupont connectors on. The housing holds the board on its long edge with the pins facing the housing centre (see docs/enclosure.md).
+- BH1750 (GY-302) header order, seen from the label side: ADDR, SDA, SCL, GND, VCC. Only 4 dupont wires are needed.
 - LD2410C: 5 pins, 2.54 mm pitch → plain dupont. BH1750 and SCD40: dupont on their headers.
 - WeAct 2.13″: use the small white 8-pin connector with your cable (8 dupont ends); the 2×4 pin header stays unsoldered. Check the pin order on the module silkscreen/cable before connecting – the dupont ends go to the ESP32 pins listed above.
 - Keep wires ~15 cm, ≥6 mm bend radius, nothing in front of the SCD40 or the radar.
