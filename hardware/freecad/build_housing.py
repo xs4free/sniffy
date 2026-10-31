@@ -205,10 +205,10 @@ for zz in (esp_z1 - 1.0, esp_z0):
     for yy in (esp_y0 + 1.5, esp_y1 - 4.5):
         ribs.append(box(esp_xp + esp_t + 0.1, inner_x + 0.05, yy, yy + 3.0, zz, zz + 1.0))
 for zz in (esp_z1 - 1.5, esp_z0):
-    ribs.append(box(esp_xp - 1.0, inner_x + 0.05, esp_y0 - 0.2 - 1.4, esp_y0 - 0.2, zz, zz + 1.5))   # hook arm
+    ribs.append(box(esp_xp - 1.0, inner_x + 0.05, t_front - 0.05, esp_y0 - 0.2, zz, zz + 1.5))        # front arm (runs to the front wall)
     ribs.append(box(esp_xp - 1.0, esp_xp - 0.1, esp_y0 - 0.2 - 1.4, esp_y0 + 0.8, zz, zz + 1.5))      # lip over the board end
-ribs.append(box(esp_xp - 0.8, inner_x + 0.05, esp_y0 - 0.2, esp_y1, esp_z0 - 1.2, esp_z0 - 0.1))      # ledge below the board
-ribs.append(box(esp_xp - 0.8, inner_x + 0.05, esp_y0 - 0.2, esp_y1, esp_z1 + 0.1, H - wall + 0.05))    # cap above the board
+ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z0 - 1.2, esp_z0 - 0.1))      # ledge below the board (runs to the front wall: no overhang when printed)
+ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z1 + 0.1, H - wall + 0.05))    # cap above the board (runs to the front wall)
 # SCD40 posts (outside the board edges, board lies flat, chip up, air passes above and below).
 # Each post has a ledge under the board edge (support) and a lip over it (retention); the board sits ~4 mm above the bottom wall.
 # -X side: rigid hooks (board is tilted in under them); +X side: thin flexing snap posts.
@@ -249,16 +249,19 @@ for i in range(side_rows):
     for s in (-1, 1):
         xa, xb = sorted((s * (inner_x - 0.05), s * (W / 2 + 0.1)))
         cuts.append(box(xa, xb, side_y0, side_y1, z0, z0 + slot))
-# top outlet slots: left group above radar/BH1750, right group above the ESP32 (hottest board) - 10 rows total
-for i in range(5):
-    y0 = 8 + i * slot_pitch
-    cuts.append(box(-40, 12, y0, y0 + slot, H - wall - 0.1, H + 0.1))
-    cuts.append(box(22, 38, y0, y0 + slot, H - wall - 0.1, H + 0.1))
-# bottom intake slots, two groups left/right of the SCD40 posts
-for i in range(5):
-    y0 = 5 + i * slot_pitch
-    cuts.append(box(-38, -19, y0, y0 + slot, -0.1, wall + 0.1))
-    cuts.append(box(19, 38, y0, y0 + slot, -0.1, wall + 0.1))
+# Top outlet and bottom intake slots run FRONT-TO-BACK (along Y = the printer's vertical axis when the shell is printed front-face-down),
+# so they are vertical slits that print without supports. (Slots running left-to-right would need 50 mm bridges.)
+def slot_columns(x0, x1):
+    """x positions of slot columns packed between x0 and x1 (each column is `slot` wide, pitch `slot_pitch`)"""
+    n = int((x1 - x0 + (slot_pitch - slot)) / slot_pitch)
+    return [x0 + i * slot_pitch for i in range(n)]
+top_cols = slot_columns(-40, 12) + slot_columns(22, 38)       # above the radar/BH1750 and above the ESP32 (hottest board)
+bot_cols = slot_columns(-38, -19) + slot_columns(19, 38)      # left/right of the SCD40 posts
+top_y0, top_y1, bot_y0, bot_y1 = 6.5, 24.0, 5.0, 24.0         # stay clear of the cover lips (y >= 25) and the rails (y <= 6)
+for xc in top_cols:
+    cuts.append(box(xc, xc + slot, top_y0, top_y1, H - wall - 0.1, H + 0.1))
+for xc in bot_cols:
+    cuts.append(box(xc, xc + slot, bot_y0, bot_y1, -0.1, wall + 0.1))
 # snap grooves for the cover tongues (blind, from the inside)
 for s in (-1, 1):
     xi = s * inner_x
@@ -510,10 +513,10 @@ for ang in range(-40, 41, 5):
     free.append((ang, b.common(standing).Volume < 0.5))
 good = [a for a, ok in free if ok]
 report.append("TILT clear angles: %s" % ", ".join("%d%s" % (a, "" if ok else "x") for a, ok in free))
-a_top = 5 * (52 + 16) * slot
+a_top = len(top_cols) * slot * (top_y1 - top_y0)
 a_up_in = 3 * 72 * slot
 a_side = 2 * side_rows * (side_y1 - side_y0) * slot
-a_ch_in = 2 * 5 * 19 * slot + 3 * 72 * slot
+a_ch_in = len(bot_cols) * slot * (bot_y1 - bot_y0) + 3 * 72 * slot
 a_ch_out = 3 * 72 * slot + a_side
 report.append("VENTS upper compartment: inlet (rear) %.0f mm2 -> outlet (top) %.0f mm2 (out/in %.2f)" % (a_up_in, a_top, a_top / a_up_in))
 report.append("VENTS SCD40 chamber: inlet (bottom + rear low) %.0f mm2 -> outlet (rear high) %.0f mm2 (out/in %.2f); side slots %.0f mm2 (count as in+out), wire notch %.0f mm2"
@@ -638,6 +641,32 @@ def path_clear(name, shape, vec, steps, extra=()):
 path_clear("esp32c3", mock["esp32c3"], (0, 1, 0), (24, 18, 12, 6, 3, 0))
 path_clear("bh1750", mock["bh1750"], (1, 0, 0), (44, 40, 32, 24, 16, 8, 4, 0))        # enters from the back right of the rails
 path_clear("radar", mock["radar"], (0, 1, 0), (24, 18, 12, 6, 3, 0), extra=(mock["bh1750"],))        # pushed in from the back
+
+# PRINT check: overhangs in the print orientation. Shell: front face down (print Z = body y), so every face looking towards the front
+# (normal -Y) above the bed is an overhang. Cover: outer face down, so faces looking towards the back (normal +Y) are overhangs.
+def overhangs(shape, sign, y_bed, min_area=2.0):
+    found = []
+    for f_ in shape.Faces:
+        try:
+            u0, u1, v0, v1 = f_.ParameterRange
+            nrm = f_.normalAt((u0 + u1) / 2, (v0 + v1) / 2)
+        except Exception:
+            continue
+        if sign * nrm.y < 0.7:                                   # steeper than ~45 deg overhang (normal has a big component towards the bed)
+            continue
+        bb = f_.BoundBox
+        if abs(bb.YMin - y_bed) < 0.06 or abs(bb.YMax - y_bed) < 0.06:   # the bed face itself
+            continue
+        if f_.Area >= min_area:
+            found.append((f_.Area, bb))
+    return sorted(found, key=lambda t: -t[0])
+
+for pname, part, sgn, ybed in (("shell", shell, -1, 0.0), ("cover", cover, +1, D)):
+    oh = overhangs(part, sgn, ybed)
+    tot = sum(a_ for a_, _ in oh)
+    report.append("PRINT %-5s overhang faces >= 2 mm2: %d (total %.0f mm2)" % (pname, len(oh), tot))
+    for a_, bb in oh[:8]:
+        report.append("      %.1f mm2 at y=%.1f  size x %.1f z %.1f  (x %.1f..%.1f, z %.1f..%.1f)" % (a_, bb.YMin, bb.XLength, bb.ZLength, bb.XMin, bb.XMax, bb.ZMin, bb.ZMax))
 
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3

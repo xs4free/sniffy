@@ -21,7 +21,7 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 ## Parts (v0.2, untested – not printed yet)
 | STL | Print orientation | Material | Notes |
 |---|---|---|---|
-| `sniffy_front_shell` | front face down | white PLA/PETG | no supports; 0.2 mm layers, 3 perimeters |
+| `sniffy_front_shell` | front face down | white PLA/PETG | vent slots are front-to-back vertical slits: no supports for them; see "Printing without supports" in `docs/enclosure.md` for the few marginal spots; 0.2 mm layers, 3 perimeters |
 | `sniffy_back_cover` | outer face down | white PLA/PETG | snap tongues print vertically |
 | `sniffy_divider` | flat | white PLA/PETG | slides between the guide rails on the side walls from the back; 4 perimeters, watch warping |
 | `sniffy_stand_yoke` | plate down | **PETG** (arms flex to snap onto the pivots) | pins print horizontally |

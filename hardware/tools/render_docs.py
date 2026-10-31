@@ -90,7 +90,10 @@ def housing_images():
     render([(shell, white)], 180, 0, os.path.join(OUT, "housing-inside.png"))
     render([(shell, white), (cover, white2)], -35, -22, os.path.join(OUT, "housing-front.png"))
     render([(shell, white), (cover, white2)], 150, -25, os.path.join(OUT, "housing-back.png"))
-    render([(shell, white)], 0, 0, os.path.join(OUT, "housing-front-flat.png"), size=1500, edge=0.12)   # straight-on front view (engraved name)
+    render([(shell, white)], 0, 0, os.path.join(OUT, "housing-front-flat.png"), size=1500, edge=0.12)
+    # top and bottom faces (vent slots run front-to-back); pitch +88 looks down onto the top, -88 up at the bottom
+    render([(shell, white), (cover, white2)], 0, 88, os.path.join(OUT, "housing-top.png"), size=1000, edge=0.3)
+    render([(shell, white), (cover, white2)], 0, -88, os.path.join(OUT, "housing-bottom.png"), size=1000, edge=0.3)   # straight-on front view (engraved name)
     up = (0, 0, 5)
     yoke = load(os.path.join(STL, "sniffy_stand_yoke.stl"), None, (0, 0, -5))
     base = load(os.path.join(STL, "sniffy_stand_base.stl"), None, (0, 0, -11))

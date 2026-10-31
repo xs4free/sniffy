@@ -51,7 +51,12 @@ The component models are **my own simplified stand-ins** built from typical publ
 
 Airflow, two separate paths (the script prints the areas):
 - **SCD40 chamber:** bottom-face slots + 3 rear rows low (inlet ≈ 650 mm²) → past the sensor → 3 rear rows just under the divider + 2 × 5 slots in the side walls (outlet ≈ 458 mm²; the side slots sit at the rear, y 19.5–26.5, because the stand arms cover y 2–18). Little heat here, the job is plain air exchange.
-- **Electronics compartment:** 3 rear rows just above the divider (inlet ≈ 346 mm²) → up behind the display module past the ESP32/radar → 10 top slot rows, 5 of them directly above the ESP32 (outlet ≈ 544 mm², out/in 1.57).
+- **Electronics compartment:** 3 rear rows just above the divider (inlet ≈ 346 mm²) → up behind the display module past the ESP32/radar → 20 top slots (15 above the radar/BH1750, 5 directly above the ESP32; outlet ≈ 560 mm², out/in 1.6).
+- **Slot direction (printing):** the top and bottom slots run **front-to-back** (along the case's depth, 17–19 mm long, 1.6 mm wide). The shell prints front-face-down, so depth is the printer's vertical axis: these are vertical slits that need no supports. Left-to-right slots would need ~50 mm bridges. The side-wall slots also run front-to-back, and the rear-cover slots go straight through a flat plate, so none of the vents needs supports.
+
+![top face](images/housing-top.png)
+![bottom face](images/housing-bottom.png)
+
 The divider (`sniffy_divider.stl`, 88.8 × 22 × 1.6 mm) is a separate plate that **slides between two small guide rails on each side wall** (one rail above, one below, each 1.2 × 2.0 mm, open to the back) with the cover off; the back cover holds it in place. The rails stand on the wall, so the **outer wall stays solid** (nothing is cut into it); the slot between the rails is 1.9 mm for the 1.6 mm plate. Its wire notch (3.6 mm wide, open to the back edge) lets the plate slide past the SCD40's 4 dupont wires, so nothing has to be threaded. The notch (≈ 71 mm²) is the only opening between the two compartments. Print it flat (4 perimeters, watch warping); a tight fit can be tuned with `div_fit`. The script also checks that the plate's slide-in path is clear.
 Order of assembly: ESP32, display, radar, BH1750 and SCD40 in → plug the dupont wires → slide the divider in → close the cover.
 Front face is closed and clean (no visible holes or LEDs; the thin skins are the radar and light windows). The name **"Sniffy"** is engraved below the display, preceded by an engraved **line-art sitting dog** in a continuous-line "wire" style (inspired by a wire-art dog sculpture the owner showed, but redrawn: mirrored to face the name, pointed ear, a single curled front paw, tail curling up). Dog 15 mm tall, whole engraving 62 × 16 mm, lines 0.8 mm wide, 0.6 mm deep; 1.4 mm of wall stays behind it, so you cannot see through it. The dog is drawn by `hardware/freecad/logo_dog.py` (spline point lists, easy to edit); the text uses DejaVu Sans Bold. Printed front-face-down, the letter floors are small bridges: expect slightly rough letter bottoms; change `logo_depth`, `logo_size`, `logo_zc`, `logo_dog` (False removes the dog), `logo_dog_h`, `logo_dog_stroke` or the text in the script. The engraved lines are only ~0.8 mm wide: print with a 0.4 mm nozzle and 0.2 mm layers, or make the stroke wider.
@@ -99,6 +104,13 @@ Known limits: the BH1750 is held at its open (+X) end only by a snug fit and its
 - **The real risk was the pivot itself.** A low pivot would put the centre of mass ~25 mm above it (inverted pendulum, ~15 N·mm at 40°) with no friction, so Sniffy would flop under its own weight. Now the pivot sits at the centre of mass (weight torque ≈ 0–3 N·mm) **and** the arms press on the body sides with 1.0 mm preload (≈ 10 N·mm friction, ~3.7× margin; PETG, ~1.3 % strain while snapping the body in).
 - Friction depends on PETG stiffness/creep and print quality: test, then tune `arm_preload`. If it creeps, add a spring washer or a screw + friction washer on the pivot.
 - A stiff cable at the back can still move it. Keep the cable slack and route it along the base.
+
+## Printing without supports (what the script checks)
+The script lists **overhang faces** for the print orientation (`PRINT` lines in its report: shell front-face-down, cover outer-face-down). What is left on the shell, in order of size:
+- the **floors of the engraved dog and letters** (bridges over the letter voids, up to ~9 mm wide): printable as bridges, but the letter bottoms look rougher; a shallower engraving (0.4 mm) bridges better;
+- the **SCD40 posts** (6.6 mm cantilevers off the bottom wall; the thin snap posts have to stay free-standing to flex) and the **pivot bosses** (3 mm cantilevers): marginal, print slow/cool or add a small support there;
+- **board-rail lips** (0.8 mm) and groove ceilings (0.9 mm): fine.
+The ESP32 arms, ledge and cap run to the front wall, so they are not overhangs. The cover has only two small overhangs (its tongue bumps). The divider, yoke and base print flat or standing without supports (the yoke's pins print horizontally: bridging a 5 mm round pin, check the first print).
 
 ## Known weak spots / to test in the first print
 1. **Radar skin 1.2 mm** and **light skin 0.5 mm**: test detection range through the skin and calibrate lux (translucent white PLA attenuates; compensate with a `multiply` filter in ESPHome).

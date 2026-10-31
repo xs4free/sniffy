@@ -39,6 +39,7 @@ Last updated: 2026-10-31
 | D29 | Display module retention: 2 pressure blades on the back cover (bare top strip) + the divider as bottom stop + corner brackets; mounting holes unused | active | Owner's photo of the module back: bare strips known, parts ≤ 2 mm except the white connector (3 mm) |
 | D30 | The name **"Sniffy"** is engraved (0.6 mm blind recess, never through the 2.0 mm front wall) below the display, DejaVu Sans Bold | active | Owner request; font vendored with its licence for reproducible builds |
 | D31 | A **line-art sitting dog** (continuous-line wire style, facing the name) is engraved before "Sniffy", same 0.6 mm blind depth, 0.8 mm lines | active | Owner request, first as a head outline, then restyled after the owner showed a wire-art dog sculpture as the look to follow (not copied: mirrored, own ear/paw/tail). Drawn as splines in `logo_dog.py`, no third-party artwork |
+| D32 | **All wall vent slots run front-to-back** (top and bottom slots turned 90°, columns instead of rows, same open area) so they are vertical slits when the shell prints front-face-down: no supports. ESP32 arms/ledge/cap extended to the front wall for the same reason | active | Owner request: print without supports. A `PRINT` overhang report was added to the script; remaining marginal overhangs are listed in `enclosure.md` |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -90,6 +91,7 @@ Last updated: 2026-10-31
 21. **Round 21:** engraved "Sniffy" on the front plate (D30); check confirms the recess does not reach the cavity (1.4 mm wall left).
 22. **Round 22:** dog-head outline added before the name (D31); fixed an invalid-shell problem (`removeSplitter` after the engraving); eye/nose moved off the outline stroke.
 23. **Round 23:** owner photo of a wire-art sitting dog → logo redrawn as a continuous-line sitting dog in that style, altered (mirrored, pointed ear, curled paw, up-curling tail); strokes are built as polygon outlines (FreeCAD's offset gave invalid faces); the ear is an open stroke because a closed ring was too small.
+24. **Round 24:** vents turned front-to-back for support-free printing (D32); top outlet 544 → 560 mm², bottom inlet unchanged; overhang analysis added (73 → 69 shell overhang faces, mostly engraving floors); ESP32 arms/ledge/cap extended to the front wall. Not pushed to GitHub yet.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
