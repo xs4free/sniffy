@@ -68,7 +68,13 @@ P = dict(
     div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0,            # wire notch (open to the back edge)
     side_rows=5, side_z0=7.5, side_y0=19.5, side_y1=26.5,         # SCD40 chamber slots in the side walls (behind the stand arms)
     # snap fit
-    tongue_len=10.0, tongue_h=22.0, tongue_t=1.6, bump=0.8, tongue_dz=3.5,   # tongues sit above the divider rails
+    tongue_len=10.0, tongue_h=22.0, tongue_t=1.6, bump=0.8, tongue_dz=3.5,   # side tongues sit above the divider rails
+    snap_top_x=(1.0, 9.0), snap_bot_x=(-8.0, 8.0),                           # top/bottom tongues (top: gap in the vents, clear of all dupont stacks)
+    pry_w=10.0, pry_h=1.5, pry_d=1.0,                                        # coin notch at the bottom edge of the cover
+    # accessories: wall bracket, cable clip, BH1750 stop clip
+    wall_gap=21.0, wplate_t=4.0, wscrew_d=4.5, wscrew_head=8.5, wscrew_x=25.0,
+    clip_h=5.0, clip_t=1.6, clip_cable_d=4.2, clip_open=3.0, clip_z=14.0,
+    stop_t=1.7, stop_h=12.0, stop_tab_h=16.0, stop_y1=9.0, stop_tab_y1=13.0,
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
     pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, hole_clear=0.3,
     pin_head_r=4.5, pin_head_t=1.2, pin_press=0.05,   # separate pivot pins (printed upright): press fit in the arm, turn in the body
@@ -280,19 +286,21 @@ def slot_columns(x0, x1):
     """x positions of slot columns packed between x0 and x1 (each column is `slot` wide, pitch `slot_pitch`)"""
     n = int((x1 - x0 + (slot_pitch - slot)) / slot_pitch)
     return [x0 + i * slot_pitch for i in range(n)]
-top_cols = slot_columns(-40, 12) + slot_columns(22, 38)       # above the radar/BH1750 and above the ESP32 (hottest board)
+top_cols = slot_columns(-40, 0) + slot_columns(10, 38)        # above the radar/BH1750 and above the ESP32 (hottest board); gap = top snap groove
 bot_cols = slot_columns(-38, -19) + slot_columns(19, 38)      # left/right of the SCD40 posts
 top_y0, top_y1, bot_y0, bot_y1 = 6.5, 24.0, 5.0, 24.0         # stay clear of the cover lips (y >= 25) and the rails (y <= 6)
 for xc in top_cols:
     cuts.append(box(xc, xc + slot, top_y0, top_y1, H - wall - 0.1, H + 0.1))
 for xc in bot_cols:
     cuts.append(box(xc, xc + slot, bot_y0, bot_y1, -0.1, wall + 0.1))
-# snap grooves for the cover tongues (blind, from the inside)
-for s in (-1, 1):
-    xi = s * inner_x
-    xa, xb = sorted((xi, xi + s * 0.9))
-    cuts.append(box(xa, xb, Ds - tongue_len - 0.3, Ds - tongue_len + 2.7,
-                    H / 2 + tongue_dz - tongue_h / 2 - 0.5, H / 2 + tongue_dz + tongue_h / 2 + 0.5))
+# snap grooves for the 4 cover tongues (blind pockets from the inside, the outside stays smooth)
+g_y0, g_y1 = Ds - tongue_len - 0.3, Ds - tongue_len + 3.0
+for s_ in (-1, 1):                                                                   # left/right
+    xi = s_ * inner_x
+    xa, xb = sorted((xi - s_ * 0.05, xi + s_ * 0.9))
+    cuts.append(box(xa, xb, g_y0, g_y1, H / 2 + tongue_dz - tongue_h / 2 - 0.5, H / 2 + tongue_dz + tongue_h / 2 + 0.5))
+cuts.append(box(snap_top_x[0] - 0.5, snap_top_x[1] + 0.5, g_y0, g_y1, H - wall - 0.05, H - wall + 0.9))   # top
+cuts.append(box(snap_bot_x[0] - 0.5, snap_bot_x[1] + 0.5, g_y0, g_y1, wall - 0.9, wall + 0.05))           # bottom
 # pivot holes (blind, from the outside)
 for s in (-1, 1):
     xo = s * (W / 2)
@@ -409,16 +417,30 @@ shell = shell.cut(logo_solid)          # (no removeSplitter here: it makes the e
 # ----------------------------------------------------------------------------- BACK COVER
 _lb = logo_solid.BoundBox
 cover = outline(Ds, D, D)
-lips = [box(-20, 10, Ds - 3, Ds + 0.05, H - wall - 0.2 - 1.2, H - wall - 0.2),
-        box(-20, 20, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2)]
-tongue_parts = []
-for s in (-1, 1):
-    xo = s * (inner_x - 0.2)
-    xa, xb = sorted((xo, xo - s * tongue_t))
-    tongue_parts.append(box(xa, xb, Ds - tongue_len, Ds + 0.05, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2))
+lips = [box(-20, snap_top_x[0] - 1.0, Ds - 3, Ds + 0.05, H - wall - 0.2 - 1.2, H - wall - 0.2),
+        box(-20, snap_bot_x[0] - 1.0, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2),
+        box(snap_bot_x[1] + 1.0, 20, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2)]
+def snap_tongue(axis, sign, c0, c1):
+    """cover tongue parallel to a wall. axis 'x' = side wall, 'z' = top/bottom wall; sign = direction of the wall.
+    Bump profile (seen along the tongue): lead-in ramp at the tip, 0.4 flat, 45-deg RELEASE ramp (pull the cover off firmly;
+    the old 90-deg catch could never be opened again). Prints well: the release ramp is the bump's underside in print."""
     ytip = Ds - tongue_len
-    pts = [(xo, ytip), (xo + s * bump, ytip + 1.4), (xo + s * bump, ytip + 2.2), (xo, ytip + 2.2)]
-    tongue_parts.append(prism_xy(pts, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2))
+    o = sign * ((inner_x if axis == "x" else (H / 2 - wall)) - 0.2)                 # outer face of the tongue (relative)
+    prof = [(o, ytip), (o + sign * bump, ytip + 1.4), (o + sign * bump, ytip + 1.8), (o, ytip + 1.8 + bump)]
+    i0, i1 = sorted((o, o - sign * tongue_t))
+    if axis == "x":
+        plate = box(i0, i1, ytip, Ds + 0.05, c0, c1)
+        b_ = prism_xy(prof, c0, c1)
+    else:
+        zc = H / 2
+        plate = box(c0, c1, ytip, Ds + 0.05, zc + i0, zc + i1)
+        b_ = Part.Face(Part.makePolygon([V(c0, y_, zc + u_) for u_, y_ in prof] + [V(c0, prof[0][1], zc + prof[0][0])])).extrude(V(c1 - c0, 0, 0))
+    return plate.fuse(b_)
+
+tongues = [snap_tongue("x", s_, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2) for s_ in (-1, 1)]
+tongues.append(snap_tongue("z", +1, *snap_top_x))
+tongues.append(snap_tongue("z", -1, *snap_bot_x))
+tongue_parts = list(tongues)
 esp_cover_lips = []
 for zz in (esp_z1 - 1.5, esp_z0):      # rear lips on the cover: block the board's rear end from lifting off the wall
     esp_cover_lips.append(box(esp_xp - 1.0, esp_xp - esp_fit, esp_y1 - 0.8, Ds + 0.05, zz, zz + 1.5))
@@ -434,7 +456,7 @@ for u_ in dblade_u:                                    # photo view: u from the 
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, pcb_y1 + 0.2, 9.05, bz - dblade_t / 2, bz + dblade_t / 2))  # tip (foam on the end)
 cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + radar_blade + display_blades)
 ccuts = []
-for z0 in (4.0, 7.6, 11.2):      # SCD40 chamber intake (rear, low)
+for z0 in (4.8, 8.4, 12.0):      # SCD40 chamber intake (rear, low; above the bottom snap tongue root)
     ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
 for z0 in (17.0, 20.6, 24.2):    # SCD40 chamber outlet (rear, just below the divider)
     ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
@@ -442,6 +464,7 @@ for z0 in (30.0, 33.6, 37.2):    # upper compartment intake (rear, just above th
     ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
 # cable exit: lets the USB-C plug reach the ESP32 connector (plug overmould up to ~9 x 15 mm)
 ccuts.append(box(usb_xc - 4.5, usb_xc + 4.5, Ds - 0.1, D + 0.1, esp_zc - 7.5, esp_zc + 7.5))
+ccuts.append(box(-pry_w / 2, pry_w / 2, Ds - 0.1, Ds + pry_d, -0.1, pry_h))   # coin notch: twist a coin here to lift the cover
 cover = cut_all(cover, ccuts).removeSplitter()
 
 # ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
@@ -500,6 +523,55 @@ base = base.cut(cyl_z(0, swivel_y, stud_r - stud_wall, z_slot0, z_head + head_h 
 base = base.cut(box(-stud_slot / 2, stud_slot / 2, swivel_y - stud_r - 2, swivel_y + stud_r + 2, z_slot0, z_head + head_h + 0.1))
 base = base.cut(box(-stud_r - 2, stud_r + 2, swivel_y - stud_slot / 2, swivel_y + stud_slot / 2, z_slot0, z_head + head_h + 0.1)).removeSplitter()
 
+# ----------------------------------------------------------------------------- ACCESSORIES
+# Wall bracket (body frame, no stand): back plate on the wall + 2 horizontal arms to the same pivot holes and pins.
+wb_y0 = D + wall_gap                                    # plate front face
+def make_wall_bracket(arm_in):
+    parts = [box(-arm_in - arm_t, arm_in + arm_t, wb_y0, wb_y0 + wplate_t, pivot_z - arm_w / 2, pivot_z + arm_w / 2)]
+    for s_ in (-1, 1):
+        xa, xb = sorted((s_ * arm_in, s_ * (arm_in + arm_t)))
+        parts.append(box(xa, xb, pivot_y, wb_y0 + 0.05, pivot_z - arm_w / 2, pivot_z + arm_w / 2))
+        parts.append(cyl_x(pivot_y, pivot_z, arm_w / 2, xa, xb))
+    wb = fuse_all(parts[0], parts[1:])
+    for s_ in (-1, 1):
+        xa, xb = sorted((s_ * (arm_in - 0.1), s_ * (arm_in + arm_t + 0.1)))
+        wb = wb.cut(cyl_x(pivot_y, pivot_z, pin_r - pin_press, xa, xb))
+        hx = s_ * wscrew_x                                                            # countersunk screw holes (head towards the room)
+        wb = wb.cut(cyl_y(hx, pivot_z, wscrew_d / 2, wb_y0 - 0.1, wb_y0 + wplate_t + 0.1))
+        wb = wb.cut(Part.makeCone(wscrew_head / 2, wscrew_d / 2, (wscrew_head - wscrew_d) / 2, V(hx, wb_y0 - 0.01, pivot_z), V(0, 1, 0)))
+    return wb.removeSplitter()
+wall_bracket = make_wall_bracket(W / 2 - arm_preload)
+wall_bracket_nom = make_wall_bracket(W / 2 + 0.3)
+wall_pins = [p.copy() for p in pins_nom]
+for p in wall_pins:
+    p.translate(V(0, 0, pivot_z - pz))                                                # same pins, at the wall-mount pivot height
+
+# Cable clip: clamps onto a yoke / wall-bracket arm from the outside (the arm's inner face touches the body), holds the
+# USB cable next to the arm so a pull on the cable does not reach the USB-C plug. 2D profile extruded clip_h (prints flat).
+def make_cable_clip():
+    xi, xo = W / 2 + 0.3 + 0.05, W / 2 + 0.3 + arm_t + 0.05                            # arm faces (nominal) + clearance
+    ya, yb = pivot_y - arm_w / 2 - 0.05, pivot_y + arm_w / 2 + 0.05
+    prof = []
+    bar = box(xo, xo + clip_t, ya - clip_t, yb + clip_t, 0, clip_h)
+    legs = [box(xi + 0.2, xo, ya - clip_t, ya, 0, clip_h), box(xi + 0.2, xo, yb, yb + clip_t, 0, clip_h)]
+    ridges = [box(xi + 0.4, xi + 1.2, ya - 0.01, ya + 0.25, 0, clip_h), box(xi + 0.4, xi + 1.2, yb - 0.25, yb + 0.01, 0, clip_h)]
+    rc = xo + clip_t + clip_cable_d / 2 + 0.2
+    ring = cyl_z(rc, pivot_y, clip_cable_d / 2 + 1.4, 0, clip_h).cut(cyl_z(rc, pivot_y, clip_cable_d / 2, -0.1, clip_h + 0.1))
+    ring = ring.cut(box(rc + clip_cable_d / 2 - 0.6, rc + clip_cable_d / 2 + 2.0, pivot_y - clip_open / 2, pivot_y + clip_open / 2, -0.1, clip_h + 0.1))
+    return fuse_all(bar, legs + [ring]).removeSplitter(), fuse_all(ridges[0], ridges[1:])
+_clip_body, _clip_ridges = make_cable_clip()
+cable_clip = _clip_body.fuse(_clip_ridges).removeSplitter()
+cable_clip_body_on_yoke = _clip_body.copy(); cable_clip_body_on_yoke.translate(V(0, 0, clip_z))
+cable_clip_ridges_on_yoke = _clip_ridges.copy(); cable_clip_ridges_on_yoke.translate(V(0, 0, clip_z))
+cable_clip_on_yoke = cable_clip.copy()
+cable_clip_on_yoke.translate(V(0, 0, clip_z))                                          # on the +X yoke arm, stand frame
+
+# BH1750 stop clip: a flat blade pushed in from the back (cover off) into the gap between the BH1750 and the LD2410C,
+# so the BH1750 cannot slide out of its rails. Prints flat.
+stop_x0 = bh_x + bh_w / 2 + 0.05
+stop_clip = fuse_all(box(stop_x0, stop_x0 + stop_t, t_front + 0.05, stop_y1, strip_zc - stop_h / 2, strip_zc + stop_h / 2),
+                     [box(stop_x0, stop_x0 + stop_t, stop_y1 - 0.05, stop_tab_y1, strip_zc - stop_tab_h / 2, strip_zc + stop_tab_h / 2)])
+
 # ----------------------------------------------------------------------------- MOCK-UPS (fit check only)
 # LD2410C component side (from the owner's photo, mm from the left edge / from the top edge as seen in the photo, height).
 # The board is mounted with the header on the top long edge; photo-left = +X (the photo is a view from the cover side).
@@ -534,7 +606,8 @@ mock = {
 
 # ----------------------------------------------------------------------------- checks
 report = []
-for n, s in (("shell", shell), ("cover", cover), ("divider", divider), ("yoke", yoke), ("base", base), ("pin", pin_print)):
+for n, s in (("shell", shell), ("cover", cover), ("divider", divider), ("yoke", yoke), ("base", base), ("pin", pin_print),
+             ("wallbr", wall_bracket), ("cclip", cable_clip), ("stopcl", stop_clip)):
     report.append("%-6s valid=%s solids=%d volume=%.1f mm3 (~%.1f g PLA)" % (n, s.isValid(), len(s.Solids), s.Volume, s.Volume * 1.24e-3))
 
 for n, m in mock.items():
@@ -689,6 +762,54 @@ for label_, vec_ in esp_dirs:
     d_.translate(V(*vec_))
     report.append("ESP32 %-38s %s" % (label_, "blocked" if overlap(d_, hold) > 0.01 else "FREE <-- CHECK"))
 
+# SNAP checks: each bump sits in its groove (cover closed), strain while flexing, and the room a tongue needs to flex inwards
+# (by `bump`) along its whole insertion path must be free of housing, boards, connectors, divider and clip.
+eps_t = 1.5 * tongue_t * bump / tongue_len ** 2
+report.append("SNAP 4 tongues (left, right, top, bottom), 45-deg release ramps; strain while snapping ~%.1f %% (PLA ok < ~2.5 %%, PETG < ~4 %%)" % (eps_t * 100))
+obstacles = [shell, divider, stop_clip] + list(mock.values()) + [h for _, (h, _) in wires.values()]
+for i_, (tg, name_) in enumerate(zip(tongues, ("left", "right", "top", "bottom"))):
+    inward = [V(bump + 0.05, 0, 0), V(-bump - 0.05, 0, 0), V(0, 0, -bump - 0.05), V(0, 0, bump + 0.05)][i_]
+    hit = []
+    for off in (0.0, 1.5, 3.0, 5.0, 7.5, 10.0, 12.0):
+        t_ = tg.copy()
+        t_.translate(inward + V(0, off, 0))
+        v_ = sum(overlap(t_, o_) for o_ in obstacles)
+        if v_ > 0.3:
+            hit.append(off)
+    rest = overlap(tg, shell)
+    report.append("SNAP %-6s closed: overlap with shell %.2f mm3 (bump in groove); flex room along the insertion path: %s"
+                  % (name_, rest, "free" if not hit else "BLOCKED at %s <-- CHECK" % hit))
+
+# accessories
+for n_, part_ in (("stop clip", stop_clip),):
+    v_ = overlap(part_, shell) + overlap(part_, cover) + overlap(part_, divider) + sum(overlap(part_, m) for m in mock.values()) + sum(overlap(part_, h) for _, (h, _) in wires.values())
+    report.append("INTERFERENCE %-10s x everything = %.3f mm3 %s" % (n_, v_, "OK" if v_ < 0.5 else "<-- CHECK"))
+d_ = mock["bh1750"].copy()
+d_.translate(V(0.8, 0, 0))
+report.append("RETAIN  bh1750 +X (out of its rails) %s" % ("held by the stop clip" if overlap(d_, stop_clip) > 0.05 else "NOT HELD <-- CHECK"))
+v_ = overlap(cable_clip_body_on_yoke, yoke_nom) + overlap(cable_clip_on_yoke, shell_up) + overlap(cable_clip_on_yoke, cover_up) + sum(overlap(cable_clip_on_yoke, p) for p in pins_nom)
+report.append("INTERFERENCE cable clip body on yoke = %.3f mm3 %s" % (v_, "OK" if v_ < 0.5 else "<-- CHECK"))
+bite_ = overlap(cable_clip_ridges_on_yoke, yoke_nom)
+grip_ = cable_clip_body_on_yoke.copy(); grip_.translate(V(0, 0.3, 0))
+report.append("CABLE CLIP: grip ridges bite %.1f mm3 into the arm (intended); legs lock it along the arm width: %s"
+              % (bite_, "yes" if overlap(grip_, yoke_nom) > 0.01 else "NO <-- CHECK"))
+for ang in (-40, 40):                                       # the clip sits outside the body's width, so tilting cannot hit it
+    b = shell_up.fuse(cover_up); b.rotate(V(0, pivot_y, gap_bottom + pivot_z), V(1, 0, 0), ang)
+    if overlap(b, cable_clip_on_yoke) > 0.5:
+        report.append("CABLE CLIP hit by the body at %d deg <-- CHECK" % ang)
+body0 = shell.fuse(cover)
+v_ = overlap(wall_bracket_nom, body0) + sum(overlap(p, body0) for p in wall_pins)
+report.append("INTERFERENCE wall bracket x body = %.3f mm3 %s" % (v_, "OK" if v_ < 0.5 else "<-- CHECK"))
+wall_set = wall_bracket_nom.fuse(wall_pins[0]).fuse(wall_pins[1])
+wfree = []
+for ang in range(-40, 41, 5):
+    b = body0.copy()
+    b.rotate(V(0, pivot_y, pivot_z), V(1, 0, 0), ang)
+    wfree.append((ang, b.common(wall_set).Volume < 0.5))
+wgood = [a for a, ok in wfree if ok]
+report.append("WALL tilt clear angles: %s -> usable %d .. %d deg; wall %.0f mm behind the cover (USB plug room)"
+              % (", ".join("%d%s" % (a, "" if ok else "x") for a, ok in wfree), min(wgood), max(wgood), wall_gap + wplate_t))
+
 # board slide-in paths (cover off): ESP32 along -Y from the back; BH1750 then LD2410C along -X from the right
 def path_clear(name, shape, vec, steps, extra=()):
     bad = []
@@ -762,6 +883,9 @@ add("BackCover", cover, App.Placement(body_lift, App.Rotation()))
 add("Divider", divider, App.Placement(body_lift, App.Rotation()))
 add("Yoke", yoke)
 add("Base", base)
+add("CableClip", cable_clip_on_yoke)
+add("WallBracket_alt", wall_bracket, App.Placement(V(200, 0, 0), App.Rotation()))
+add("BH1750StopClip", stop_clip, App.Placement(body_lift, App.Rotation()))
 for i_, p_ in enumerate(pins_nom):
     add("PivotPin%d" % (i_ + 1), p_)
 for n, m in mock.items():
@@ -793,6 +917,10 @@ export("sniffy_back_cover", cover, -90, (0, 0, D))
 export("sniffy_divider", divider, 0, (0, 0, -div_z))
 export("sniffy_stand_yoke", yoke, -90, (0, 0, pivot_y + arm_w / 2))   # lying on its back edge: low, wide, strong arms
 export("sniffy_stand_base", base, 0, (0, 0, 5 + base_t))
+export("sniffy_wall_bracket", wall_bracket, 0, (0, 0, -(pivot_z - arm_w / 2)))          # lying on its bottom face
+export("sniffy_cable_clip", cable_clip, 0, (0, 0, 0))                                      # flat
+_sc = stop_clip.copy(); _sc.rotate(V(0, 0, 0), V(0, 1, 0), 90); _bb = _sc.BoundBox          # flat on its side
+export("sniffy_bh1750_stop_clip", _sc, 0, (-_bb.XMin, -_bb.YMin, -_bb.ZMin))
 _pin_up = pin_print.copy()                       # print upright, head down: axis +X -> +Z
 _pin_up.translate(V(-(W / 2 + 0.3 + arm_t + pin_head_t), -pivot_y, -pz))
 _pin_up.rotate(V(0, 0, 0), V(0, 1, 0), 90)
@@ -827,6 +955,7 @@ if pv_dir:
     # --- display module (PCB, panel, white connector + plug)
     cx0 = conn_x_right_edge - disp_conn_edge
     grp("divider", (205, 212, 225), divider)
+    grp("stop_clip", (240, 160, 40), stop_clip)
     grp("disp_pcb", (20, 20, 25), box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2))
     grp("disp_panel", (235, 235, 230), mock["panel"])
     grp("disp_parts", (70, 70, 78), [dp(*t) for t in disp_part_list + disp_fpc_parts[:1]])

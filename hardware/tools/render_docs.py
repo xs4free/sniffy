@@ -98,8 +98,12 @@ def housing_images():
     # yoke STL lies on its back edge (print orientation): undo the -90 deg rotation about X and the shift (pivot_y + arm_w/2 = 18)
     yoke = load(os.path.join(STL, "sniffy_stand_yoke.stl"), [[1, 0, 0], [0, 0, -1], [0, 1, 0]], (0, 18.0, 0))
     base = load(os.path.join(STL, "sniffy_stand_base.stl"), None, (0, 0, -11))       # base bottom at z = -11 (stud up)
-    render([(shell + up, white), (cover + up, white2), (yoke, (150, 170, 200)), (base, (120, 130, 150))],
+    clip = load(os.path.join(STL, "sniffy_cable_clip.stl"), None, (0, 0, 14.0))         # cable clip on the +X yoke arm (clip_z)
+    render([(shell + up, white), (cover + up, white2), (yoke, (150, 170, 200)), (base, (120, 130, 150)), (clip, (240, 160, 40))],
            -35, -12, os.path.join(OUT, "housing-stand.png"))
+    # wall mount: bracket STL lies on its bottom face (shifted down by pivot_z - arm_w/2 = 31); body frame, no stand
+    wb = load(os.path.join(STL, "sniffy_wall_bracket.stl"), None, (0, 0, 31.0))
+    render([(shell, white), (cover, white2), (wb, (150, 170, 200))], 145, -20, os.path.join(OUT, "housing-wallmount.png"))
 
 
 def component_images(pv):

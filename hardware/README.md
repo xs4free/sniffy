@@ -27,6 +27,9 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 | `sniffy_stand_yoke` | lying on its back edge (as exported) | **PETG** | arms press on the body (preload) |
 | `sniffy_pivot_pin` | upright, head down | PETG/PLA | **print 2**; press fit in the yoke arms |
 | `sniffy_stand_base` | flat, stud up | **PETG** | snap stud fingers flex; add felt feet |
+| `sniffy_bh1750_stop_clip` | flat | PLA/PETG | locks the BH1750 in its rails |
+| `sniffy_wall_bracket` | lying on its bottom face (as exported) | PETG | optional, instead of yoke + base; uses the same pins |
+| `sniffy_cable_clip` | flat | PETG | optional, clips onto a yoke/bracket arm |
 
 Check printability after every change:
 ```bash

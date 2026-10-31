@@ -92,12 +92,14 @@ The display cable runs over the back of the module towards the left, then up/rig
 | **WeAct 2.13″ module** | Corner brackets (x, z) + **2 pressure blades on the back cover** (6 × 1.2 mm tips on the bare top strip of the module's back, foam tape on the tips) + the **divider** as a stop at the bottom (its front edge is 0.6 mm behind the module, along a bare strip). Together they trap the module between the front wall and the back | Push in from the back, plug the cable, close the cover |
 | **SCD40** | 4 posts beside the board edges, each with a **ledge under the edge** (carries the weight, board sits ~4 mm above the bottom wall so air flows below it) and a **lip over it** (retention). Rigid on −X, thin snap posts on +X | Tilt in under the −X hooks, press down on +X |
 | **Divider** | Guide rails on the side walls, back cover holds it | Slide in from the back |
+| **Back cover** | **Snaps only, no screws or glue:** 4 tongues (left, right, top, bottom) with a 0.8 mm bump into blind grooves in the shell (outside stays smooth). Lead-in ramp to close, **45° release ramp** so it can be opened again | Push on until it clicks. **To open:** twist a coin in the notch at the bottom edge, then pull the cover straight back |
+| **BH1750 stop clip** | 1.7 mm blade pushed in from the back into the gap between the BH1750 and the LD2410C; it stops the BH1750 sliding out of its rails | After the BH1750 and LD2410C are in |
 
 ESP32, direction by direction (the script tests a 0.5 mm move each way, cover on): **+X** (towards its wall) wall + stand-off rails; **−X** (away from the wall, e.g. pulling a dupont connector) the 2 front lips + the 2 cover lips; **+Y** (towards the cover) the cover; **−Y** (towards the front) the front arms; **+Z** the cap; **−Z** the ledge. No blade is needed: the cover lips already do the job at the rear end.
 
 The script checks that each slide-in path is **clear of the housing**, that **no board floats** (`SUPPORT` lines: each board dropped 0.5 mm must land on a ledge, leg or bracket) (`SLIDE-IN` lines in the report) and that the finished assembly has no collisions. Nothing relies on flexing parts except the SCD40's +X posts.
 
-Known limits: the BH1750 is held at its open (+X) end only by a snug fit and its wires (a dab of hot glue or a printed stop clip can be added); the LD2410C is only held once the cover is closed (the blade), before that by the tray's snug fit. The LD2410C parts layout and the blade position come from a tilted photo (±5 %): verify the bare strip with calipers before printing.
+Known limits: the BH1750's open (+X) end is locked by the stop clip (checked: `RETAIN bh1750 +X`); the LD2410C is only held once the cover is closed (the blade), before that by the tray's snug fit. The LD2410C parts layout and the blade position come from a tilted photo (±5 %): verify the bare strip with calipers before printing.
 
 ## Stand: balance, friction, tipping (checked in the script)
 - **Parts:** yoke (U-shaped, arms press on the body sides), **2 separate pivot pins** (head Ø9, shaft Ø5; press fit in the arm, the body turns on them), **base** with a hollow, 4-finger **snap stud** that clicks through the yoke plate (swivel).
@@ -120,7 +122,16 @@ Known limits: the BH1750 is held at its open (+X) end only by a snug fit and its
 | yoke | **lying on its back edge** (98 × 57 × 16 mm) | ~56 m | **PETG** (arms flex) |
 | pivot pin × 2 | upright, head down | ~5 m each | PETG/PLA |
 | base | flat, stud up | ~1 h 48 m | **PETG** (snap fingers) |
-Total ≈ 8 h 50 m. Fits any bed ≥ 120 × 120 mm.
+| wall bracket (optional) | lying on its bottom face | ~55 m | PETG |
+| cable clip (optional) | flat | ~4 m | PETG |
+| BH1750 stop clip | flat | ~2 m | PLA/PETG |
+Total ≈ 8 h 50 m for the desk version (times re-measured after the snap changes: shell ~3 h 49 m, base ~1 h 42 m, yoke ~55 m). Fits any bed ≥ 120 × 120 mm.
+
+## Accessories
+![wall mount](images/housing-wallmount.png)
+- **Wall bracket** (`sniffy_wall_bracket.stl`): a back plate with 2 countersunk holes (Ø4.5, for 3.5–4 mm screws and plugs, 50 mm apart; or strong double-sided tape) and two arms that use the **same pivot pins and holes** as the desk stand. Same arm preload, so the tilt holds the same way; tilt range ±40° (checked). The wall is 25 mm behind the cover: enough for a **90° (angled) USB-C cable**; a straight plug is tight.
+- **Cable clip** (`sniffy_cable_clip.stl`, 5 mm tall): pushes onto a yoke or wall-bracket arm from the outside (the arm's inner face touches the body, so the clip never does; checked at all tilt angles). Two small ridges bite into the arm; the cable snaps into the Ø4.2 ring. Route the USB cable from the rear exit to the right arm and clip it, so a pull on the cable does not reach the USB-C plug.
+- **BH1750 stop clip** (`sniffy_bh1750_stop_clip.stl`): see "How every part is held".
 
 What makes it support-free: all vent slots run front-to-back (vertical slits in print); the ESP32 rails/ledge/cap, divider rails and board legs run to the front wall (columns); 45° gussets under the SCD40 posts and the pivot bosses; the engraving is **V-carved** (45° walls, so the letters facing the bed need no bridged floors); 1 mm chamfers instead of fillets on the bed-side edges; pins and swivel stud designed as upright parts. Clearances for sliding fits are 0.2–0.3 mm (FDM).
 
@@ -132,7 +143,7 @@ What makes it support-free: all vent slots run front-to-back (vertical slits in 
 5. **Window vs housing size:** the 2.13″ active area is small (49.6 × 24.7 mm) on a 94 × 76 mm front. A centred window was chosen on purpose (D6c); an asymmetric front would allow ~10 mm less width.
 6. **Vents**: slot sizes are first guesses; validate thermal behaviour with a 48 h temperature comparison.
 7. **Cable exit** 9 × 15 mm: check against your plug.
-8. Cover tongues/grooves: expect to tune `bump` and tolerances (0.2–0.3 mm).
+8. Cover snaps: 1.9 % strain while snapping (fine for PETG, upper end for PLA); tune `bump` (0.6–0.8) if the cover is too hard/easy to open. The coin notch is at the bottom edge, centre.
 
 ## Next steps
 - Measure the real parts (display module thickness and header side, ESP32 header height, SCD40 board) → update `P` → rebuild.
