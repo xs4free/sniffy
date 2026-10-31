@@ -60,6 +60,8 @@ Last updated: 2026-10-31
 |---|---|---|
 | O1 | ~~**Shared nets with dupont**~~ → resolved by D24; remaining: reserve space in the housing | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
 
+| O2 | **Display module retention in y** | Brackets hold x/z only. The divider is only a 0.6 mm-gap partial stop and may collide with components on the module's back. Needs a photo of the module's back (components, bare areas) → blades/foam; maybe a larger divider gap with foam. |
+
 ## History (what was asked → what changed)
 1. **Initial grill** (32 questions) → scope, wiring plan, display/refresh/offline behaviour, security, CAD, licence, BOM, v1 definition (D2–D23 in first form).
 2. **Round 2:** ESP32-H2 has no Wi-Fi and the Thread border router does not cover the house → switch to ESP32-C3 SuperMini (D1). Apache-2.0 confirmed (D20). Committed.
@@ -78,6 +80,7 @@ Last updated: 2026-10-31
 15. **Round 15:** owner photo of the BH1750 recorded (size, pin order, mounting holes); decision: keep the rails, holes unused.
 16. **Round 16:** LD2410C photo → rails do not work for it (header + parts at the edges). Replaced by a locating tray + cover pressure blade (D28 amended); header modelled along the long edge; component layout from the photo added to the model and renders.
 17. **Round 17:** owner noticed the SCD40 board floated in the render: the posts had lips on top but **no ledge underneath** (bug, the model had the board unsupported). Ledges added under all four post positions; a `SUPPORT` gravity check now runs for every board (it flags the old SCD40, passes all five now).
+18. **Round 18:** owner asked whether the divider can serve as the display's back stop → no: 0.6 mm gap, one height only, collision risk with parts on the module's back; display retention is an open item (O2).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
