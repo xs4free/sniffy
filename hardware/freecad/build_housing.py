@@ -31,13 +31,14 @@ P = dict(
     R=6.0, R_edge=1.5,               # corner radius (around Y), front/back edge radius
     # display module: WeAct 2.13" (USER: PCB 72 x 30, panel 59.2 wide at the left edge, active area starts ~6 mm from the left)
     pcb_w=72.0, pcb_h=30.0, pcb_t=1.6,
-    panel_w=59.2, panel_h=29.2, panel_t=1.05, panel_edge_gap=0.3,
+    panel_w=59.2, panel_h=29.2, panel_t=1.5, panel_edge_gap=0.3,   # USER: PCB + e-paper = 3.1 mm thick (pcb_t + panel_t)
     act_w=48.55, act_h=23.71, act_left=6.0, win_margin=0.5,         # active area ASSUMED 48.55 x 23.71 (250 x 122 px)
     pocket_clear=0.25, disp_top_gap=24.0,
-    # display cable (USER): the 2x4 pin header is NOT used; a small white 8-pin connector (long side along the board
-    # width, ASSUMED on the back of the PCB, ~27 mm from the PCB centre, plug entering from the back) with a cable that
-    # ends in 8 dupont connectors at the ESP32 side. Stack = connector + plug, then ~6 mm of wire bend.
-    disp_conn_dx=27.0, disp_conn_w=4.0, disp_conn_l=12.0, disp_conn_stack=9.0,
+    # display cable (USER): the 2x4 pin header is NOT used. A small white 8-pin connector sits on the BACK of the PCB:
+    # its right side (seen from the back) is 26 mm from the PCB's left edge (seen from the back) = 26 mm from the
+    # right edge as seen from the front; it is 3 mm tall; the cable leaves to the right (seen from the back) = towards
+    # the display side (-X in the housing). The cable ends in 8 dupont connectors at the ESP32 side.
+    disp_conn_edge=26.0, disp_conn_h=3.0, disp_conn_depth=5.0, disp_conn_l=12.0, disp_plug_len=6.0,   # depth/length/plug ASSUMED
     # forehead strip
     strip_zc_from_top=12.4,
     radar_x=-32.0, radar_w=22.0, radar_h=16.0, radar_skin=1.2,      # LD2410C: 5 pins, 2.54 mm (USER)
@@ -131,7 +132,7 @@ disp_zc = H - disp_top_gap - pocket_h / 2
 strip_zc = H - strip_zc_from_top
 panel_y0, panel_y1 = t_front, t_front + panel_t
 pcb_y0, pcb_y1 = panel_y1, panel_y1 + pcb_t
-conn_cx = module_x + disp_conn_dx
+conn_x_right_edge = module_x + pcb_w / 2        # PCB right edge as seen from the front
 
 # ESP32-C3 standing on its long edge against the right wall: components face the wall, pins face the centre
 esp_xp = inner_x - esp_side_gap - esp_top - esp_t      # pin-side plane of the board
@@ -342,9 +343,10 @@ wires["bh1750"] = ("bh1750", pin_stack(3.6, "y", +1, dict(x=bh_x + bh_w / 2 - 2.
 for name, zrow in (("esp_top", esp_z1 - 1.27), ("esp_bot", esp_z0 + 1.27)):
     wires[name] = ("esp32c3", pin_stack(esp_xp, "x", -1, dict(x=0, y=(esp_y0 + esp_y1) / 2, z=zrow),
                                         dict(x=0, y=esp_hdr_rows * pn, z=pn)))
-# WeAct 2.13 display: small white connector + plug (cable ends in 8 dupont connectors at the ESP32 side)
-wires["display"] = ("dispcb", stack(conn_cx - disp_conn_w / 2 - 1.0, conn_cx + disp_conn_w / 2 + 1.0, pcb_y1, pcb_y1 + disp_conn_stack,
-                                    disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2, "y", +1))
+# WeAct 2.13 display: small white connector on the back + plug; cable leaves towards -X (towards the display side)
+cx0 = conn_x_right_edge - disp_conn_edge             # far side of the connector (seen from the front: its left side)
+wires["display"] = ("dispcb", stack(cx0 - disp_plug_len, cx0 + disp_conn_depth, pcb_y1, pcb_y1 + disp_conn_h + 0.5,
+                                    disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2, "x", -1))
 # SCD40: 4-pin header at the +X end, pointing up from the chip side (best case)
 wires["scd40"] = ("scd40", stack(scd_w / 2 - 2.0 - pn / 2, scd_w / 2 - 2.0 + pn / 2, scd_y0 + scd_l / 2 - 2 * pn,
                                  scd_y0 + scd_l / 2 + 2 * pn, scd_top, scd_top + L_CONN, "z", +1))
