@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "filename": "sniffy-carrier.kicad_pro",
+    "version": 3
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "d907ecc1-03c1-486e-bf63-e1b33cb90453",
+      "Root"
+    ]
+  ],
+  "boards": [],
+  "text_variables": {}
+}

@@ -50,14 +50,15 @@ White shell + back cover that **snap together (no screws, no glue, re-openable)*
 ## Repository layout
 ```
 esphome/     ESPHome config (sniffy.yaml + packages/)
-hardware/    FreeCAD housing (parametric script, .FCStd, STL)
+hardware/    FreeCAD housing (parametric script, .FCStd, STL), v2 PCB schematic (KiCad)
+homeassistant/  blueprint for ventilation (WTW/HRV) control
 docs/        Decisions log, project plan, wiring, enclosure brief, Home Assistant notes
 BOM.md       Bill of materials with sourcing
 ```
 
 ## Roadmap
 - **v1:** dupont-wired build, one white snap-fit housing (94 × 76 × 30 mm) with tilt/swivel stand
-- **v2:** JLCPCB PCB, CO₂ smiley, refinements
+- **v2:** JLCPCB carrier PCB (schematic done and ERC-checked, layout after the housing decision – [hardware/pcb](hardware/pcb/README.md)), CO₂ smiley, refinements
 - **Later:** 2.9″ and open-frame debug housings, pressure compensation, web installer
 
 ## Security

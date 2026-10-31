@@ -124,7 +124,7 @@ Single licence for simplicity: **Apache-2.0** (`LICENSE`), covering firmware, CA
 | M2 | All sensors on dupont/perfboard, firmware v0.1, HA entities verified |
 | M3 | FreeCAD housing v0.2 modelled ✅, **support-free printability verified ✅** (PrusaSlicer + `check_printability.py`); printed + fit-checked: todo; airflow/thermal test |
 | M4 | v1.0: housing v1, calibrated offsets, docs with photos, 7-day stability |
-| M5 | v2: JLCPCB PCB, CO₂ smiley, refinements |
+| M5 | v2: JLCPCB PCB (schematic ✅ ERC-clean; layout after housing decision, `hardware/pcb/`), CO₂ smiley, refinements |
 
 ## 13. WTW/HRV automation idea (HA)
 Use hysteresis and presence: CO₂ > ~900 ppm for 5 min **or** presence + CO₂ > ~800 → boost; CO₂ < ~700 for 10 min and no presence → normal. See [`home-assistant.md`](home-assistant.md).

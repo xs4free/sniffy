@@ -46,6 +46,7 @@ Last updated: 2026-10-31
 | D36 | **Accessories:** wall bracket (same pins/holes, ±40° tilt, wall 25 mm behind the cover), cable strain-relief clip on the arm, BH1750 stop clip | active | Owner approved hardware suggestions 1 and 2 |
 | D37 | **Firmware quick wins:** humidity + CO₂ trend arrow on the display; temperature offset (with Magnus humidity correction) and lux factor as HA numbers; pressure compensation from an HA entity (optional package, falls back to altitude); display pause while the room is empty; LD2410C tuning entities; diagnostics (Wi-Fi signal, chip temperature, reset reason, version); HA ventilation blueprint | active | Owner approved quick wins 1–7. Compiles (flash 74 %), blueprint validated with HA 2026.10 `check_config` |
 | D38 | **CAD CI:** GitHub Actions builds all parts with FreeCAD 1.1.3 (conda-forge), fails on any model-check or printability failure, uploads STLs; `v*` tags publish a release with the STLs | active | Owner approved project 1. Verified locally with the same conda-forge FreeCAD (found + fixed a kernel segfault, missing `networkx` dependency); workflow lint-checked with actionlint; first GitHub run still to be watched |
+| D39 | **v2 PCB, step 1:** carrier-board schematic (KiCad 10, generated from a pin map) with sockets for the same modules, bulk caps, I²C expansion; verified with KiCad ERC + netlist-vs-pin-map check. Layout waits for the v2 housing architecture (recommended: carrier behind the display) and for 3 pin orders to be verified | active (layout open) | Owner asked for project 3. A board cannot replace the v1 wiring in the v1 housing (modules on 3 planes), so the layout needs an architecture decision first |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -72,6 +73,9 @@ Last updated: 2026-10-31
 | O1 | ~~**Shared nets with dupont**~~ → resolved by D24; splitters go behind the display module (wiring.md); not modelled | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
 
 | O2 | ~~Display module retention in y~~ → resolved by D29 | |
+
+| O3 | **v2 PCB architecture** (A carrier behind the display / B hub / C all-SMD), SCD40 tail vs cable, THT vs SMT assembly | see `hardware/pcb/README.md` |
+| O4 | Verify pin orders: ESP32-C3 SuperMini rows, SCD40 breakout, LD2410C header | before ordering any PCB |
 
 ## History (what was asked → what changed)
 1. **Initial grill** (32 questions) → scope, wiring plan, display/refresh/offline behaviour, security, CAD, licence, BOM, v1 definition (D2–D23 in first form).
@@ -102,6 +106,7 @@ Last updated: 2026-10-31
 26. **Round 26:** cover snapping reviewed (D35); wall bracket, cable clip, BH1750 stop clip added (D36); all 9 parts verified support-free (checker + PrusaSlicer, no warnings; cable clip lowered to 5 mm for bed adhesion).
 27. **Round 27:** firmware quick wins + HA blueprint (D37).
 28. **Round 28:** CAD CI + release workflow (D38).
+29. **Round 29:** v2 PCB schematic (D39); open items O3/O4.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

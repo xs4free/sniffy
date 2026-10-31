@@ -8,3 +8,8 @@ esphome/.esphome/
 __pycache__/
 *.pyc
 hardware/freecad/build.log
+hardware/pcb/sniffy-carrier/erc.json
+hardware/pcb/sniffy-carrier/*.net
+hardware/pcb/**/*-backups/
+hardware/pcb/**/*.lck
+hardware/pcb/**/fp-info-cache
