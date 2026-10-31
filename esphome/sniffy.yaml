@@ -1,0 +1,21 @@
+# Sniffy – entry point. Copy/adjust the substitutions, keep the packages.
+# Flash first over USB, afterwards OTA. See ../docs/PROJECT_PLAN.md.
+substitutions:
+  name: sniffy-livingroom          # unique per device (lowercase, no spaces)
+  friendly_name: Sniffy
+  room: "Living room"              # shown on the display
+  altitude_m: "0"                  # metres above sea level (SCD40 compensation)
+  temp_offset: "4.0"               # °C, SCD40 self-heating offset; calibrate vs. a reference
+  co2_alert_default: "1200"        # ppm, local "ventilate" alert (adjustable from HA)
+  min_refresh_s: "120"             # never refresh the e-paper faster than this
+
+packages:
+  # Pick ONE board (pin map included) and ONE connectivity package:
+  board: !include packages/board_esp32c3_supermini.yaml
+  connectivity: !include packages/connectivity_wifi.yaml
+  # board: !include packages/board_esp32h2_supermini.yaml        # H2: no Wi-Fi, Thread only
+  # connectivity: !include packages/connectivity_thread.yaml     # needs a Thread border router
+  base: !include packages/base.yaml
+  sensors: !include packages/sensors.yaml
+  presence: !include packages/presence.yaml
+  display: !include packages/display.yaml

@@ -1,0 +1,8 @@
+# Thread transport for ESP32-H2 / C6. Needs a Thread border router on your network
+# (e.g. Home Assistant SkyConnect/ZBT-1 with OTBR, Apple TV/HomePod, Nest Hub...).
+# ESPHome's OpenThread support is young: verify option names against current docs.
+network:
+  enable_ipv6: true
+
+openthread:
+  tlv: !secret thread_dataset_tlv

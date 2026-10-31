@@ -1,0 +1,123 @@
+# WeAct 2.9" black/white e-paper (296x128, SSD1680). Landscape via rotation.
+# TODO(v1 bring-up): confirm the ESPHome model string that matches your panel revision.
+spi:
+  clk_pin: ${pin_epd_clk}
+  mosi_pin: ${pin_epd_mosi}
+
+font:
+  - file: "gfonts://Inter@700"
+    id: font_big
+    size: 64
+    glyphs: "0123456789"
+  - file: "gfonts://Inter@600"
+    id: font_med
+    size: 22
+    glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz"
+  - file: "gfonts://Inter@500"
+    id: font_small
+    size: 14
+    glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz"
+
+globals:
+  - {id: last_co2,       type: float,    initial_value: "NAN"}
+  - {id: last_refresh,   type: uint32_t, initial_value: "0"}
+  - {id: last_presence,  type: bool,     initial_value: "false"}
+  - {id: last_connected, type: bool,     initial_value: "true"}
+
+number:
+  - platform: template
+    name: "Display refresh CO2 delta"
+    id: refresh_delta
+    unit_of_measurement: "ppm"
+    min_value: 10
+    max_value: 500
+    step: 10
+    initial_value: 50
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Display max refresh interval"
+    id: refresh_max
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "CO2 ventilate alert level"
+    id: co2_alert
+    unit_of_measurement: "ppm"
+    min_value: 600
+    max_value: 3000
+    step: 50
+    initial_value: ${co2_alert_default}
+    restore_value: true
+    optimistic: true
+    entity_category: config
+
+binary_sensor:
+  - platform: template
+    name: "CO2 high"
+    id: co2_high
+    lambda: |-
+      if (!id(co2).has_state()) return {};
+      return id(co2).state > id(co2_alert).state;
+
+display:
+  - platform: waveshare_epaper
+    id: epd
+    model: 2.90inv2
+    cs_pin: ${pin_epd_cs}
+    dc_pin: ${pin_epd_dc}
+    reset_pin: ${pin_epd_rst}
+    busy_pin: ${pin_epd_busy}
+    rotation: 90
+    update_interval: never          # refreshes are driven by the interval below
+    full_update_every: 30           # periodic full refresh clears ghosting
+    lambda: |-
+      it.fill(COLOR_OFF);
+      bool connected = api::global_api_server->is_connected();
+      it.printf(6, 4, id(font_small), "${room}");
+      if (!connected) {               // "connection lost" symbol: crossed circle
+        it.circle(282, 14, 8);
+        it.line(276, 20, 288, 8);
+      }
+      if (id(co2).has_state()) {
+        it.printf(6, 22, id(font_big), "%.0f", id(co2).state);
+        it.printf(190, 62, id(font_med), "ppm");
+        if (id(co2_high).state) it.printf(190, 30, id(font_med), "AIR ME!");
+      } else {
+        it.printf(6, 40, id(font_med), "warming up...");
+      }
+      if (id(temperature).has_state())
+        it.printf(6, 102, id(font_med), "%.1f°C", id(temperature).state);
+      if (id(presence).state) it.filled_circle(190, 112, 8); else it.circle(190, 112, 8);
+      it.printf(206, 102, id(font_med), id(presence).state ? "Present" : "Empty");
+
+interval:
+  - interval: 5s
+    then:
+      - lambda: |-
+          if (!id(co2).has_state()) return;
+          uint32_t now = millis();
+          uint32_t since = now - id(last_refresh);
+          if (id(last_refresh) != 0 && since < (uint32_t) ${min_refresh_s} * 1000UL) return;
+          bool connected = api::global_api_server->is_connected();
+          bool present = id(presence).state;
+          bool first = isnan(id(last_co2));
+          bool changed = first
+              || fabsf(id(co2).state - id(last_co2)) >= id(refresh_delta).state
+              || present != id(last_presence)
+              || connected != id(last_connected);
+          bool overdue = since >= (uint32_t) (id(refresh_max).state * 60000.0f);
+          if (changed || overdue) {
+            id(epd).update();
+            id(last_co2) = id(co2).state;
+            id(last_presence) = present;
+            id(last_connected) = connected;
+            id(last_refresh) = now == 0 ? 1 : now;
+          }

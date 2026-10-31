@@ -1,0 +1,45 @@
+uart:
+  id: uart_radar
+  tx_pin: ${pin_radar_tx}
+  rx_pin: ${pin_radar_rx}
+  baud_rate: 256000
+  parity: NONE
+  stop_bits: 1
+
+ld2410:
+  uart_id: uart_radar
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: "Presence"
+      id: presence
+      device_class: occupancy
+    has_moving_target:
+      name: "Moving target"
+    has_still_target:
+      name: "Still target"
+
+sensor:
+  - platform: ld2410
+    moving_distance:
+      name: "Moving distance"
+    still_distance:
+      name: "Still distance"
+    detection_distance:
+      name: "Detection distance"
+
+switch:
+  # Security: the module's BLE interface is useless here and must stay off.
+  - platform: ld2410
+    bluetooth:
+      name: "LD2410 Bluetooth"
+      id: ld2410_bluetooth
+      entity_category: config
+      restore_mode: ALWAYS_OFF
+
+text_sensor:
+  - platform: ld2410
+    version:
+      name: "LD2410 firmware"
+      entity_category: diagnostic

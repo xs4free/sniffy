@@ -1,0 +1,8 @@
+# Wi-Fi (ESP32-C3 / C6 / S3).
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Deliberately NO fallback access point: an open/known-password AP is attack surface.
+  # Some C3 SuperMini boards have a weak antenna and brown out/drop Wi-Fi at full TX power.
+  # If you see disconnects, try lowering power (and keep the antenna away from metal):
+  # output_power: 8.5dB

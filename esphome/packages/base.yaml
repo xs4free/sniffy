@@ -1,0 +1,25 @@
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  comment: "Sniffy multi-sensor room sensor"
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s        # IMPORTANT: default reboots after 15 min without HA; we keep running locally
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# web_server and captive_portal are intentionally NOT enabled (attack surface).
+
+sensor:
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: "Restart"
+    entity_category: config

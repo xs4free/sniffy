@@ -1,0 +1,7 @@
+esphome/secrets.yaml
+esphome/.esphome/
+.esphome/
+*.bak
+*.FCBak
+*.FCStd1
+.DS_Store

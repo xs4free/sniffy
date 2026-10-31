@@ -1,0 +1,55 @@
+# I2C bus: SCD40 (0x62) + BH1750 (0x23). No address conflict.
+i2c:
+  sda: ${pin_sda}
+  scl: ${pin_scl}
+  frequency: 100kHz
+  scan: false
+
+sensor:
+  - platform: scd4x
+    id: scd40
+    co2:
+      name: "CO2"
+      id: co2
+      filters:
+        - median:
+            window_size: 3
+            send_every: 1
+    temperature:
+      name: "Temperature"
+      id: temperature
+    humidity:
+      name: "Humidity"
+      id: humidity
+    automatic_self_calibration: true
+    altitude_compensation: ${altitude_m}m
+    temperature_offset: ${temp_offset}°C
+    measurement_mode: low_power_periodic   # 30 s interval, less self-heating
+    update_interval: 30s
+
+  - platform: bh1750
+    name: "Illuminance"
+    id: illuminance
+    address: 0x23
+    update_interval: 30s
+    filters:
+      - sliding_window_moving_average:
+          window_size: 4
+          send_every: 1
+
+button:
+  # Only press in fresh outdoor air (~420 ppm) after >3 min of stable readings.
+  - platform: template
+    name: "CO2 forced calibration (420 ppm)"
+    entity_category: config
+    disabled_by_default: true
+    on_press:
+      - scd4x.perform_forced_calibration:
+          value: 420
+          id: scd40
+  - platform: template
+    name: "CO2 sensor factory reset"
+    entity_category: config
+    disabled_by_default: true
+    on_press:
+      - scd4x.factory_reset: scd40
