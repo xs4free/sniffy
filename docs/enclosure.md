@@ -70,7 +70,7 @@ Worst case: straight 2.54 mm header (2.5 mm) + female dupont housing (14 mm) = *
 | Module | Connector stack in the housing | Result |
 |---|---|---|
 | ESP32-C3 (2 × 8 pins, pins face the housing centre) | x 23.3 → 39.8 (right wall side), z 54–57 and 70–72 | OK, no contact with display, top wall or guides |
-| LD2410C (5 pins) | y 3.0 → 19.5 at x −23…−21 | OK (cover inner face at y = 28) |
+| LD2410C (5 pins along the **long** top edge, per photo) | y 3.0 → 19.5, x −18…−6, z 68.6–71.1 | OK (cover inner face at y = 28) |
 | BH1750 (5 pins) | y 3.6 → 20.1 at x −29…−26 | OK |
 | SCD40 (4 pins, header up) | z 8 → 24.5 behind the display | OK |
 | WeAct 2.13″ (white connector on the back, 3 mm tall; cable leaves towards the display side, 8 dupont ends at the ESP32) | y 5.1 → 8.6, x 9.7–20.7, then ~6 mm bend towards −X | OK (verified connector position; depth/length/plug assumed) |
@@ -81,7 +81,7 @@ The display cable runs over the back of the module towards the left, then up/rig
 | Part | Held by | Assembly (cover off) |
 |---|---|---|
 | **BH1750** (leftmost in the strip) | Two **lipped rails** (top + bottom edge, 0.6 mm lip over the board edge), left housing wall as stop. Lips stop any pull from the dupont wires (y), legs hold z | Slide in from the right (+X), toward the left wall. **Install first.** |
-| **LD2410C** | Same rails + two small left stop blocks (above/below the BH1750's height, so the BH1750 passes under the lips) | Slide in from the right after the BH1750 |
+| **LD2410C** | **No lips** (the photo shows the header body, a crystal and other parts within ~1 mm of the long edges, so a lip cannot slide along them). **Locating tray**: legs along the long edges + stop blocks at both ends (outside the BH1750's height, so the BH1750 can still pass), and a **pressure blade on the back cover** (5.5 × 1.2 mm tip, bare strip under the "HLK-LD2410C" silkscreen text) holds it against the front wall | Push in from the back **after** the BH1750; plug the wires; the closing cover's blade locks it (add foam tape on the blade tip) |
 | **ESP32-C3** | Pins and dupont sit on both long edges, so no edge rails: **ledge below + cap above** (z), **rigid lips at the front end** (pin side) and **matching lips on the back cover** (x: resist the pull when you unplug a dupont connector), 4 stand-off ribs on the component side (0.1 mm gap), front arms + cover = y stops | Slide in from the back along −Y (components towards the right wall), then the cover's lips close the rear end |
 | **WeAct 2.13″ module** | Corner brackets (x, z) + foam tape against the back cover (y); its cable is only a small connector | Push in from the back |
 | **SCD40** | 4 posts with lips (rigid on −X, thin snap posts on +X) | Tilt in under the −X hooks, press down on +X |
@@ -89,7 +89,7 @@ The display cable runs over the back of the module towards the left, then up/rig
 
 The script checks that each slide-in path is **clear of the housing** (`SLIDE-IN` lines in the report) and that the finished assembly has no collisions. Nothing relies on flexing parts except the SCD40's +X posts.
 
-Known limit: the sliding boards (BH1750, LD2410C) are held against the open (+X) end only by a snug fit and their wires; a dab of hot glue or a printed stop clip can be added if they creep. The module's display pocket and the LD2410C's edge strips (where the lips rest) must be free of components – check with calipers.
+Known limits: the BH1750 is held at its open (+X) end only by a snug fit and its wires (a dab of hot glue or a printed stop clip can be added); the LD2410C is only held once the cover is closed (the blade), before that by the tray's snug fit. The LD2410C parts layout and the blade position come from a tilted photo (±5 %): verify the bare strip with calipers before printing.
 
 ## Stand: balance, friction, tipping (checked in the script)
 - **Whole-stand tipping is not an issue:** combined centre of mass stays within ~3 mm of the base centre at any tilt (base radius 48 mm). Loads are ~1 N, so arm/pin strength is a non-issue too.
