@@ -51,10 +51,12 @@ P = dict(
     HDR=2.5, DUP=14.0, BEND=6.0,
     # vents
     slot=1.6, slot_pitch=3.6,
+    # SCD40 chamber: divider plate above the sensor, wire slot for its 4 dupont wires
+    div_z=26.0, div_t=1.6, div_y0=5.4, div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0, div_slot_y1=17.0,
     # snap fit
-    tongue_len=10.0, tongue_h=24.0, tongue_t=1.6, bump=0.8,
+    tongue_len=10.0, tongue_h=24.0, tongue_t=1.6, bump=0.8, tongue_dz=3.0,   # tongues sit above the divider
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
-    pivot_z=40.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, pin_len=4.5, hole_clear=0.3,
+    pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, pin_len=4.5, hole_clear=0.3,
     boss_r=4.5, boss_t=3.0,
     arm_t=3.2, arm_w=16.0, base_d=96.0, base_t=6.0, stud_r=5.0,
 )
@@ -179,6 +181,8 @@ for s in (-1, 1):
     xi = s * inner_x
     xa, xb = sorted((xi + s * 0.05, xi - s * boss_t))
     ribs.append(box(xa, xb, pivot_y - boss_r, pivot_y + boss_r, pivot_z - boss_r, pivot_z + boss_r))
+# SCD40 chamber divider (horizontal plate between the side walls, up to the back cover)
+ribs.append(box(-inner_x - 0.05, inner_x + 0.05, div_y0, Ds, div_z, div_z + div_t))
 shell = fuse_all(shell, ribs)
 
 cuts = []
@@ -189,6 +193,8 @@ cuts.append(box(-(act_w + 2 * win_margin) / 2, (act_w + 2 * win_margin) / 2, -1,
 cuts.append(box(radar_x - 10, radar_x + 10, radar_skin, t_front + 0.6, strip_zc - 7, strip_zc + 7))
 # light window: blind pocket from inside, leaves bh_skin of (translucent white) plastic
 cuts.append(cyl_y(bh_x, strip_zc, bh_win_d / 2, bh_skin, t_front + 0.6))
+# wire slot through the divider (above the SCD40 header stack)
+cuts.append(box(div_slot_x0, div_slot_x1, div_slot_y0, div_slot_y1, div_z - 0.1, div_z + div_t + 0.1))
 # top outlet slots: left group above radar/BH1750, right group above the ESP32 (hottest board) - 10 rows total
 for i in range(5):
     y0 = 8 + i * slot_pitch
@@ -204,7 +210,7 @@ for s in (-1, 1):
     xi = s * inner_x
     xa, xb = sorted((xi, xi + s * 0.9))
     cuts.append(box(xa, xb, Ds - tongue_len - 0.3, Ds - tongue_len + 2.7,
-                    H / 2 - tongue_h / 2 - 0.5, H / 2 + tongue_h / 2 + 0.5))
+                    H / 2 + tongue_dz - tongue_h / 2 - 0.5, H / 2 + tongue_dz + tongue_h / 2 + 0.5))
 # pivot holes (blind, from the outside)
 for s in (-1, 1):
     xo = s * (W / 2)
@@ -220,14 +226,17 @@ tongue_parts = []
 for s in (-1, 1):
     xo = s * (inner_x - 0.2)
     xa, xb = sorted((xo, xo - s * tongue_t))
-    tongue_parts.append(box(xa, xb, Ds - tongue_len, Ds + 0.05, H / 2 - tongue_h / 2, H / 2 + tongue_h / 2))
+    tongue_parts.append(box(xa, xb, Ds - tongue_len, Ds + 0.05, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2))
     ytip = Ds - tongue_len
     pts = [(xo, ytip), (xo + s * bump, ytip + 1.4), (xo + s * bump, ytip + 2.2), (xo, ytip + 2.2)]
-    tongue_parts.append(prism_xy(pts, H / 2 - tongue_h / 2, H / 2 + tongue_h / 2))
+    tongue_parts.append(prism_xy(pts, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2))
 cover = fuse_all(cover, lips + tongue_parts)
 ccuts = []
-for i in range(5):      # intake slots
-    z0 = 4 + i * slot_pitch
+for z0 in (4.0, 7.6, 11.2):      # SCD40 chamber intake (rear, low)
+    ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
+for z0 in (17.0, 20.6, 24.2):    # SCD40 chamber outlet (rear, just below the divider)
+    ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
+for z0 in (30.0, 33.6, 37.2):    # upper compartment intake (rear, just above the divider)
     ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
 # cable exit: lets the USB-C plug reach the ESP32 connector (plug overmould up to ~9 x 15 mm)
 ccuts.append(box(usb_xc - 4.5, usb_xc + 4.5, Ds - 0.1, D + 0.1, esp_zc - 7.5, esp_zc + 7.5))
@@ -310,21 +319,26 @@ for ang in range(-40, 41, 5):
     free.append((ang, b.common(standing).Volume < 0.5))
 good = [a for a, ok in free if ok]
 report.append("TILT clear angles: %s" % ", ".join("%d%s" % (a, "" if ok else "x") for a, ok in free))
-area_out = 5 * (52 + 16) * slot
-area_in = 2 * 5 * 19 * slot + 5 * 72 * slot
-report.append("VENTS outlet (top) %.0f mm2, inlet (bottom + rear) %.0f mm2, ratio out/in = %.2f (aim >= ~0.6; outlet is the restriction)" % (area_out, area_in, area_out / area_in))
+a_top = 5 * (52 + 16) * slot
+a_up_in = 3 * 72 * slot
+a_ch_in = 2 * 5 * 19 * slot + 3 * 72 * slot
+a_ch_out = 3 * 72 * slot
+report.append("VENTS upper compartment: inlet (rear) %.0f mm2 -> outlet (top) %.0f mm2 (out/in %.2f)" % (a_up_in, a_top, a_top / a_up_in))
+report.append("VENTS SCD40 chamber: inlet (bottom + rear low) %.0f mm2 -> outlet (rear high) %.0f mm2 (out/in %.2f); wire slot %.0f mm2"
+              % (a_ch_in, a_ch_out, a_ch_out / a_ch_in, (div_slot_x1 - div_slot_x0) * (div_slot_y1 - div_slot_y0)))
 report.append("TILT usable range: %d .. %d deg" % (min(good), max(good)))
 
 # ----------------------------------------------------------------------------- wiring check (dupont, v1)
 L_CONN = HDR + DUP
-def stack(x0, x1, y0, y1, z0, z1, axis, sign):
+def stack(x0, x1, y0, y1, z0, z1, axis, sign, bend=None):
     """connector stack as a hard box + a soft wire-bend box (BEND longer in the pointing direction)"""
     hard = {"x": [x0, x1], "y": [y0, y1], "z": [z0, z1]}
     soft = {k: list(v) for k, v in hard.items()}
+    bend = BEND if bend is None else bend
     if sign > 0:
-        soft[axis][1] += BEND
+        soft[axis][1] += bend
     else:
-        soft[axis][0] -= BEND
+        soft[axis][0] -= bend
     mk = lambda d: box(d["x"][0], d["x"][1], d["y"][0], d["y"][1], d["z"][0], d["z"][1])
     return mk(hard), mk(soft)
 
@@ -353,7 +367,7 @@ wires["display"] = ("dispcb", stack(cx0 - disp_plug_len, cx0 + disp_conn_depth, 
                                     disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2, "x", -1))
 # SCD40: 4-pin header at the +X end, pointing up from the chip side (best case)
 wires["scd40"] = ("scd40", stack(scd_w / 2 - 2.0 - pn / 2, scd_w / 2 - 2.0 + pn / 2, scd_y0 + scd_l / 2 - 2 * pn,
-                                 scd_y0 + scd_l / 2 + 2 * pn, scd_top, scd_top + L_CONN, "z", +1))
+                                 scd_y0 + scd_l / 2 + 2 * pn, scd_top, scd_top + L_CONN, "z", +1, bend=0.5))   # wires go straight up through the divider slot
 
 report.append("--- WIRING (worst case: straight headers + dupont; connector stack %.1f mm + %.0f mm bend) ---" % (L_CONN, BEND))
 for n, (own, (hard, soft)) in wires.items():
@@ -556,7 +570,7 @@ if pv_dir:
     for i in range(4):       # SCD40 -> ESP top row
         yy = scd_y0 + scd_l / 2 - 1.5 * pn + i * pn
         lane = 19.0 + i * 1.0
-        pts = [(sx_, yy, scd_top + L_CONN), (sx_, yy, scd_top + L_CONN + 3), (sx_ + 1, lane, 33), (sx_ + 1, lane, 66), (xe - 5, lane + 1, zt_row), (xe, pin_y(4 + i), zt_row)]
+        pts = [(sx_, yy, scd_top + L_CONN), (sx_ + 0.6, yy, div_z + div_t + 3), (sx_ + 1, lane, 40), (sx_ + 1, lane, 66), (xe - 5, lane + 1, zt_row), (xe, pin_y(4 + i), zt_row)]
         grp("wire_s%d" % i, cols5[i], tube(pts))
     for name, shapes in groups.items():
         sh = shapes[0]

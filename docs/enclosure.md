@@ -46,9 +46,12 @@ The component models are **my own simplified stand-ins** built from typical publ
 |---|---|---|
 | Forehead strip | LD2410C (flat behind a 1.2 mm skin), BH1750 (behind a 0.5 mm skin, Ø5), **ESP32-C3 on its long edge against the right wall**, USB-C towards the back | Radar cannot see through the e-paper; hot parts at the top |
 | Middle | WeAct 2.13″ module in a corner-bracket pocket; window = active area + 0.5 mm, **centred on the front** (module is shifted right ~5.7 mm because the active area sits at the left of the PCB) | Number-first front |
-| Bottom chamber | SCD40 on 4 snap posts, chip up, 4-pin header pointing up | Coolest spot, first to see fresh air |
+| **SCD40 chamber** (bottom) | SCD40 on 4 snap posts, chip up, 4-pin header pointing up, closed off from the rest by a **divider plate** (z = 26 mm, 1.6 mm) with a 3.6 × 9 mm slot for its 4 wires | Own air path: warm air from the electronics never passes the sensor |
 
-Airflow: bottom-face slots + rear-bottom slots (intake, ~880 mm²) → past SCD40 → up behind the display module → top slots (outlet, ~544 mm²: 5 rows above the radar/light sensor and 5 rows directly above the ESP32, the hottest board). Outlet/inlet area ratio 0.62 (the outlet is the restriction; the script prints the areas).
+Airflow, two separate paths (the script prints the areas):
+- **SCD40 chamber:** bottom-face slots + 3 rear rows low (inlet ≈ 650 mm²) → past the sensor → 3 rear rows just under the divider (outlet ≈ 346 mm²). Little heat here, the job is plain air exchange.
+- **Electronics compartment:** 3 rear rows just above the divider (inlet ≈ 346 mm²) → up behind the display module past the ESP32/radar → 10 top slot rows, 5 of them directly above the ESP32 (outlet ≈ 544 mm², out/in 1.57).
+The divider is a printed part of the shell (a vertical wall in the print orientation, no supports). Only the wire slot (32 mm²) connects the two compartments. If you would rather have a removable divider (to service the SCD40 wires), it can become a plate sliding into grooves; say so.
 Front face is closed and clean (no visible holes or LEDs; the thin skins are the radar and light windows).
 
 ## Dimensions
@@ -71,7 +74,7 @@ Worst case: straight 2.54 mm header (2.5 mm) + female dupont housing (14 mm) = *
 | SCD40 (4 pins, header up) | z 8 → 24.5 behind the display | OK |
 | WeAct 2.13″ (white connector on the back, 3 mm tall; cable leaves towards the display side, 8 dupont ends at the ESP32) | y 5.1 → 8.6, x 9.7–20.7, then ~6 mm bend towards −X | OK (verified connector position; depth/length/plug assumed) |
 
-The display cable runs over the back of the module towards the left, then up/right to the ESP32 (8 dupont ends). Wires from the ESP32 (top right) to the others run through the open space behind the display (plan ~15 cm per wire, ≥6 mm bend radius). Cable ties/tie points are not modelled yet.
+The display cable runs over the back of the module towards the left, then up/right to the ESP32 (8 dupont ends). The SCD40's 4 wires go straight up through the divider slot, then to the ESP32. Wires from the ESP32 (top right) to the others run through the open space behind the display (plan ~15 cm per wire, ≥6 mm bend radius). Cable ties/tie points are not modelled yet.
 
 ## ESP32-C3 mount
 The board stands on its long edge, components towards the right wall (0.6 mm clearance), 4 stand-off ribs bear on the PCB edge strips, 2 flexing hooks at the front end overhang the board end (and act as the front stop); the back cover is the rear stop and the USB-C plug passes through a 9 × 15 mm opening. The board is pushed in from the housing centre (cover off). Hook flex is the weak point: expect to tune.
