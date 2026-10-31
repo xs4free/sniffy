@@ -39,6 +39,7 @@ Other risks:
 | R4 | Pinout/silkscreen differs between SuperMini clones; on-board LED (GPIO8) and BOOT (GPIO9) are strapping pins | Verify pins in §5 against your board before wiring |
 | R5 | WeAct 2.13″ ESPHome model string/driver mismatch | Bring-up test: try `2.13inv2`, then `2.13inv3` / `2.13in-ttgo-b74` |
 | R9 | C3 Wi-Fi drops (weak antenna) | Lower TX power, antenna placement, test in each room |
+| R11 | Shared nets (3V3, GND, SDA/SCL) cannot share ESP pins with dupont | Splitter cables or a small hub board; see DECISIONS O1 |
 | R10 | Wi-Fi + BLE share one radio on the C3 | Test with proxy on/off; tune scan window; fall back to an ESP32-S3/C6 or a dedicated proxy if needed |
 | R6 | Radar sees through the wall (and through housing walls) | Tilt/swivel, tune gates/distance in HA |
 | R7 | White PLA is translucent → module LEDs glow | Remove/mask LEDs, inner light barrier |

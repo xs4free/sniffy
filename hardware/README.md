@@ -26,4 +26,8 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 | `sniffy_stand_yoke` | plate down | **PETG** (arms flex to snap onto the pivots) | pins print horizontally |
 | `sniffy_stand_base` | flat | any | add self-adhesive felt feet |
 
+## Docs images
+`tools/render_docs.py` regenerates `docs/images/` from the STLs (needs `numpy numpy-stl pillow`). The component images use simplified preview models exported with
+`SNIFFY_PREVIEW_DIR=/tmp/prev freecadcmd freecad/build_housing.py`, then `python3 tools/render_docs.py /tmp/prev`.
+
 Design brief and open items: [`../docs/enclosure.md`](../docs/enclosure.md).

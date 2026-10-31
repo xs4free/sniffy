@@ -49,6 +49,11 @@ Last updated: 2026-10-31
 | PETG arm flex | E ≈ 2000 MPa, μ ≈ 0.35 | tilt friction margin ×3.7 – test and tune `arm_preload` |
 | Front skins | 1.2 mm radar skin and 0.5 mm light skin work | radar range, lux calibration |
 
+## Open items
+| ID | Item | Notes |
+|---|---|---|
+| O1 | **Shared nets with dupont** | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
+
 ## History (what was asked → what changed)
 1. **Initial grill** (32 questions) → scope, wiring plan, display/refresh/offline behaviour, security, CAD, licence, BOM, v1 definition (D2–D23 in first form).
 2. **Round 2:** ESP32-H2 has no Wi-Fi and the Thread border router does not cover the house → switch to ESP32-C3 SuperMini (D1). Apache-2.0 confirmed (D20). Committed.
@@ -57,6 +62,8 @@ Last updated: 2026-10-31
 5. **Round 5:** LD2410C is 2.54 mm (D4); ESP32 must use headers + dupont, no soldering (D2/D19); display is the **2.13″**, 72 × 30, header at the right edge middle (D6) → housing v0.2: 94 × 76 × 30 mm, ESP32 vertical on the right wall, display module offset so the window stays centred, firmware layout for 250 × 122; this log created.
 6. **Round 6:** the 2×4 display header is **not used**; the display is wired through its small white connector with a cable ending in 8 dupont connectors (D6b); panel 59.2 mm at the left edge, active area starts ~6 mm from the left (D6); centred window kept (D6c) → display module offset recalculated (5.7 mm), display-side connector stack reduced from 16.5 mm to 9 mm.
 7. **Round 7:** owner verified the display connector: on the back, 26 mm from the edge (back view), cable leaves towards the display side; module thickness 3.1 mm, connector adds 3 mm → model updated (cable runs over the back of the module, no clash; previous right-edge risk resolved).
+8. **Round 8:** images refreshed; a render with component models was requested. No redistributable 3D models were found (candidate repos have no licence or no model files), so simplified preview models were built from public dimensions (`SNIFFY_PREVIEW_DIR` export in `build_housing.py`, renderer in `hardware/tools/render_docs.py`). Building the illustration exposed open item O1.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
+

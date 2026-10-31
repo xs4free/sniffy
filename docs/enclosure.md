@@ -35,6 +35,12 @@ Display outline, active area and FPC position (calipers), ESP32-C3 SuperMini (ke
 Status: **modelled and collision-checked, not printed.** Values marked *assumed* are in [`DECISIONS.md`](DECISIONS.md) until measured.
 Changes vs v0.1: WeAct **2.13″** module, **dupont connectors on every module (ESP32 included)**, ESP32 moved to the right wall, body 94 × 76 × 30 mm.
 
+## With components (illustrative)
+![inside with components, seen from the back (mirrored)](images/housing-components-inside.png)
+![inside with components, from an angle](images/housing-components-iso.png)
+
+The component models are **my own simplified stand-ins** built from typical public dimensions (PCB, main chips, connectors, dupont housings, wires), not manufacturer CAD: no suitable permissively licensed models were available to redistribute. Wire routing is illustrative. Note: 3V3, GND and the I2C lines are shared by several modules, but a dupont connector fits only one pin – the image lets those wires share ESP32 pins; a real build needs a splitter/hub (see `DECISIONS.md`, open item O1).
+
 ## Concept
 | Zone (top → bottom) | Content | Why |
 |---|---|---|

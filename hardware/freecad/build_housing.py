@@ -461,3 +461,115 @@ export("sniffy_stand_yoke", yoke, 0, (0, 0, 5))
 export("sniffy_stand_base", base, 0, (0, 0, 5 + base_t))
 
 print("\n".join(report))
+
+# ----------------------------------------------------------------------------- PREVIEW MODELS (docs renders only)
+# Visual stand-ins for the real parts, built from typical public dimensions (NOT manufacturer CAD).
+# Only exported when SNIFFY_PREVIEW_DIR is set:  SNIFFY_PREVIEW_DIR=/tmp/prev freecadcmd build_housing.py
+# then:  python3 ../tools/render_docs.py /tmp/prev   (see hardware/tools)
+pv_dir = os.environ.get("SNIFFY_PREVIEW_DIR")
+if pv_dir:
+    import json
+    os.makedirs(pv_dir, exist_ok=True)
+    groups, colors = {}, {}
+
+    def grp(name, color, shapes):
+        groups[name] = shapes if isinstance(shapes, list) else [shapes]
+        colors[name] = color
+
+    def tube(points, r=0.55):
+        out = []
+        for a, b in zip(points[:-1], points[1:]):
+            d = V(*b) - V(*a)
+            if d.Length > 1e-6:
+                out.append(Part.makeCylinder(r, d.Length, V(*a), d))
+            out.append(Part.makeSphere(r, V(*b)))
+        return out
+
+    # --- display module (PCB, panel, white connector + plug)
+    cx0 = conn_x_right_edge - disp_conn_edge
+    grp("disp_pcb", (20, 90, 60), box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2))
+    grp("disp_panel", (235, 235, 230), mock["panel"])
+    grp("disp_conn", (245, 245, 240), [box(cx0, cx0 + disp_conn_depth, pcb_y1, pcb_y1 + disp_conn_h, disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2),
+                                       box(cx0 - disp_plug_len, cx0, pcb_y1 + 0.2, pcb_y1 + disp_conn_h + 0.3, disp_zc - disp_conn_l / 2 - 0.3, disp_zc + disp_conn_l / 2 + 0.3)])
+    # --- ESP32-C3 SuperMini (standing on its long edge, components towards the wall)
+    grp("esp_pcb", (30, 30, 45), box(esp_xp, esp_xp + esp_t, esp_y0, esp_y1, esp_z0, esp_z1))
+    grp("esp_parts", (190, 195, 200), [box(esp_xp + esp_t, esp_xp + esp_t + 2.4, esp_y0 + 0.6, esp_y0 + 0.6 + 16.6, esp_zc - 6.6, esp_zc + 6.6),
+                                       box(esp_xp + esp_t, esp_xp + esp_t + esp_top, esp_y1 - 7.3, esp_y1, esp_zc - 4.5, esp_zc + 4.5)])
+    pin_y = lambda i: esp_y0 + 1.1 + pn / 2 + i * pn
+    hdr, dups = [], []
+    for zrow in (esp_z1 - pn, esp_z0):
+        hdr.append(box(esp_xp - HDR, esp_xp, esp_y0 + 1.1, esp_y0 + 1.1 + esp_hdr_rows * pn, zrow, zrow + pn))
+    used_top, used_bot = [0, 1, 2, 3, 4, 5, 6, 7], list(range(8))
+    for zrow, used in ((esp_z1 - pn, used_top), (esp_z0, used_bot)):
+        for i in used:
+            yy = pin_y(i)
+            dups.append(box(esp_xp - HDR - DUP, esp_xp - HDR, yy - 1.2, yy + 1.2, zrow + 0.1, zrow + pn - 0.1))
+    grp("esp_header", (15, 15, 15), hdr)
+    grp("dupont", (70, 70, 80), dups)
+    # --- SCD40 breakout
+    grp("scd_pcb", (30, 80, 170), box(-scd_w / 2, scd_w / 2, scd_y0, scd_y0 + scd_l, scd_zb, scd_zb + scd_t))
+    grp("scd_chip", (200, 205, 210), box(-5, 5, scd_y0 + scd_l / 2 - 5, scd_y0 + scd_l / 2 + 5, scd_zb + scd_t, scd_zb + scd_t + scd_chip))
+    sx_ = scd_w / 2 - 2.0
+    grp("scd_header", (15, 15, 15), box(sx_ - pn / 2, sx_ + pn / 2, scd_y0 + scd_l / 2 - 2 * pn, scd_y0 + scd_l / 2 + 2 * pn, scd_top, scd_top + HDR))
+    for i in range(4):
+        yy = scd_y0 + scd_l / 2 - 1.5 * pn + i * pn
+        groups.setdefault("dupont", []).append(box(sx_ - 1.2, sx_ + 1.2, yy - 1.2, yy + 1.2, scd_top + HDR, scd_top + HDR + DUP))
+    # --- LD2410C radar (antenna side faces the front wall)
+    grp("radar_pcb", (25, 60, 50), box(radar_x - radar_w / 2, radar_x + radar_w / 2, t_front, 3.0, strip_zc - radar_h / 2, strip_zc + radar_h / 2))
+    grp("radar_parts", (190, 195, 200), box(radar_x - 5, radar_x + 5, 3.0, 4.6, strip_zc - 5, strip_zc + 5))
+    rx = radar_x - radar_w / 2 + 2.0
+    groups["esp_header"].append(box(rx - pn / 2, rx + pn / 2, 3.0, 3.0 + HDR, strip_zc - 2.5 * pn, strip_zc + 2.5 * pn))
+    for i in range(5):
+        zz = strip_zc - 2 * pn + i * pn
+        groups["dupont"].append(box(rx - 1.2, rx + 1.2, 3.0 + HDR, 3.0 + L_CONN, zz - 1.2, zz + 1.2))
+    # --- BH1750 (GY-302)
+    grp("bh_pcb", (90, 50, 130), box(bh_x - bh_w / 2, bh_x + bh_w / 2, t_front, 3.6, strip_zc - bh_h / 2, strip_zc + bh_h / 2))
+    bx = bh_x + bh_w / 2 - 2.0
+    groups["esp_header"].append(box(bx - pn / 2, bx + pn / 2, 3.6, 3.6 + HDR, strip_zc - 2.5 * pn, strip_zc + 2.5 * pn))
+    for i in range(5):
+        zz = strip_zc - 2 * pn + i * pn
+        groups["dupont"].append(box(bx - 1.2, bx + 1.2, 3.6 + HDR, 3.6 + L_CONN, zz - 1.2, zz + 1.2))
+    # --- illustrative wires (shared nets such as 3V3/GND/SDA/SCL share ESP pins here; a real build needs a splitter/hub)
+    xe = esp_xp - HDR - DUP                                 # dupont end face on the ESP32
+    zb_row, zt_row = esp_z0 + pn / 2, esp_z1 - pn / 2
+    cols_disp = [(150, 90, 40), (220, 40, 40), (240, 140, 30), (240, 220, 40), (50, 170, 70), (50, 100, 220), (150, 70, 190), (150, 150, 150)]
+    wires_ = []
+    xp, yp = cx0 - disp_plug_len, pcb_y1 + 1.8
+    for i in range(8):
+        zp = disp_zc + (i - 3.5) * 1.4
+        lane = 9.0 + i * 1.2
+        pts = [(xp, yp, zp), (xp - 7, yp, zp), (xp - 7, lane, zp + 6), (xp - 7, lane, 50), (xe - 6, lane, zb_row), (xe, pin_y(i), zb_row)]
+        grp("wire_d%d" % i, cols_disp[i], tube(pts))
+    cols5 = [(220, 40, 40), (20, 20, 20), (240, 220, 40), (50, 170, 70), (245, 245, 245)]
+    for i in range(5):       # radar -> ESP top row
+        z0 = strip_zc - 2 * pn + i * pn
+        pts = [(rx, 3.0 + L_CONN, z0), (rx, 24.0, z0), (rx + 6, 26.0, z0), (xe - 8, 26.0, z0), (xe - 6, pin_y(i), zt_row), (xe, pin_y(i), zt_row)]
+        grp("wire_r%d" % i, cols5[i], tube(pts))
+    for i in range(4):       # BH1750 -> ESP top row
+        z0 = strip_zc - 1.5 * pn + i * pn
+        pts = [(bx, 3.6 + L_CONN, z0), (bx, 22.0, z0), (bx + 4, 24.0, z0), (xe - 9, 24.0, z0), (xe - 6, pin_y(4 + i), zt_row), (xe, pin_y(4 + i), zt_row)]
+        grp("wire_b%d" % i, cols5[i], tube(pts))
+    for i in range(4):       # SCD40 -> ESP top row
+        yy = scd_y0 + scd_l / 2 - 1.5 * pn + i * pn
+        lane = 19.0 + i * 1.0
+        pts = [(sx_, yy, scd_top + L_CONN), (sx_, yy, scd_top + L_CONN + 3), (sx_ + 1, lane, 33), (sx_ + 1, lane, 66), (xe - 5, lane + 1, zt_row), (xe, pin_y(4 + i), zt_row)]
+        grp("wire_s%d" % i, cols5[i], tube(pts))
+    for name, shapes in groups.items():
+        sh = shapes[0]
+        for s_ in shapes[1:]:
+            sh = sh.fuse(s_)
+        tmp = App.newDocument("pv_" + name)
+        o = tmp.addObject("Part::Feature", name)
+        o.Shape = sh
+        tmp.recompute()
+        Mesh.export([o], os.path.join(pv_dir, name + ".stl"))
+        App.closeDocument(tmp.Name)
+    tmp = App.newDocument("pv_shell")
+    o = tmp.addObject("Part::Feature", "shell")
+    o.Shape = shell
+    tmp.recompute()
+    Mesh.export([o], os.path.join(pv_dir, "shell.stl"))
+    App.closeDocument(tmp.Name)
+    colors["shell"] = (232, 232, 235)
+    json.dump({k: list(v) for k, v in colors.items()}, open(os.path.join(pv_dir, "colors.json"), "w"))
+    print("preview models written to", pv_dir)
