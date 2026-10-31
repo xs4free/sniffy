@@ -48,7 +48,7 @@ The component models are **my own simplified stand-ins** built from typical publ
 | Middle | WeAct 2.13″ module in a corner-bracket pocket; window = active area + 0.5 mm, **centred on the front** (module is shifted right ~5.7 mm because the active area sits at the left of the PCB) | Number-first front |
 | Bottom chamber | SCD40 on 4 snap posts, chip up, 4-pin header pointing up | Coolest spot, first to see fresh air |
 
-Airflow: bottom-face slots + rear-bottom slots (intake) → past SCD40 → up behind the display module → top slots (outlet).
+Airflow: bottom-face slots + rear-bottom slots (intake, ~880 mm²) → past SCD40 → up behind the display module → top slots (outlet, ~544 mm²: 5 rows above the radar/light sensor and 5 rows directly above the ESP32, the hottest board). Outlet/inlet area ratio 0.62 (the outlet is the restriction; the script prints the areas).
 Front face is closed and clean (no visible holes or LEDs; the thin skins are the radar and light windows).
 
 ## Dimensions

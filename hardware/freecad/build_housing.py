@@ -189,10 +189,11 @@ cuts.append(box(-(act_w + 2 * win_margin) / 2, (act_w + 2 * win_margin) / 2, -1,
 cuts.append(box(radar_x - 10, radar_x + 10, radar_skin, t_front + 0.6, strip_zc - 7, strip_zc + 7))
 # light window: blind pocket from inside, leaves bh_skin of (translucent white) plastic
 cuts.append(cyl_y(bh_x, strip_zc, bh_win_d / 2, bh_skin, t_front + 0.6))
-# top outlet slots (above radar/BH1750 side, away from the ESP connectors)
-for i in range(4):
+# top outlet slots: left group above radar/BH1750, right group above the ESP32 (hottest board) - 10 rows total
+for i in range(5):
     y0 = 8 + i * slot_pitch
     cuts.append(box(-40, 12, y0, y0 + slot, H - wall - 0.1, H + 0.1))
+    cuts.append(box(22, 38, y0, y0 + slot, H - wall - 0.1, H + 0.1))
 # bottom intake slots, two groups left/right of the SCD40 posts
 for i in range(5):
     y0 = 5 + i * slot_pitch
@@ -309,6 +310,9 @@ for ang in range(-40, 41, 5):
     free.append((ang, b.common(standing).Volume < 0.5))
 good = [a for a, ok in free if ok]
 report.append("TILT clear angles: %s" % ", ".join("%d%s" % (a, "" if ok else "x") for a, ok in free))
+area_out = 5 * (52 + 16) * slot
+area_in = 2 * 5 * 19 * slot + 5 * 72 * slot
+report.append("VENTS outlet (top) %.0f mm2, inlet (bottom + rear) %.0f mm2, ratio out/in = %.2f (aim >= ~0.6; outlet is the restriction)" % (area_out, area_in, area_out / area_in))
 report.append("TILT usable range: %d .. %d deg" % (min(good), max(good)))
 
 # ----------------------------------------------------------------------------- wiring check (dupont, v1)

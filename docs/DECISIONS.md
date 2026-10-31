@@ -32,6 +32,7 @@ Last updated: 2026-10-31
 | D21 | Repo layout: `esphome/ hardware/ docs/ BOM.md`; issues on GitHub; roadmap items added later | active | Owner |
 | D22 | Validation: compare CO₂ with an Aranet4 (optional); goal: ventilation need + WTW/HRV automation in HA | active | Owner |
 | D23 | v1 done = all values in HA, display shows at least CO₂, housing prints and assembles, 7-day stable | active | Owner |
+| D25 | Top vents: 10 slot rows, including a group directly above the ESP32; outlet area ≈ 0.6 × inlet area | active | Owner question: heat rises, ESP32 is at the top |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -65,6 +66,7 @@ Last updated: 2026-10-31
 7. **Round 7:** owner verified the display connector: on the back, 26 mm from the edge (back view), cable leaves towards the display side; module thickness 3.1 mm, connector adds 3 mm → model updated (cable runs over the back of the module, no clash; previous right-edge risk resolved).
 8. **Round 8:** images refreshed; a render with component models was requested. No redistributable 3D models were found (candidate repos have no licence or no model files), so simplified preview models were built from public dimensions (`SNIFFY_PREVIEW_DIR` export in `build_housing.py`, renderer in `hardware/tools/render_docs.py`). Building the illustration exposed open item O1.
 9. **Round 9:** splitter will be home-made from soldered male pin headers (D24). Pressure sensor question answered: not needed (D8 confirmed; altitude figure in the plan corrected to ~1.5 % per 100 m).
+10. **Round 10:** question whether the top needs ventilation → it already had 4 slot rows but none above the ESP32 and the outlet was only 0.38 × the inlet; now 10 rows (544 mm²), ratio 0.62 (D25). Real validation is the 48 h temperature comparison.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
