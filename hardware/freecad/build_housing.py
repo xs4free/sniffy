@@ -58,6 +58,7 @@ P = dict(
     HDR=2.5, DUP=14.0, BEND=6.0,
     # engraved name on the front plate (blind recess, never through the wall)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_zc=12.0,
+    logo_dog=True, logo_dog_h=12.0, logo_dog_stroke=0.9, logo_gap=3.5,        # dog-head outline engraved before the name (see logo_dog.py)
     # vents
     slot=1.6, slot_pitch=3.6,
     # SCD40 chamber: divider plate above the sensor, wire slot for its 4 dupont wires
@@ -271,28 +272,74 @@ for s in (-1, 1):
     cuts.append(cyl_x(pivot_y, pivot_z, pin_r + hole_clear, xa, xb))
 shell = cut_all(shell, cuts).removeSplitter()
 
-# engraved name on the front face (below the display): blind recess logo_depth deep, leaves t_front - logo_depth of wall
+# engraved name (+ dog head outline before it) on the front face, below the display: blind recess logo_depth deep,
+# leaves t_front - logo_depth of wall behind the lines/letters
 try:
     _HERE = os.path.dirname(os.path.abspath(__file__))
 except NameError:
     _HERE = os.getcwd()
+import math as _m
+import sys as _sys
+_sys.path.insert(0, _HERE)
+import logo_dog as _dog
 _font = os.path.join(_HERE, "fonts", "DejaVuSans-Bold.ttf")          # DejaVu Sans Bold (free licence, see fonts/LICENSE-DejaVu.txt)
-_chars = Part.makeWireString(logo_text, _font, logo_size, 0)         # [[wires of char 1], [wires of char 2], ...] in the XY plane
-_faces = [Part.Face(w) for ch in _chars for w in ch]                  # "Sniffy" has no letters with counters (no inner holes)
-_bb = _faces[0].BoundBox
-for f_ in _faces[1:]:
-    _bb.add(f_.BoundBox)
+_chars = Part.makeWireString(logo_text, _font, logo_size, 0)         # [[wires of char 1], ...] in the XY plane
+_text_faces = [Part.Face(w) for ch in _chars for w in ch]            # "Sniffy" has no letters with counters (no inner holes)
+
+def _bbox(faces):
+    bb = faces[0].BoundBox
+    for f_ in faces[1:]:
+        bb.add(f_.BoundBox)
+    return bb
+
+def _dog_faces():
+    """outline rings of head and ear + filled eye and nose, in the XY plane, tilted and scaled to logo_dog_h tall"""
+    t = _m.radians(_dog.TILT_DEG)
+    rot = lambda x, y: (x * _m.cos(t) - y * _m.sin(t), x * _m.sin(t) + y * _m.cos(t))
+    ys = [rot(x, y)[1] for x, y in _dog.HEAD]
+    k = logo_dog_h / (max(ys) - min(ys))
+    def spline_face(pts):
+        vs = [V(rot(x, y)[0] * k, rot(x, y)[1] * k, 0) for x, y in pts]
+        bs = Part.BSplineCurve()
+        bs.interpolate(vs, PeriodicFlag=True)
+        return Part.Face(Part.Wire(bs.toShape()))
+    out = []
+    for pts in (_dog.HEAD, _dog.EAR):
+        f_ = spline_face(pts)
+        inner = f_.makeOffset2D(-logo_dog_stroke)
+        out.append(f_.cut(inner))                                      # ring = engraved outline
+    ex, ey, er = _dog.EYE
+    x_, y_ = rot(ex, ey)
+    out.append(Part.Face(Part.Wire(Part.makeCircle(er * k, V(x_ * k, y_ * k, 0)))))
+    nx, ny, nrx, nry = _dog.NOSE
+    x_, y_ = rot(nx, ny)
+    out.append(Part.Face(Part.Wire(Part.makeCircle(max(nrx, nry) * k, V(x_ * k, y_ * k, 0)))))
+    return out
+
+_text_bb = _bbox(_text_faces)
+_groups = []                                                           # [(faces, bbox)] left -> right
+if logo_dog:
+    _df = _dog_faces()
+    _groups.append((_df, _bbox(_df)))
+_groups.append((_text_faces, _text_bb))
+_total = sum(bb.XLength for _, bb in _groups) + logo_gap * (len(_groups) - 1)
+_x = -_total / 2
 _cut_logo = []
-for f_ in _faces:
-    f_ = f_.copy()
-    f_.translate(V(-(_bb.XMin + _bb.XMax) / 2, -(_bb.YMin + _bb.YMax) / 2, 0))       # centre the text
-    f_.rotate(V(0, 0, 0), V(1, 0, 0), 90)                                              # XY -> XZ plane: text runs along +X, up = +Z
-    f_.translate(V(0, -0.1, logo_zc))
-    _cut_logo.append(f_.extrude(V(0, logo_depth + 0.1, 0)))
+for faces_, bb_ in _groups:
+    dx_ = _x - bb_.XMin
+    dy_ = -(bb_.YMin + bb_.YMax) / 2
+    for f_ in faces_:
+        for fc in (f_.Faces if hasattr(f_, "Faces") else [f_]):
+            fc = fc.copy()
+            fc.translate(V(dx_, dy_, 0))
+            fc.rotate(V(0, 0, 0), V(1, 0, 0), 90)                       # XY -> XZ plane: runs along +X, up = +Z
+            fc.translate(V(0, -0.1, logo_zc))
+            _cut_logo.append(fc.extrude(V(0, logo_depth + 0.1, 0)))
+    _x += bb_.XLength + logo_gap
 logo_solid = _cut_logo[0]
 for c_ in _cut_logo[1:]:
     logo_solid = logo_solid.fuse(c_)
-shell = shell.cut(logo_solid).removeSplitter()
+shell = shell.cut(logo_solid)          # (no removeSplitter here: it makes the engraved shell invalid)
 
 # ----------------------------------------------------------------------------- BACK COVER
 _lb = logo_solid.BoundBox
