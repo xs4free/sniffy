@@ -44,7 +44,7 @@ The component models are **my own simplified stand-ins** built from typical publ
 ## Concept
 | Zone (top → bottom) | Content | Why |
 |---|---|---|
-| Forehead strip | LD2410C (flat behind a 1.2 mm skin), BH1750 (behind a 0.5 mm skin, Ø5), **ESP32-C3 on its long edge against the right wall**, USB-C towards the back | Radar cannot see through the e-paper; hot parts at the top |
+| Forehead strip (left → right) | BH1750 (behind a 0.5 mm skin, Ø5), LD2410C (flat behind a 1.2 mm skin), free space for wires, **ESP32-C3 on its long edge against the right wall**, USB-C towards the back | Radar cannot see through the e-paper; hot parts at the top |
 | Middle | WeAct 2.13″ module in a corner-bracket pocket; window = active area + 0.5 mm, **centred on the front** (module is shifted right ~5.7 mm because the active area sits at the left of the PCB) | Number-first front |
 | **SCD40 chamber** (bottom) | SCD40 on 4 snap posts, chip up, 4-pin header pointing up, closed off from the rest by a **removable divider plate** (z = 26 mm, 1.6 mm) with a wire notch open to the back | Own air path: warm air from the electronics never passes the sensor |
 
@@ -70,15 +70,26 @@ Worst case: straight 2.54 mm header (2.5 mm) + female dupont housing (14 mm) = *
 | Module | Connector stack in the housing | Result |
 |---|---|---|
 | ESP32-C3 (2 × 8 pins, pins face the housing centre) | x 23.3 → 39.8 (right wall side), z 54–57 and 70–72 | OK, no contact with display, top wall or guides |
-| LD2410C (5 pins) | y 3.0 → 19.5 at the left end of the strip | OK (cover inner face at y = 28) |
-| BH1750 (5 pins) | y 3.6 → 20.1 | OK |
+| LD2410C (5 pins) | y 3.0 → 19.5 at x −23…−21 | OK (cover inner face at y = 28) |
+| BH1750 (5 pins) | y 3.6 → 20.1 at x −29…−26 | OK |
 | SCD40 (4 pins, header up) | z 8 → 24.5 behind the display | OK |
 | WeAct 2.13″ (white connector on the back, 3 mm tall; cable leaves towards the display side, 8 dupont ends at the ESP32) | y 5.1 → 8.6, x 9.7–20.7, then ~6 mm bend towards −X | OK (verified connector position; depth/length/plug assumed) |
 
 The display cable runs over the back of the module towards the left, then up/right to the ESP32 (8 dupont ends). The SCD40's 4 wires go straight up through the divider notch, then to the ESP32. Wires from the ESP32 (top right) to the others run through the open space behind the display (plan ~15 cm per wire, ≥6 mm bend radius). Cable ties/tie points are not modelled yet.
 
-## ESP32-C3 mount
-The board stands on its long edge, components towards the right wall (0.6 mm clearance), 4 stand-off ribs bear on the PCB edge strips, 2 flexing hooks at the front end overhang the board end (and act as the front stop); the back cover is the rear stop and the USB-C plug passes through a 9 × 15 mm opening. The board is pushed in from the housing centre (cover off). Hook flex is the weak point: expect to tune.
+## How every part is held
+| Part | Held by | Assembly (cover off) |
+|---|---|---|
+| **BH1750** (leftmost in the strip) | Two **lipped rails** (top + bottom edge, 0.6 mm lip over the board edge), left housing wall as stop. Lips stop any pull from the dupont wires (y), legs hold z | Slide in from the right (+X), toward the left wall. **Install first.** |
+| **LD2410C** | Same rails + two small left stop blocks (above/below the BH1750's height, so the BH1750 passes under the lips) | Slide in from the right after the BH1750 |
+| **ESP32-C3** | Pins and dupont sit on both long edges, so no edge rails: **ledge below + cap above** (z), **rigid lips at the front end** (pin side) and **matching lips on the back cover** (x: resist the pull when you unplug a dupont connector), 4 stand-off ribs on the component side (0.1 mm gap), front arms + cover = y stops | Slide in from the back along −Y (components towards the right wall), then the cover's lips close the rear end |
+| **WeAct 2.13″ module** | Corner brackets (x, z) + foam tape against the back cover (y); its cable is only a small connector | Push in from the back |
+| **SCD40** | 4 posts with lips (rigid on −X, thin snap posts on +X) | Tilt in under the −X hooks, press down on +X |
+| **Divider** | Guide rails on the side walls, back cover holds it | Slide in from the back |
+
+The script checks that each slide-in path is **clear of the housing** (`SLIDE-IN` lines in the report) and that the finished assembly has no collisions. Nothing relies on flexing parts except the SCD40's +X posts.
+
+Known limit: the sliding boards (BH1750, LD2410C) are held against the open (+X) end only by a snug fit and their wires; a dab of hot glue or a printed stop clip can be added if they creep. The module's display pocket and the LD2410C's edge strips (where the lips rest) must be free of components – check with calipers.
 
 ## Stand: balance, friction, tipping (checked in the script)
 - **Whole-stand tipping is not an issue:** combined centre of mass stays within ~3 mm of the base centre at any tilt (base radius 48 mm). Loads are ~1 N, so arm/pin strength is a non-issue too.
@@ -88,7 +99,7 @@ The board stands on its long edge, components towards the right wall (0.6 mm cle
 
 ## Known weak spots / to test in the first print
 1. **Radar skin 1.2 mm** and **light skin 0.5 mm**: test detection range through the skin and calibrate lux (translucent white PLA attenuates; compensate with a `multiply` filter in ESPHome).
-2. **ESP32 hooks** and **SCD40 snap posts** (thin flexing posts): may need thicker/longer parts or a dab of glue.
+2. **SCD40 snap posts** (thin flexing posts): may need thicker/longer parts or a dab of glue. **ESP32 lips** are rigid: check the 0.1 mm gaps and that the board slides in.
 3. **Yoke arms**: snapping onto the pivots needs ~5 mm of flex → print in PETG. Friction of the preload sets how well the tilt holds.
 4. **Display module retention**: corner brackets only (the unused 2×4 header holds nothing). Add foam tape between module and back cover; the module is 3.1 mm thick (measured), the connector adds 3 mm on the back.
 5. **Window vs housing size:** the 2.13″ active area is small (49.6 × 24.7 mm) on a 94 × 76 mm front. A centred window was chosen on purpose (D6c); an asymmetric front would allow ~10 mm less width.

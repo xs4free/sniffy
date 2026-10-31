@@ -41,8 +41,11 @@ P = dict(
     disp_conn_edge=26.0, disp_conn_h=3.0, disp_conn_depth=5.0, disp_conn_l=12.0, disp_plug_len=6.0,   # depth/length/plug ASSUMED
     # forehead strip
     strip_zc_from_top=12.4,
-    radar_x=-32.0, radar_w=22.0, radar_h=16.0, radar_skin=1.2,      # LD2410C: 5 pins, 2.54 mm (USER)
-    bh_x=-8.8, bh_w=18.5, bh_h=13.9, bh_win_d=5.0, bh_skin=0.5,     # BH1750 GY-302
+    # order along X (left -> right): BH1750 (against the left wall), LD2410C, free space, ESP32. Both boards slide in
+    # sideways from the right between lipped rails; the taller LD2410C is nearer the entry, the BH1750 passes under its lips.
+    bh_x=-35.05, bh_w=18.5, bh_h=13.9, bh_t=1.6, bh_win_d=5.0, bh_skin=0.5,        # BH1750 GY-302
+    radar_x=-12.9, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=1.2,       # LD2410C: 5 pins, 2.54 mm (USER)
+    brail_leg=1.2, brail_lip=0.6, brail_lip_t=0.9, brail_clear=0.2, brail_gap=0.15,   # board rails (leg, lip overlap, lip thickness)
     esp_w=18.0, esp_l=22.52, esp_t=1.0, esp_top=3.2, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z)
     esp_hdr_rows=8,                  # 2 x 8 pin header, pins pointing at the housing centre
     # SCD40 breakout (ASSUMED 26 x 18), horizontal on 4 posts in the bottom chamber, 4-pin header pointing up
@@ -57,7 +60,7 @@ P = dict(
     div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0,            # wire notch (open to the back edge)
     side_rows=5, side_z0=7.5, side_y0=19.5, side_y1=26.5,         # SCD40 chamber slots in the side walls (behind the stand arms)
     # snap fit
-    tongue_len=10.0, tongue_h=24.0, tongue_t=1.6, bump=0.8, tongue_dz=3.5,   # tongues sit above the divider rails
+    tongue_len=10.0, tongue_h=22.0, tongue_t=1.6, bump=0.8, tongue_dz=3.5,   # tongues sit above the divider rails
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
     pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, pin_len=4.5, hole_clear=0.3,
     boss_r=4.5, boss_t=3.0,
@@ -156,17 +159,38 @@ shell = outer.cut(inner)
 ribs = []
 # display module pocket: corner brackets (long legs, keep clear of the pivot bosses)
 ribs += corner_brackets(module_x, disp_zc, pocket_w, pocket_h, 8, 1.2, t_front - 0.05, pcb_y1 + 0.4)
-# radar and light-sensor boards
-ribs += corner_brackets(radar_x, strip_zc, radar_w + 0.4, radar_h + 0.4, 5, 1.2, t_front - 0.05, t_front + 5.0)
-ribs += corner_brackets(bh_x, strip_zc, bh_w + 0.4, bh_h + 0.4, 4, 1.2, t_front - 0.05, t_front + 4.0)
-# ESP32-C3: 4 stand-off ribs from the right wall bear on the component side (edge strips, no parts there);
-# 2 flexing hooks at the front end overhang the board end on the pin side (also the front stop)
+# LD2410C and BH1750: lipped rails along the top and bottom edges; the boards slide in from the right (+X) and are
+# held against the front wall by the lips (pull on a dupont wire cannot lift them), z by the legs, x by the stops.
+def board_rails(cx, zc, w, hh, bt, stop_blocks=None):
+    xl, xr = cx - w / 2 - 0.3, cx + w / 2 + 0.3
+    y_lip0 = t_front + bt + brail_gap
+    y_top = y_lip0 + brail_lip_t
+    out = []
+    for sz in (-1, 1):
+        z_in = zc + sz * (hh + brail_clear)
+        za, zb = sorted((z_in, z_in + sz * brail_leg))
+        out.append(box(xl, xr, t_front - 0.05, y_top, za, zb))                           # leg
+        la, lb = sorted((z_in, zc + sz * (hh - brail_lip)))
+        out.append(box(xl, xr, y_lip0, y_top, la, lb))                                   # lip over the board edge
+        if stop_blocks:                                                                  # left stop (beside a shorter neighbour)
+            ha, hb = sorted((z_in, zc + sz * stop_blocks))
+            out.append(box(xl - 1.2, xl + 0.05, t_front - 0.05, y_top, ha, hb))
+    return out
+
+ribs += board_rails(bh_x, strip_zc, bh_w, bh_h / 2, bh_t)                               # stop = left housing wall
+ribs += board_rails(radar_x, strip_zc, radar_w, radar_h / 2, radar_t, stop_blocks=bh_h / 2 + 0.1)
+# ESP32-C3 (pins + dupont on both long edges, so no edge rails): the board slides in from the back along -Y and is held by
+#  - 4 stand-off ribs on the component side (0.1 mm gap), a ledge below and a cap above (z),
+#  - 2 rigid lips at the front end (pin side) + 2 matching lips on the back cover (x, pull-off of dupont connectors),
+#  - the front arms (y stop) and the back cover (rear stop).
 for zz in (esp_z1 - 1.0, esp_z0):
     for yy in (esp_y0 + 1.5, esp_y1 - 4.5):
-        ribs.append(box(esp_xp + esp_t, inner_x + 0.05, yy, yy + 3.0, zz, zz + 1.0))
+        ribs.append(box(esp_xp + esp_t + 0.1, inner_x + 0.05, yy, yy + 3.0, zz, zz + 1.0))
 for zz in (esp_z1 - 1.5, esp_z0):
     ribs.append(box(esp_xp - 1.0, inner_x + 0.05, esp_y0 - 0.2 - 1.4, esp_y0 - 0.2, zz, zz + 1.5))   # hook arm
     ribs.append(box(esp_xp - 1.0, esp_xp - 0.1, esp_y0 - 0.2 - 1.4, esp_y0 + 0.8, zz, zz + 1.5))      # lip over the board end
+ribs.append(box(esp_xp - 0.8, inner_x + 0.05, esp_y0 - 0.2, esp_y1, esp_z0 - 1.2, esp_z0 - 0.1))      # ledge below the board
+ribs.append(box(esp_xp - 0.8, inner_x + 0.05, esp_y0 - 0.2, esp_y1, esp_z1 + 0.1, H - wall + 0.05))    # cap above the board
 # SCD40 posts (outside the board edges, board lies flat, chip up, air passes above and below).
 # -X side: rigid hooks (board is tilted in under them); +X side: thin flexing snap posts.
 scd_zb = wall + scd_post
@@ -240,7 +264,10 @@ for s in (-1, 1):
     ytip = Ds - tongue_len
     pts = [(xo, ytip), (xo + s * bump, ytip + 1.4), (xo + s * bump, ytip + 2.2), (xo, ytip + 2.2)]
     tongue_parts.append(prism_xy(pts, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2))
-cover = fuse_all(cover, lips + tongue_parts)
+esp_cover_lips = []
+for zz in (esp_z1 - 1.5, esp_z0):      # rear lips on the cover: block the board's rear end from lifting off the wall
+    esp_cover_lips.append(box(esp_xp - 1.0, esp_xp - 0.1, esp_y1 - 0.8, Ds + 0.05, zz, zz + 1.5))
+cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips)
 ccuts = []
 for z0 in (4.0, 7.6, 11.2):      # SCD40 chamber intake (rear, low)
     ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
@@ -292,8 +319,10 @@ mock = {
     "panel": box(module_x + panel_dx - panel_w / 2, module_x + panel_dx + panel_w / 2, panel_y0, panel_y1,
                  disp_zc - panel_h / 2, disp_zc + panel_h / 2),
     "dispcb": box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2),
-    "radar": box(radar_x - radar_w / 2, radar_x + radar_w / 2, t_front, t_front + 5.0, strip_zc - radar_h / 2, strip_zc + radar_h / 2),
-    "bh1750": box(bh_x - bh_w / 2, bh_x + bh_w / 2, t_front, t_front + 4.0, strip_zc - bh_h / 2, strip_zc + bh_h / 2),
+    "radar": fuse_all(box(radar_x - radar_w / 2, radar_x + radar_w / 2, t_front, t_front + radar_t, strip_zc - radar_h / 2, strip_zc + radar_h / 2),
+                      [box(radar_x - radar_w / 2 + 2, radar_x + radar_w / 2 - 2, t_front + radar_t, t_front + radar_t + 3.0, strip_zc - radar_h / 2 + 1.2, strip_zc + radar_h / 2 - 1.2)]),
+    "bh1750": fuse_all(box(bh_x - bh_w / 2, bh_x + bh_w / 2, t_front, t_front + bh_t, strip_zc - bh_h / 2, strip_zc + bh_h / 2),
+                       [box(bh_x - bh_w / 2 + 2, bh_x + bh_w / 2 - 2, t_front + bh_t, t_front + bh_t + 2.4, strip_zc - bh_h / 2 + 1.2, strip_zc + bh_h / 2 - 1.2)]),
     "esp32c3": fuse_all(box(esp_xp, esp_xp + esp_t, esp_y0, esp_y1, esp_z0, esp_z1),
                         [box(esp_xp + esp_t, esp_xp + esp_t + esp_top, esp_y0, esp_y1, esp_z0 + 1.0, esp_z1 - 1.0)]),  # parts <= 16 mm
     "scd40": fuse_all(box(-scd_w / 2, scd_w / 2, scd_y0, scd_y0 + scd_l, scd_zb, scd_zb + scd_t),
@@ -429,6 +458,20 @@ for dy in (30, 24, 18, 12, 6, 3, 0):
     if v > 0.5:
         blocked.append(dy)
 report.append("DIVIDER slide-in path (offsets 30..0 mm from the seat): %s" % ("clear" if not blocked else "BLOCKED at %s" % blocked))
+# board slide-in paths (cover off): ESP32 along -Y from the back; BH1750 then LD2410C along -X from the right
+def path_clear(name, shape, vec, steps, extra=()):
+    bad = []
+    for k in steps:
+        d = shape.copy()
+        d.translate(V(vec[0] * k, vec[1] * k, vec[2] * k))
+        v = overlap(d, shell) + sum(overlap(d, o) for o in extra)
+        if v > 0.5:
+            bad.append(k)
+    report.append("SLIDE-IN %-8s %s" % (name, "clear" if not bad else "BLOCKED at offsets %s" % bad))
+path_clear("esp32c3", mock["esp32c3"], (0, 1, 0), (24, 18, 12, 6, 3, 0))
+path_clear("bh1750", mock["bh1750"], (1, 0, 0), (44, 40, 32, 24, 16, 8, 4, 0))        # enters from the back right of the rails
+path_clear("radar", mock["radar"], (1, 0, 0), (24, 20, 16, 12, 8, 4, 0), extra=(mock["bh1750"],))
+
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3
 items = [(shell.Volume * rho, cm(shell)), (cover.Volume * rho, cm(cover)), (divider.Volume * rho, cm(divider))]

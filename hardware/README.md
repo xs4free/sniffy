@@ -11,7 +11,7 @@
 cd hardware/freecad
 /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_housing.py   # macOS; or: freecadcmd build_housing.py
 ```
-The script prints a report: volumes, **interference of every component mock-up and dupont connector stack with the housing (must be 0)**, the clear tilt range and the stand stability (centre of mass, friction margin).
+The script prints a report (including `SLIDE-IN` path checks for the boards and the divider): volumes, **interference of every component mock-up and dupont connector stack with the housing (must be 0)**, the clear tilt range and the stand stability (centre of mass, friction margin).
 Keep `pivot_z` equal to the centre-of-mass height printed in the STABILITY report.
 Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-print.
 
