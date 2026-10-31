@@ -16,6 +16,8 @@
 | WeAct 2.9″ | CS / D/C / RES / BUSY | GPIO10 / GPIO3 / GPIO1 / GPIO0 |
 
 Notes
+- **ESP32-C3: solder the wires directly to the pads (no header).** A straight dupont stack under the board does not fit in the housing (see docs/enclosure.md). Other modules can use dupont, but the LD2410's header is often 1.27 mm pitch: use the supplied 1.27 mm cable or solder.
+- Keep wires ~15 cm, ≥6 mm bend radius, nothing in front of the SCD40 or the radar.
 - Many SCD40/BH1750 breakouts already have I2C pull-ups; do not add more than needed (combined ≳ 2 kΩ).
 - Add ~470 µF across 3V3 near the SCD40 and ~100–220 µF across 5 V near the LD2410.
 - Powered via a USB-A→C cable if your board lacks CC resistors.
