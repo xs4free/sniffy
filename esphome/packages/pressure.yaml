@@ -1,0 +1,17 @@
+# Free pressure compensation for the SCD40: use a pressure sensor that Home Assistant already has (weather integration,
+# another sensor, ...). Set `pressure_entity` in sniffy.yaml; the entity must report hPa (= mbar).
+# If the entity is missing or unavailable, the value stays unknown and the SCD40 keeps using `altitude_m`.
+sensor:
+  - platform: homeassistant
+    id: ambient_pressure
+    entity_id: ${pressure_entity}
+    internal: true
+    filters:
+      - filter_out: nan
+      - clamp:                 # ignore nonsense (e.g. an entity in inHg)
+          min_value: 800
+          max_value: 1100
+          ignore_out_of_range: true
+
+  - id: !extend scd40
+    ambient_pressure_compensation_source: ambient_pressure

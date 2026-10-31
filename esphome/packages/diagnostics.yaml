@@ -1,0 +1,23 @@
+# Diagnostics for bring-up and for the risks in the plan (R9 weak C3 antenna, R10 Wi-Fi/BLE sharing one radio).
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: wifi_signal
+    name: "Wi-Fi signal"
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: internal_temperature
+    name: "ESP32 temperature"
+    update_interval: 60s
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Last reset reason"
+      entity_category: diagnostic
+  - platform: version
+    name: "ESPHome version"
+    hide_timestamp: true
+    entity_category: diagnostic

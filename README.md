@@ -26,6 +26,9 @@ Full list with sourcing: [BOM.md](BOM.md) · Wiring: [docs/wiring.md](docs/wirin
 - Display shows CO₂ (large), temperature and presence; "connection lost" symbol
 - Keeps measuring and displaying when Home Assistant is offline
 - Local "ventilate" alert; thresholds and refresh behaviour adjustable from HA
+- CO₂ trend arrow, humidity on the display; display pauses while the room is empty
+- Calibrate temperature/light and tune the radar from Home Assistant; pressure compensation from an HA pressure entity
+- Home Assistant **blueprint** to drive a WTW/HRV unit on CO₂ + presence ([docs](docs/home-assistant.md))
 - E-paper refreshes on meaningful change or on an interval (not every reading)
 - **Bluetooth proxy** (passive) for Home Assistant, e.g. for room-level tracking with the [Bermuda BLE Trilateration](https://github.com/agittins/bermuda) integration
 - No LEDs, no web server, no fallback AP, radar Bluetooth disabled

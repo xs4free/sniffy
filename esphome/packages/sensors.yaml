@@ -5,6 +5,32 @@ i2c:
   frequency: 100kHz
   scan: false
 
+# Calibration from Home Assistant (no reflash needed). Compare with a reference (e.g. Aranet4) after >1 h with the cover closed.
+number:
+  - platform: template
+    name: "Temperature offset"
+    id: temp_offset_num
+    icon: mdi:thermometer-minus
+    unit_of_measurement: "°C"
+    min_value: 0
+    max_value: 10
+    step: 0.1
+    initial_value: ${temp_offset}
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Illuminance calibration factor"
+    id: lux_factor
+    icon: mdi:brightness-percent
+    min_value: 0.2
+    max_value: 10
+    step: 0.05
+    initial_value: 1.0
+    restore_value: true
+    optimistic: true
+    entity_category: config
+
 sensor:
   - platform: scd4x
     id: scd40
@@ -15,27 +41,92 @@ sensor:
         - median:
             window_size: 3
             send_every: 1
+    # raw values: the sensor's own offset is 0, the HA-adjustable offset is applied below (temperature AND humidity)
     temperature:
-      name: "Temperature"
-      id: temperature
+      id: temp_raw
+      internal: true
     humidity:
-      name: "Humidity"
-      id: humidity
+      id: rh_raw
+      internal: true
     automatic_self_calibration: true
     altitude_compensation: ${altitude_m}m
-    temperature_offset: ${temp_offset}°C
+    temperature_offset: 0°C
     measurement_mode: low_power_periodic   # 30 s interval, less self-heating
     update_interval: 30s
 
+  - platform: copy
+    source_id: temp_raw
+    name: "Temperature"
+    id: temperature
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - lambda: return x - id(temp_offset_num).state;
+
+  # Relative humidity belongs to the raw (warmer) sensor temperature. Re-reference it to the corrected room temperature
+  # with the Magnus formula (same thing the SCD40 does internally with its own offset): RH' = RH * es(T_raw) / es(T_room)
+  - platform: copy
+    source_id: rh_raw
+    name: "Humidity"
+    id: humidity
+    device_class: humidity
+    state_class: measurement
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    filters:
+      - lambda: |-
+          float t_raw = id(temp_raw).state;
+          if (isnan(t_raw)) return x;
+          float t = t_raw - id(temp_offset_num).state;
+          auto es = [](float c) { return expf(17.62f * c / (243.12f + c)); };
+          float rh = x * es(t_raw) / es(t);
+          return rh > 100.0f ? 100.0f : rh;
+
   - platform: bh1750
-    name: "Illuminance"
-    id: illuminance
+    id: lux_raw
+    internal: true
     address: 0x23
     update_interval: 30s
     filters:
       - sliding_window_moving_average:
           window_size: 4
           send_every: 1
+  - platform: copy
+    source_id: lux_raw
+    name: "Illuminance"
+    id: illuminance
+    device_class: illuminance
+    state_class: measurement
+    unit_of_measurement: "lx"
+    filters:
+      - lambda: return x * id(lux_factor).state;   # compensates the white front skin over the sensor
+
+  # CO2 trend in ppm per 10 minutes (sampled every minute over the last 10 minutes); drives the arrow on the display
+  - platform: template
+    name: "CO2 trend"
+    id: co2_trend
+    icon: mdi:trending-up
+    unit_of_measurement: "ppm/10min"
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+
+globals:
+  - id: co2_hist
+    type: std::array<float, 11>
+    initial_value: "{NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN}"
+
+interval:
+  - interval: 60s
+    then:
+      - lambda: |-
+          if (!id(co2).has_state()) return;
+          auto &h = id(co2_hist);
+          for (int i = 0; i < 10; i++) h[i] = h[i + 1];   // shift left, newest at the end
+          h[10] = id(co2).state;
+          if (!isnan(h[0])) id(co2_trend).publish_state(h[10] - h[0]);
 
 button:
   # Only press in fresh outdoor air (~420 ppm) after >3 min of stable readings.

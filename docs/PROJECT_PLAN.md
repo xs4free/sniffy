@@ -83,6 +83,10 @@ The SCD40's NDIR CO₂ reading depends on ambient pressure (~0.13 % of reading p
 - **Display refresh:** a "warming up..." screen right after boot, the first value immediately, then redraw when |ΔCO₂| ≥ delta (default 50 ppm), presence changes, connection changes, or max interval (default 10 min) passes; never faster than 120 s; periodic full refresh against ghosting.
 - **Local logic:** `CO₂ high` threshold (HA-adjustable) shows "AIR ME!" on the display even without HA.
 - **ASC:** on. Needs ~400 ppm air at least once a week (ventilated bedroom normally ok). Manual forced calibration only via HA, outdoors.
+- **Display:** CO₂ (large) with a trend arrow (↑ ↓ →, from the CO₂ trend over 10 min), temperature, humidity, presence; optionally paused while the room is empty.
+- **Calibration from HA:** temperature offset (humidity corrected with it), illuminance factor; pressure compensation from an HA pressure entity (`pressure_entity`).
+- **Radar tuning from HA** (`radar_tuning.yaml`) and **diagnostics** (`diagnostics.yaml`): Wi-Fi signal, chip temperature, reset reason, version.
+- **HA blueprint** for the WTW/HRV automation: `homeassistant/blueprints/automation/sniffy_ventilation.yaml`.
 - v2: smiley for CO₂ level.
 
 ## 8. Enclosure

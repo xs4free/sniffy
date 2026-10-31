@@ -1,0 +1,112 @@
+blueprint:
+  name: Sniffy – ventilation (WTW/HRV) on CO₂
+  description: >
+    Boost a heat-recovery ventilation unit (WTW/HRV) when CO₂ is high, and return to normal when it is low again
+    (hysteresis + minimum durations, so the unit does not flip-flop). With an optional presence sensor, a lower
+    threshold applies while someone is in the room, and the unit only returns to normal when the room is empty.
+    The boost and normal actions are free to choose, so this works with any integration (fan preset, select,
+    switch/relay, script, ...).
+  domain: automation
+  source_url: https://github.com/xs4free/sniffy/blob/main/homeassistant/blueprints/automation/sniffy_ventilation.yaml
+  input:
+    co2_sensor:
+      name: CO₂ sensor
+      description: The Sniffy "CO2" sensor of the room.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: carbon_dioxide
+    presence_sensor:
+      name: Presence sensor (optional)
+      description: The Sniffy "Presence" sensor. Leave empty to ignore presence.
+      default: []
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    high_threshold:
+      name: Boost above (ppm)
+      default: 1000
+      selector:
+        number: {min: 600, max: 2500, step: 50, unit_of_measurement: ppm}
+    occupied_threshold:
+      name: Boost above while someone is present (ppm)
+      default: 850
+      selector:
+        number: {min: 600, max: 2500, step: 50, unit_of_measurement: ppm}
+    low_threshold:
+      name: Back to normal below (ppm)
+      description: Keep this well below the boost thresholds (hysteresis).
+      default: 700
+      selector:
+        number: {min: 400, max: 2000, step: 50, unit_of_measurement: ppm}
+    high_for:
+      name: CO₂ must stay high for
+      default: {minutes: 5}
+      selector:
+        duration: {}
+    low_for:
+      name: CO₂ must stay low for
+      default: {minutes: 10}
+      selector:
+        duration: {}
+    boost_action:
+      name: Boost action
+      description: e.g. set the WTW fan preset to "high", or switch the boost relay on.
+      selector:
+        action: {}
+    normal_action:
+      name: Normal action
+      description: e.g. set the WTW fan preset back to "auto"/"low".
+      selector:
+        action: {}
+
+mode: restart
+
+variables:
+  presence_entity: !input presence_sensor
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input co2_sensor
+    above: !input high_threshold
+    for: !input high_for
+    id: high
+  - trigger: numeric_state
+    entity_id: !input co2_sensor
+    above: !input occupied_threshold
+    for: !input high_for
+    id: occupied_high
+  - trigger: numeric_state
+    entity_id: !input co2_sensor
+    below: !input low_threshold
+    for: !input low_for
+    id: low
+  - trigger: state            # room became empty while CO₂ is already low -> go back to normal now
+    entity_id: !input presence_sensor
+    to: "off"
+    for: {minutes: 5}
+    id: left
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: high
+        sequence: !input boost_action
+      - conditions:
+          - condition: trigger
+            id: occupied_high
+          - condition: template
+            value_template: "{{ presence_entity not in [none, '', []] and is_state(presence_entity, 'on') }}"
+        sequence: !input boost_action
+      - conditions:
+          - condition: trigger
+            id: [low, left]
+          - condition: numeric_state
+            entity_id: !input co2_sensor
+            below: !input low_threshold
+          - condition: template
+            value_template: "{{ presence_entity in [none, '', []] or not is_state(presence_entity, 'on') }}"
+        sequence: !input normal_action

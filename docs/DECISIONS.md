@@ -44,6 +44,7 @@ Last updated: 2026-10-31
 | D34 | **Firmware review fixes:** `wifi.reboot_timeout: 0s`; BLE scan 300/320 ms; OTA encryption instead of password; `safe_mode`; "warming up..." screen and immediate first value | active | Offline requirement (D11) was broken by the Wi-Fi default; ESPHome warnings |
 | D35 | **Cover snaps only (no screws/glue):** 4 tongues (left, right, top, bottom), 45° release ramps instead of a 90° catch, coin notch at the bottom edge | active | Owner: snapping strongly preferred. The old 90° catch in a blind groove could never be opened again (breaks "repairable"), and only the sides held |
 | D36 | **Accessories:** wall bracket (same pins/holes, ±40° tilt, wall 25 mm behind the cover), cable strain-relief clip on the arm, BH1750 stop clip | active | Owner approved hardware suggestions 1 and 2 |
+| D37 | **Firmware quick wins:** humidity + CO₂ trend arrow on the display; temperature offset (with Magnus humidity correction) and lux factor as HA numbers; pressure compensation from an HA entity (optional package, falls back to altitude); display pause while the room is empty; LD2410C tuning entities; diagnostics (Wi-Fi signal, chip temperature, reset reason, version); HA ventilation blueprint | active | Owner approved quick wins 1–7. Compiles (flash 74 %), blueprint validated with HA 2026.10 `check_config` |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -98,6 +99,7 @@ Last updated: 2026-10-31
 24. **Round 24:** vents turned front-to-back for support-free printing (D32); top outlet 544 → 560 mm², bottom inlet unchanged; overhang analysis added (73 → 69 shell overhang faces, mostly engraving floors); ESP32 arms/ledge/cap extended to the front wall. Not pushed to GitHub yet.
 25. **Round 25 (full review):** printability verified for real (PrusaSlicer CLI + new layer-by-layer checker) → yoke was unprintable, 8 shell overhangs failed → D33; firmware review → Wi-Fi reboot bug, BLE/Wi-Fi starvation warning, OTA encryption, safe_mode, boot screen → D34; stale docs fixed (LD2410C, OTA, pivot height, stand, splitters).
 26. **Round 26:** cover snapping reviewed (D35); wall bracket, cable clip, BH1750 stop clip added (D36); all 9 parts verified support-free (checker + PrusaSlicer, no warnings; cable clip lowered to 5 mm for bed adhesion).
+27. **Round 27:** firmware quick wins + HA blueprint (D37).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

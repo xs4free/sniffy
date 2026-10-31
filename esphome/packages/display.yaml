@@ -13,7 +13,7 @@ font:
   - file: "gfonts://Inter@600"
     id: font_med
     size: 22
-    glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz"
+    glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz↑↓→"
   - file: "gfonts://Inter@500"
     id: font_small
     size: 14
@@ -24,6 +24,16 @@ globals:
   - {id: last_refresh,   type: uint32_t, initial_value: "0"}
   - {id: last_presence,  type: bool,     initial_value: "false"}
   - {id: last_connected, type: bool,     initial_value: "true"}
+  - {id: last_trend,     type: int,      initial_value: "0"}
+
+switch:
+  - platform: template
+    name: "Display pause when room is empty"
+    id: pause_when_empty
+    icon: mdi:sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
 
 number:
   - platform: template
@@ -59,6 +69,17 @@ number:
     restore_value: true
     optimistic: true
     entity_category: config
+  - platform: template
+    name: "CO2 trend arrow threshold"
+    id: trend_threshold
+    unit_of_measurement: "ppm/10min"
+    min_value: 10
+    max_value: 300
+    step: 10
+    initial_value: 50
+    restore_value: true
+    optimistic: true
+    entity_category: config
 
 binary_sensor:
   - platform: template
@@ -91,14 +112,18 @@ display:
       if (id(co2).has_state()) {
         it.printf(6, 16, id(font_big), "%.0f", id(co2).state);
         it.printf(150, 52, id(font_med), "ppm");
+        int tr = id(last_trend);      // -1 falling, 0 steady, +1 rising (same value that triggered the refresh)
+        it.printf(204, 52, id(font_med), tr > 0 ? "↑" : (tr < 0 ? "↓" : "→"));
         if (id(co2_high).state) it.printf(150, 22, id(font_med), "AIR ME!");
       } else {
         it.printf(6, 40, id(font_med), "warming up...");
       }
       if (id(temperature).has_state())
-        it.printf(6, 92, id(font_med), "%.1f°C", id(temperature).state);
-      if (id(presence).state) it.filled_circle(136, 104, 7); else it.circle(136, 104, 7);
-      it.printf(150, 92, id(font_med), id(presence).state ? "Present" : "Empty");
+        it.printf(6, 92, id(font_med), "%.1f°", id(temperature).state);
+      if (id(humidity).has_state())
+        it.printf(72, 92, id(font_med), "%.0f%%", id(humidity).state);
+      if (id(presence).state) it.filled_circle(140, 104, 7); else it.circle(140, 104, 7);
+      it.printf(152, 92, id(font_med), id(presence).state ? "Present" : "Empty");
 
 interval:
   - interval: 5s
@@ -113,12 +138,20 @@ interval:
           if (!never && !first_value && since < (uint32_t) ${min_refresh_s} * 1000UL) return;
           bool connected = api::global_api_server->is_connected();
           bool present = id(presence).state;
-          bool changed = never || first_value
+          // pause: once "Empty" is on the screen, stop refreshing until someone is back (saves the panel)
+          if (id(pause_when_empty).state && !present && !id(last_presence) && !never && !first_value) return;
+          int trend = 0;
+          if (id(co2_trend).has_state()) {
+            float t = id(co2_trend).state, thr = id(trend_threshold).state;
+            trend = t >= thr ? 1 : (t <= -thr ? -1 : 0);
+          }
+          bool changed = never || first_value || trend != id(last_trend)
               || (have && fabsf(id(co2).state - id(last_co2)) >= id(refresh_delta).state)
               || present != id(last_presence)
               || connected != id(last_connected);
           bool overdue = since >= (uint32_t) (id(refresh_max).state * 60000.0f);
           if (changed || overdue) {
+            id(last_trend) = trend;
             id(epd).update();
             id(last_co2) = have ? id(co2).state : NAN;
             id(last_presence) = present;

@@ -1,0 +1,41 @@
+# LD2410C tuning from Home Assistant (its Bluetooth app stays disabled for security). Gate thresholds are disabled by default:
+# enable them in HA when you tune a room. Gate = 0.75 m (default resolution).
+number:
+  - platform: ld2410
+    timeout:
+      name: "Radar presence timeout"
+    max_move_distance_gate:
+      name: "Radar max move gate"
+    max_still_distance_gate:
+      name: "Radar max still gate"
+    g0: {move_threshold: {name: "Radar g0 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g0 still threshold", disabled_by_default: true}}
+    g1: {move_threshold: {name: "Radar g1 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g1 still threshold", disabled_by_default: true}}
+    g2: {move_threshold: {name: "Radar g2 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g2 still threshold", disabled_by_default: true}}
+    g3: {move_threshold: {name: "Radar g3 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g3 still threshold", disabled_by_default: true}}
+    g4: {move_threshold: {name: "Radar g4 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g4 still threshold", disabled_by_default: true}}
+    g5: {move_threshold: {name: "Radar g5 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g5 still threshold", disabled_by_default: true}}
+    g6: {move_threshold: {name: "Radar g6 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g6 still threshold", disabled_by_default: true}}
+    g7: {move_threshold: {name: "Radar g7 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g7 still threshold", disabled_by_default: true}}
+    g8: {move_threshold: {name: "Radar g8 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g8 still threshold", disabled_by_default: true}}
+
+select:
+  - platform: ld2410
+    distance_resolution:
+      name: "Radar distance resolution"
+
+button:
+  - platform: ld2410
+    query_params:
+      name: "Radar read settings"
+    restart:
+      name: "Radar restart"
+      disabled_by_default: true
+    factory_reset:
+      name: "Radar factory reset"
+      disabled_by_default: true
+
+switch:
+  - platform: ld2410
+    engineering_mode:
+      name: "Radar engineering mode"
+      disabled_by_default: true

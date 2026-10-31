@@ -5,7 +5,8 @@ substitutions:
   friendly_name: Sniffy
   room: "Living room"              # shown on the display
   altitude_m: "0"                  # metres above sea level (SCD40 compensation)
-  temp_offset: "4.0"               # °C, SCD40 self-heating offset; calibrate vs. a reference
+  temp_offset: "4.0"               # °C, initial self-heating offset; fine-tune later from HA ("Temperature offset")
+  pressure_entity: "sensor.sniffy_pressure_source"  # HA entity in hPa for SCD40 pressure compensation (optional, see pressure.yaml)
   co2_alert_default: "1200"        # ppm, local "ventilate" alert (adjustable from HA)
   min_refresh_s: "120"             # never refresh the e-paper faster than this
 
@@ -15,5 +16,8 @@ packages:
   bluetooth: !include packages/bluetooth_proxy.yaml    # for Bermuda BLE Trilateration
   base: !include packages/base.yaml
   sensors: !include packages/sensors.yaml
+  pressure: !include packages/pressure.yaml            # optional: remove this line to use only altitude_m
   presence: !include packages/presence.yaml
+  radar_tuning: !include packages/radar_tuning.yaml    # LD2410C settings as HA entities
+  diagnostics: !include packages/diagnostics.yaml
   display: !include packages/display.yaml
