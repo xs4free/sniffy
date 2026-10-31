@@ -5,3 +5,5 @@ esphome/.esphome/
 *.FCBak
 *.FCStd1
 .DS_Store
+__pycache__/
+*.pyc
