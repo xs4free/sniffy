@@ -28,7 +28,7 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 | `sniffy_stand_base` | flat | any | add self-adhesive felt feet |
 
 ## Engraved name
-The name on the front plate is engraved by the script from `freecad/fonts/DejaVuSans-Bold.ttf` (DejaVu fonts, free licence, text in `freecad/fonts/LICENSE-DejaVu.txt`). A dog-head outline (from `freecad/logo_dog.py`) is engraved before the text. Parameters `logo_text`, `logo_size`, `logo_depth`, `logo_zc`, `logo_dog`, `logo_dog_h`, `logo_dog_stroke`, `logo_gap` at the top of `build_housing.py`. Note: calling `removeSplitter()` after the engraving makes the shell invalid, so the script does not.
+The name on the front plate is engraved by the script from `freecad/fonts/DejaVuSans-Bold.ttf` (DejaVu fonts, free licence, text in `freecad/fonts/LICENSE-DejaVu.txt`). A line-art sitting dog (from `freecad/logo_dog.py`, each curve engraved as a constant-width stroke) is engraved before the text. Parameters `logo_text`, `logo_size`, `logo_depth`, `logo_zc`, `logo_dog`, `logo_dog_h`, `logo_dog_stroke`, `logo_gap` at the top of `build_housing.py`. Note: calling `removeSplitter()` after the engraving makes the shell invalid, so the script does not.
 
 ## Docs images
 `tools/render_docs.py` regenerates `docs/images/` from the STLs (needs `numpy numpy-stl pillow`). The component images use simplified preview models exported with

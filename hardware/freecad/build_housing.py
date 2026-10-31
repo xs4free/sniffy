@@ -58,7 +58,7 @@ P = dict(
     HDR=2.5, DUP=14.0, BEND=6.0,
     # engraved name on the front plate (blind recess, never through the wall)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_zc=12.0,
-    logo_dog=True, logo_dog_h=12.0, logo_dog_stroke=0.9, logo_gap=3.5,        # dog-head outline engraved before the name (see logo_dog.py)
+    logo_dog=True, logo_dog_h=15.0, logo_dog_stroke=0.8, logo_gap=4.0,        # line-art sitting dog engraved before the name (see logo_dog.py)
     # vents
     slot=1.6, slot_pitch=3.6,
     # SCD40 chamber: divider plate above the sensor, wire slot for its 4 dupont wires
@@ -293,27 +293,49 @@ def _bbox(faces):
     return bb
 
 def _dog_faces():
-    """outline rings of head and ear + filled eye and nose, in the XY plane, tilted and scaled to logo_dog_h tall"""
-    t = _m.radians(_dog.TILT_DEG)
-    rot = lambda x, y: (x * _m.cos(t) - y * _m.sin(t), x * _m.sin(t) + y * _m.cos(t))
-    ys = [rot(x, y)[1] for x, y in _dog.HEAD]
-    k = logo_dog_h / (max(ys) - min(ys))
-    def spline_face(pts):
-        vs = [V(rot(x, y)[0] * k, rot(x, y)[1] * k, 0) for x, y in pts]
+    """line-art dog (logo_dog.py): every piece is a spline of constant stroke width (built as a polygon outline, which is
+    always valid), plus the filled eye and nose dots. Returned as faces in the XY plane, scaled to logo_dog_h tall."""
+    allp = [p for piece in _dog.OPEN_PIECES + _dog.CLOSED_PIECES for p in piece]
+    k = logo_dog_h / (max(y for _, y in allp) - min(y for _, y in allp))
+    w = logo_dog_stroke / 2.0
+
+    def sample(pts, closed):
         bs = Part.BSplineCurve()
-        bs.interpolate(vs, PeriodicFlag=True)
-        return Part.Face(Part.Wire(bs.toShape()))
+        bs.interpolate([V(x * k, y * k, 0) for x, y in pts], PeriodicFlag=closed)
+        edge = bs.toShape()
+        n = max(int(edge.Length / 0.15), 12)
+        ps = [edge.valueAt(edge.FirstParameter + (edge.LastParameter - edge.FirstParameter) * i / n) for i in range(n + (0 if closed else 1))]
+        return ps
+
+    def normals(ps, closed):
+        out = []
+        n = len(ps)
+        for i in range(n):
+            a_ = ps[(i - 1) % n] if (closed or i > 0) else ps[0]
+            b_ = ps[(i + 1) % n] if (closed or i < n - 1) else ps[-1]
+            t_ = b_ - a_
+            t_.normalize()
+            out.append((t_, V(-t_.y, t_.x, 0)))
+        return out
+
     out = []
-    for pts in (_dog.HEAD, _dog.EAR):
-        f_ = spline_face(pts)
-        inner = f_.makeOffset2D(-logo_dog_stroke)
-        out.append(f_.cut(inner))                                      # ring = engraved outline
-    ex, ey, er = _dog.EYE
-    x_, y_ = rot(ex, ey)
-    out.append(Part.Face(Part.Wire(Part.makeCircle(er * k, V(x_ * k, y_ * k, 0)))))
-    nx, ny, nrx, nry = _dog.NOSE
-    x_, y_ = rot(nx, ny)
-    out.append(Part.Face(Part.Wire(Part.makeCircle(max(nrx, nry) * k, V(x_ * k, y_ * k, 0)))))
+    for pts in _dog.OPEN_PIECES:                                        # open stroke with (almost) round ends
+        ps = sample(pts, False)
+        nm = normals(ps, False)
+        left = [p + n_ * w for p, (t_, n_) in zip(ps, nm)]
+        right = [p - n_ * w for p, (t_, n_) in zip(ps, nm)]
+        t0, t1 = nm[0][0], nm[-1][0]
+        poly = left + [ps[-1] + t1 * w] + right[::-1] + [ps[0] - t0 * w]
+        out.append(Part.Face(Part.makePolygon(poly + [poly[0]])))
+    for pts in _dog.CLOSED_PIECES:                                      # closed stroke = ring
+        ps = sample(pts, True)
+        nm = normals(ps, True)
+        a_ = Part.Face(Part.makePolygon([p + n_ * w for p, (t_, n_) in zip(ps, nm)] + [ps[0] + nm[0][1] * w]))
+        b_ = Part.Face(Part.makePolygon([p - n_ * w for p, (t_, n_) in zip(ps, nm)] + [ps[0] - nm[0][1] * w]))
+        outer, inner = (a_, b_) if a_.Area > b_.Area else (b_, a_)
+        out.append(outer.cut(inner))
+    for (x_, y_, r_) in (_dog.EYE, _dog.NOSE):
+        out.append(Part.Face(Part.Wire(Part.makeCircle(r_ * k, V(x_ * k, y_ * k, 0)))))
     return out
 
 _text_bb = _bbox(_text_faces)

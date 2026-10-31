@@ -38,7 +38,7 @@ Last updated: 2026-10-31
 | D28 | **Board retention:** LD2410C and BH1750 in lipped slide-in rails (BH1750 left, LD2410C right of it); ESP32 held by ledge + cap, rigid front lips and matching lips on the back cover; no part relies only on corner locators | active | Owner question 'how do they stay in place / rails?'. Owner confirmed: **keep the rails for the BH1750**; the **LD2410C does not use rails** (photo: header along the long edge, parts within ~1 mm of the edges) but a locating tray + cover pressure blade (its two Ø3.2 mounting holes stay unused; pegs/M3 screws were offered as alternatives). Previous corner brackets did not stop boards moving backwards; edge rails are impossible for the ESP32 because its pins/dupont occupy the long edges |
 | D29 | Display module retention: 2 pressure blades on the back cover (bare top strip) + the divider as bottom stop + corner brackets; mounting holes unused | active | Owner's photo of the module back: bare strips known, parts ≤ 2 mm except the white connector (3 mm) |
 | D30 | The name **"Sniffy"** is engraved (0.6 mm blind recess, never through the 2.0 mm front wall) below the display, DejaVu Sans Bold | active | Owner request; font vendored with its licence for reproducible builds |
-| D31 | A **dog-head outline** (profile facing the name, ear, eye, nose) is engraved before "Sniffy", same 0.6 mm blind depth, 0.9 mm lines | active | Owner request; drawn as spline outlines in `logo_dog.py`, no third-party artwork |
+| D31 | A **line-art sitting dog** (continuous-line wire style, facing the name) is engraved before "Sniffy", same 0.6 mm blind depth, 0.8 mm lines | active | Owner request, first as a head outline, then restyled after the owner showed a wire-art dog sculpture as the look to follow (not copied: mirrored, own ear/paw/tail). Drawn as splines in `logo_dog.py`, no third-party artwork |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -89,6 +89,7 @@ Last updated: 2026-10-31
 20. **Round 20:** owner asked what keeps the ESP32 from moving sideways / needing a blade → six-direction check added to the script, all blocked; no blade needed.
 21. **Round 21:** engraved "Sniffy" on the front plate (D30); check confirms the recess does not reach the cavity (1.4 mm wall left).
 22. **Round 22:** dog-head outline added before the name (D31); fixed an invalid-shell problem (`removeSplitter` after the engraving); eye/nose moved off the outline stroke.
+23. **Round 23:** owner photo of a wire-art sitting dog → logo redrawn as a continuous-line sitting dog in that style, altered (mirrored, pointed ear, curled paw, up-curling tail); strokes are built as polygon outlines (FreeCAD's offset gave invalid faces); the ear is an open stroke because a closed ring was too small.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
