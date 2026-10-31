@@ -87,6 +87,8 @@ The display cable runs over the back of the module towards the left, then up/rig
 | **SCD40** | 4 posts beside the board edges, each with a **ledge under the edge** (carries the weight, board sits ~4 mm above the bottom wall so air flows below it) and a **lip over it** (retention). Rigid on −X, thin snap posts on +X | Tilt in under the −X hooks, press down on +X |
 | **Divider** | Guide rails on the side walls, back cover holds it | Slide in from the back |
 
+ESP32, direction by direction (the script tests a 0.5 mm move each way, cover on): **+X** (towards its wall) wall + stand-off ribs; **−X** (away from the wall, e.g. pulling a dupont connector) the 2 front lips + the 2 cover lips; **+Y** (towards the cover) the cover; **−Y** (towards the front) the front arms; **+Z** the cap; **−Z** the ledge. No blade is needed: the cover lips already do the job at the rear end.
+
 The script checks that each slide-in path is **clear of the housing**, that **no board floats** (`SUPPORT` lines: each board dropped 0.5 mm must land on a ledge, leg or bracket) (`SLIDE-IN` lines in the report) and that the finished assembly has no collisions. Nothing relies on flexing parts except the SCD40's +X posts.
 
 Known limits: the BH1750 is held at its open (+X) end only by a snug fit and its wires (a dab of hot glue or a printed stop clip can be added); the LD2410C is only held once the cover is closed (the blade), before that by the tray's snug fit. The LD2410C parts layout and the blade position come from a tilted photo (±5 %): verify the bare strip with calipers before printing.

@@ -520,6 +520,14 @@ for n_, vec in (("dispcb", (0, 0.8, 0)), ("radar", (0, 0.8, 0)), ("bh1750", (0, 
     v_ = overlap(d_, hold)
     report.append("RETAIN  %-8s %s" % (n_, "held (blocked by lips/blades/divider)" if v_ > 0.05 else "NOT HELD <-- CHECK"))
 
+# ESP32 six-direction check (cover on): a 0.5 mm move in each direction must be blocked
+esp_dirs = (("+X (towards its wall)", (0.5, 0, 0)), ("-X (away from the wall, dupont pull)", (-0.5, 0, 0)), ("+Y (towards the cover)", (0, 0.5, 0)),
+            ("-Y (towards the front)", (0, -0.5, 0)), ("+Z (up)", (0, 0, 0.5)), ("-Z (down, gravity)", (0, 0, -0.5)))
+for label_, vec_ in esp_dirs:
+    d_ = mock["esp32c3"].copy()
+    d_.translate(V(*vec_))
+    report.append("ESP32 %-38s %s" % (label_, "blocked" if overlap(d_, hold) > 0.01 else "FREE <-- CHECK"))
+
 # board slide-in paths (cover off): ESP32 along -Y from the back; BH1750 then LD2410C along -X from the right
 def path_clear(name, shape, vec, steps, extra=()):
     bad = []

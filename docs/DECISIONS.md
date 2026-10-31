@@ -84,6 +84,7 @@ Last updated: 2026-10-31
 17. **Round 17:** owner noticed the SCD40 board floated in the render: the posts had lips on top but **no ledge underneath** (bug, the model had the board unsupported). Ledges added under all four post positions; a `SUPPORT` gravity check now runs for every board (it flags the old SCD40, passes all five now).
 18. **Round 18:** owner asked whether the divider can serve as the display's back stop → no: 0.6 mm gap, one height only, collision risk with parts on the module's back; display retention is an open item (O2).
 19. **Round 19:** photo of the display module's back → real connector size (16 mm long), parts and bare strips in the model; display retention solved with 2 cover blades + divider (D29, O2 closed); `RETAIN` check added for all boards (cover on, divider in).
+20. **Round 20:** owner asked what keeps the ESP32 from moving sideways / needing a blade → six-direction check added to the script, all blocked; no blade needed.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
