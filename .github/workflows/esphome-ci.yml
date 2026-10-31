@@ -20,7 +20,6 @@ jobs:
           cat > secrets.yaml <<'S'
           api_encryption_key: "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
           ota_password: "ci-only-dummy"
-          thread_dataset_tlv: "0e080000000000010000000300000f35060004001fffe0020811111111222222220708fd000000000000000510ffeeddccbbaa99887766554433221100030c4f70656e54687265616444656d6f01021234041000112233445566778899aabbccddeeff000300001a"
           wifi_ssid: "ci"
           wifi_password: "ci-dummy-pass"
           S

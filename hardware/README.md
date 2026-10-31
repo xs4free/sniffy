@@ -1,6 +1,28 @@
 # Hardware
 
-- `freecad/` – parametric FreeCAD source (planned: `sniffy.FCStd` with a spreadsheet for panel size, wall thickness, tolerances)
-- `stl/` – exported print files (planned: body, back cover, stand yoke, swivel base)
+| Path | Content |
+|---|---|
+| `freecad/build_housing.py` | **Source of truth.** Parametric FreeCAD script (parameters at the top) that builds all parts, runs fit/interference checks and exports STL |
+| `freecad/sniffy_housing.FCStd` | Generated FreeCAD document: assembled view + component mock-ups (`MOCK_*`) + `Parameters` sheet |
+| `stl/` | Generated print files, already in print orientation |
 
-Design brief: [`../docs/enclosure.md`](../docs/enclosure.md). Print settings and tolerances will be added after the first print.
+## Rebuild
+```bash
+cd hardware/freecad
+/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_housing.py   # macOS; or: freecadcmd build_housing.py
+```
+The script prints a report: volumes, **interference of every component mock-up with the housing (must be 0)**, and the clear tilt range.
+Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-print.
+
+> The `.FCStd` contains plain `Part::Feature` solids, not a feature tree. Change dimensions in the script, not in the GUI.
+> The `Parameters` sheet only documents the values used.
+
+## Parts (v0.1, untested – not printed yet)
+| STL | Print orientation | Material | Notes |
+|---|---|---|---|
+| `sniffy_front_shell` | front face down | white PLA/PETG | no supports; 0.2 mm layers, 3 perimeters |
+| `sniffy_back_cover` | outer face down | white PLA/PETG | snap tongues print vertically |
+| `sniffy_stand_yoke` | plate down | **PETG** (arms flex to snap onto the pivots) | pins print horizontally |
+| `sniffy_stand_base` | flat | any | add self-adhesive felt feet |
+
+Design brief and open items: [`../docs/enclosure.md`](../docs/enclosure.md).

@@ -2,7 +2,7 @@
 
 ⚠️ Pin numbers are a proposal – check your SuperMini's silkscreen. They live in `esphome/packages/board_esp32c3_supermini.yaml`.
 
-| Module | Module pin | ESP32-H2 SuperMini |
+| Module | Module pin | ESP32-C3 SuperMini |
 |---|---|---|
 | SCD40 | VCC / GND | 3V3 / GND |
 | SCD40 | SDA / SCL | GPIO4 / GPIO5 |

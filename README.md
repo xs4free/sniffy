@@ -3,7 +3,7 @@
 **An open-source, DIY-friendly room sensor that sniffs out stale air.**
 CO₂ · temperature · humidity · light · presence — on an e-paper display and in Home Assistant, powered by a plain USB-C charger.
 
-> **Status: planning / pre-v1.** The ESPHome config compiles; hardware is not yet built or field-tested. See the [project plan](docs/PROJECT_PLAN.md).
+> **Status: pre-v1.** The ESPHome config compiles and a first parametric FreeCAD housing (v0.1) is modelled and collision-checked; nothing is printed or field-tested yet. See the [project plan](docs/PROJECT_PLAN.md).
 
 ## Why
 Know when a room needs ventilation, and let Home Assistant automate your heat-recovery ventilation (WTW/HRV). Presence data drives automations and occupancy stats.
@@ -21,14 +21,13 @@ Looks: minimal and white, inspired by the Aranet4 and IKEA Alpstuga, with a rear
 
 Full list with sourcing: [BOM.md](BOM.md) · Wiring: [docs/wiring.md](docs/wiring.md)
 
-> The ESP32-H2 (Thread only, no Wi-Fi) and Thread connectivity are kept as an optional, hardware-untested alternative — see [plan §4](docs/PROJECT_PLAN.md).
-
 ## Features
 - All values to Home Assistant over an **encrypted** ESPHome API
 - Display shows CO₂ (large), temperature and presence; "connection lost" symbol
 - Keeps measuring and displaying when Home Assistant is offline
 - Local "ventilate" alert; thresholds and refresh behaviour adjustable from HA
 - E-paper refreshes on meaningful change or on an interval (not every reading)
+- **Bluetooth proxy** (passive) for Home Assistant, e.g. for room-level tracking with the [Bermuda BLE Trilateration](https://github.com/agittins/bermuda) integration
 - No LEDs, no web server, no fallback AP, radar Bluetooth disabled
 
 ## Quick start
@@ -40,10 +39,15 @@ esphome run sniffy.yaml                    # first flash via USB, then OTA
 ```
 Alternatively compile in the ESPHome Builder and flash the binary with <https://web.esphome.io>.
 
+## Housing (v0.1, not yet printed)
+![Sniffy housing v0.1](docs/images/housing-v0.1-front.png)
+
+White snap-fit shell + back cover, rear cable exit, chimney airflow, tilt/swivel stand. Details: [docs/enclosure.md](docs/enclosure.md), source: [hardware/](hardware/).
+
 ## Repository layout
 ```
 esphome/     ESPHome config (sniffy.yaml + packages/)
-hardware/    FreeCAD source + STL (planned)
+hardware/    FreeCAD housing (parametric script, .FCStd, STL)
 docs/        Project plan, wiring, enclosure brief, Home Assistant notes
 BOM.md       Bill of materials with sourcing
 ```

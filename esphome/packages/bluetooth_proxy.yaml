@@ -1,0 +1,13 @@
+# Bluetooth proxy: forwards BLE advertisements to Home Assistant so integrations such as
+# Bermuda BLE Trilateration can locate phones/tags per room. Give each Sniffy its HA area.
+# Passive only (no GATT connections): Bermuda only needs advertisements, and an active proxy
+# lets HA open connections to nearby BLE devices through Sniffy (more attack surface).
+# Note: the C3 has ONE radio shared by Wi-Fi and BLE; watch Wi-Fi stability (plan R10).
+esp32_ble_tracker:
+  scan_parameters:
+    interval: 1100ms
+    window: 1100ms     # continuous scanning, as recommended for proxies
+    active: false
+
+bluetooth_proxy:
+  active: false

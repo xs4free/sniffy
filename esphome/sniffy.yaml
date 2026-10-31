@@ -10,11 +10,9 @@ substitutions:
   min_refresh_s: "120"             # never refresh the e-paper faster than this
 
 packages:
-  # Pick ONE board (pin map included) and ONE connectivity package:
   board: !include packages/board_esp32c3_supermini.yaml
   connectivity: !include packages/connectivity_wifi.yaml
-  # board: !include packages/board_esp32h2_supermini.yaml        # H2: no Wi-Fi, Thread only
-  # connectivity: !include packages/connectivity_thread.yaml     # needs a Thread border router
+  bluetooth: !include packages/bluetooth_proxy.yaml    # for Bermuda BLE Trilateration
   base: !include packages/base.yaml
   sensors: !include packages/sensors.yaml
   presence: !include packages/presence.yaml

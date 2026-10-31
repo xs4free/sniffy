@@ -24,7 +24,7 @@ Non-goals (v1): battery operation, history graph on device (Home Assistant's job
 ## 3. Decisions log
 | # | Decision | Rationale |
 |---|---|---|
-| D1 | MCU: **ESP32-C3 SuperMini** (Tenstar Robot): Wi-Fi 4 + BLE 5. Switched from ESP32-H2 | H2 has no Wi-Fi and the Thread border router does not cover the whole house (see §4). H2 pin map and Thread package stay as an optional alternative |
+| D1 | MCU: **ESP32-C3 SuperMini** (Tenstar Robot): Wi-Fi 4 + BLE 5 | Wi-Fi coverage for the whole house; the ESP32-H2 (no Wi-Fi) was dropped (see §4) |
 | D2 | Wiring v1: dupont; v2: JLCPCB PCB | Lowest barrier first |
 | D3 | CO₂: SCD40, ASC on, low-power periodic (30 s) | Less self-heating; 30 s is plenty for ventilation control |
 | D4 | Presence: HLK-LD2410 via ESPHome `ld2410`, module Bluetooth disabled | Security |
@@ -37,11 +37,13 @@ Non-goals (v1): battery operation, history graph on device (Home Assistant's job
 | D11 | Licence: single licence **Apache-2.0** for code, CAD and docs | Simple; see §10 |
 | D12 | Provisioning: compile with ESPHome, flash via USB with web.esphome.io; Wi-Fi credentials from `secrets.yaml` | Simplest; owner-first |
 | D13 | Connectivity: Wi-Fi, no fallback AP, no captive portal | Security |
+| D14 | Passive Bluetooth proxy (`bluetooth_proxy.yaml`) | Future Bermuda BLE trilateration; passive for security |
+| D15 | Enclosure layout v0.1: radar/light "forehead" strip on top, display in the middle, SCD40 chamber at the bottom | Radar can't look through the e-paper; heat sources above the SCD40 (see enclosure.md) |
 
-## 4. Decision R1 – MCU / connectivity (resolved: ESP32-C3)
-The ESP32-H2 only has BLE and IEEE 802.15.4 (Thread/Zigbee), no Wi-Fi. It would need Thread coverage through a border router; the existing router does not cover the whole house, so **v1 uses the ESP32-C3 SuperMini (Wi-Fi + BLE)**. Sniffy does not use Bluetooth (BLE could later be used for a Bluetooth proxy or Improv).
+## 4. Decision R1 – MCU / connectivity (resolved: ESP32-C3, Wi-Fi)
+v1 uses the ESP32-C3 SuperMini (Wi-Fi 4 + BLE 5). The ESP32-H2 was considered and dropped: it has no Wi-Fi and would depend on Thread border-router coverage.
 
-Kept as option: `board_esp32h2_supermini.yaml` + `connectivity_thread.yaml` (also valid for ESP32-C6). Both compile; Thread is untested on hardware.
+**Bluetooth proxy (D14):** Sniffy runs a *passive* ESPHome Bluetooth proxy so Home Assistant can use it for room-level presence, e.g. the Bermuda BLE Trilateration integration (later). Passive = advertisements only; no GATT connections via Sniffy. Caveat (R10): the C3 has one radio shared by Wi-Fi and BLE, so continuous scanning can hurt Wi-Fi stability and adds to power; flash use rises to ~73 %.
 
 C3-specific watch-outs: ⚠️ some C3 SuperMini boards have a weak PCB antenna and drop Wi-Fi at full TX power (try `output_power: 8.5dB`, keep antenna away from metal/the radar module); Wi-Fi TX bursts (~300 mA) add to the 3.3 V peak load.
 
@@ -53,6 +55,7 @@ Other risks:
 | R4 | Pinout/silkscreen differs between SuperMini clones; on-board LED (GPIO8) and BOOT (GPIO9) are strapping pins | Verify pins in §5 against your board before wiring |
 | R5 | WeAct 2.9″ ESPHome model string/driver mismatch | Bring-up test: try `2.90inv2`, then `2.90inv2-r2` / `2.90in` |
 | R9 | C3 Wi-Fi drops (weak antenna) | Lower TX power, antenna placement, test in each room |
+| R10 | Wi-Fi + BLE share one radio on the C3 | Test with proxy on/off; tune scan window; fall back to an ESP32-S3/C6 or a dedicated proxy if needed |
 | R6 | Radar sees through the wall (and through housing walls) | Tilt/swivel, tune gates/distance in HA |
 | R7 | White PLA is translucent → module LEDs glow | Remove/mask LEDs, inner light barrier |
 | R8 | 3.3 V rail dips on SCD40/EPD peaks | Bulk caps (§5), measure |
@@ -103,7 +106,8 @@ Full brief in [`enclosure.md`](enclosure.md). Summary: white, minimal, desktop, 
 - API encryption key per device; OTA password; both via `!secret`; `secrets.yaml` git-ignored, `secrets.yaml.example` committed.
 - No `web_server`, no captive portal, no fallback AP.
 - LD2410 Bluetooth switched off (`restore_mode: ALWAYS_OFF`); factory defaults of that module are otherwise weak.
-- Wi-Fi credentials (and Thread dataset, if used) are secrets.
+- Wi-Fi credentials are secrets.
+- Bluetooth proxy is passive (`active: false`).
 - CI validates the config with dummy secrets; pin the ESPHome version when releasing.
 - Later: ESP32-C3 flash encryption/secure boot (evaluate), signed releases.
 - Repo hygiene: no credentials, SSIDs, serials or personal data in any committed file or photo.
@@ -128,7 +132,7 @@ Single licence for simplicity: **Apache-2.0** (`LICENSE`), covering firmware, CA
 | M0 | Repo, plan, README, BOM, ESPHome skeleton (this commit) |
 | M1 | **Bring-up spike:** C3 + Wi-Fi + SCD40 + display (find correct display model) |
 | M2 | All sensors on dupont/perfboard, firmware v0.1, HA entities verified |
-| M3 | FreeCAD housing v0.1 printed, fit check, airflow/thermal test |
+| M3 | FreeCAD housing v0.1 modelled ✅ (`hardware/freecad/build_housing.py`); **printed + fit-checked: todo**, fit check, airflow/thermal test |
 | M4 | v1.0: housing v1, calibrated offsets, docs with photos, 7-day stability |
 | M5 | v2: JLCPCB PCB, CO₂ smiley, refinements |
 
