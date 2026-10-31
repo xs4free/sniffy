@@ -14,31 +14,15 @@ Design references (look & feel only): **Aranet4** (compact slab, number-first di
 |---|---|---|---|
 | Electronics | Dupont/perfboard wiring | JLCPCB PCB | BMP280, more variants |
 | Firmware | ESPHome yaml, all sensors → HA, CO₂ on display | Smiley for CO₂ level, more local logic | Web installer on GitHub Pages |
-| Enclosure | One white PLA/PETG housing for 2.9″, snap-fit, tilt/swivel stand | Refinements from field use | 2.13″ variant, open-frame debug variant |
+| Enclosure | One white PLA/PETG housing for the WeAct 2.13″, snap-fit, tilt/swivel stand | Refinements from field use | 2.9″ variant, open-frame debug variant |
 | Docs | README, plan, BOM, wiring | Assembly guide with photos | Contribution guide, issue templates |
 
 **v1 definition of done:** all sensor values reach Home Assistant, display shows at least the CO₂ value, device keeps measuring/displaying with HA offline, housing prints and assembles with snap-fits, stable for 7 days.
 
 Non-goals (v1): battery operation, history graph on device (Home Assistant's job), colour bands/LEDs, PM2.5/VOC.
 
-## 3. Decisions log
-| # | Decision | Rationale |
-|---|---|---|
-| D1 | MCU: **ESP32-C3 SuperMini** (Tenstar Robot): Wi-Fi 4 + BLE 5 | Wi-Fi coverage for the whole house; the ESP32-H2 (no Wi-Fi) was dropped (see §4) |
-| D2 | Wiring v1: dupont; v2: JLCPCB PCB | Lowest barrier first |
-| D3 | CO₂: SCD40, ASC on, low-power periodic (30 s) | Less self-heating; 30 s is plenty for ventilation control |
-| D4 | Presence: HLK-LD2410 via ESPHome `ld2410`, module Bluetooth disabled | Security |
-| D5 | Light: BH1750, front/top, faces away from window | Room lighting level |
-| D6 | Display: WeAct 2.9″ b/w e-paper; refresh on change or interval, both HA-adjustable | Panel life, night-friendly (non-emissive) |
-| D7 | No LEDs visible; mask/remove module LEDs | Must be invisible at night |
-| D8 | Pressure: no BMP280 in v1; SCD40 altitude compensation (optional HA pressure later) | See §6 |
-| D9 | Config: ESPHome `packages`, one entry file with substitutions | One housing/board now, variants later |
-| D10 | CAD: FreeCAD, parametric; PLA or PETG; snap-fit, repairable | Open tooling |
-| D11 | Licence: single licence **Apache-2.0** for code, CAD and docs | Simple; see §10 |
-| D12 | Provisioning: compile with ESPHome, flash via USB with web.esphome.io; Wi-Fi credentials from `secrets.yaml` | Simplest; owner-first |
-| D13 | Connectivity: Wi-Fi, no fallback AP, no captive portal | Security |
-| D14 | Passive Bluetooth proxy (`bluetooth_proxy.yaml`) | Future Bermuda BLE trilateration; passive for security |
-| D15 | Enclosure layout v0.1: radar/light "forehead" strip on top, display in the middle, SCD40 chamber at the bottom | Radar can't look through the e-paper; heat sources above the SCD40 (see enclosure.md) |
+## 3. Decisions
+All decisions, owner feedback, superseded choices and unverified assumptions are tracked in **[`DECISIONS.md`](DECISIONS.md)** (single source of truth).
 
 ## 4. Decision R1 – MCU / connectivity (resolved: ESP32-C3, Wi-Fi)
 v1 uses the ESP32-C3 SuperMini (Wi-Fi 4 + BLE 5). The ESP32-H2 was considered and dropped: it has no Wi-Fi and would depend on Thread border-router coverage.
@@ -53,7 +37,7 @@ Other risks:
 | R2 | SCD40 temp/humidity skewed by self-heating | Thermal compartment + chimney airflow, low-power mode, `temperature_offset` calibrated vs. reference |
 | R3 | SuperMini may lack CC resistors → no power from USB-C↔USB-C PD chargers | Use USB-A→C cable, or verify 5.1 kΩ on CC1/CC2 |
 | R4 | Pinout/silkscreen differs between SuperMini clones; on-board LED (GPIO8) and BOOT (GPIO9) are strapping pins | Verify pins in §5 against your board before wiring |
-| R5 | WeAct 2.9″ ESPHome model string/driver mismatch | Bring-up test: try `2.90inv2`, then `2.90inv2-r2` / `2.90in` |
+| R5 | WeAct 2.13″ ESPHome model string/driver mismatch | Bring-up test: try `2.13inv2`, then `2.13inv3` / `2.13in-ttgo-b74` |
 | R9 | C3 Wi-Fi drops (weak antenna) | Lower TX power, antenna placement, test in each room |
 | R10 | Wi-Fi + BLE share one radio on the C3 | Test with proxy on/off; tune scan window; fall back to an ESP32-S3/C6 or a dedicated proxy if needed |
 | R6 | Radar sees through the wall (and through housing walls) | Tilt/swivel, tune gates/distance in HA |
@@ -132,7 +116,7 @@ Single licence for simplicity: **Apache-2.0** (`LICENSE`), covering firmware, CA
 | M0 | Repo, plan, README, BOM, ESPHome skeleton (this commit) |
 | M1 | **Bring-up spike:** C3 + Wi-Fi + SCD40 + display (find correct display model) |
 | M2 | All sensors on dupont/perfboard, firmware v0.1, HA entities verified |
-| M3 | FreeCAD housing v0.1 modelled ✅ (`hardware/freecad/build_housing.py`); **printed + fit-checked: todo**, fit check, airflow/thermal test |
+| M3 | FreeCAD housing v0.2 modelled ✅ (`hardware/freecad/build_housing.py`); **printed + fit-checked: todo**, fit check, airflow/thermal test |
 | M4 | v1.0: housing v1, calibrated offsets, docs with photos, 7-day stability |
 | M5 | v2: JLCPCB PCB, CO₂ smiley, refinements |
 
@@ -140,7 +124,7 @@ Single licence for simplicity: **Apache-2.0** (`LICENSE`), covering firmware, CA
 Use hysteresis and presence: CO₂ > ~900 ppm for 5 min **or** presence + CO₂ > ~800 → boost; CO₂ < ~700 for 10 min and no presence → normal. See [`home-assistant.md`](home-assistant.md).
 
 ## 14. Open questions
-1. WeAct panel revision / ESPHome model string (see §4 R5): check the label on the panel's flex cable/back; test `2.90inv2` first.
+1. WeAct panel revision / ESPHome model string (see §4 R5): check the label on the panel's flex cable/back; test `2.13inv2` first.
 2. C3 SuperMini pin labels and LED/antenna behaviour on your exact board.
 3. Preferred hinge: friction pivot yoke (default) vs. ball joint.
 4. Open hardware licence for `hardware/` later (Apache-2.0 confirmed for now).

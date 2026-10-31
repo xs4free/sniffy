@@ -3,7 +3,7 @@
 **An open-source, DIY-friendly room sensor that sniffs out stale air.**
 CO₂ · temperature · humidity · light · presence — on an e-paper display and in Home Assistant, powered by a plain USB-C charger.
 
-> **Status: pre-v1.** The ESPHome config compiles and a first parametric FreeCAD housing (v0.1) is modelled and collision-checked; nothing is printed or field-tested yet. See the [project plan](docs/PROJECT_PLAN.md).
+> **Status: pre-v1.** The ESPHome config compiles and a parametric FreeCAD housing (v0.2) is modelled and collision-checked; nothing is printed or field-tested yet. See the [project plan](docs/PROJECT_PLAN.md).
 
 ## Why
 Know when a room needs ventilation, and let Home Assistant automate your heat-recovery ventilation (WTW/HRV). Presence data drives automations and occupancy stats.
@@ -16,7 +16,7 @@ Looks: minimal and white, inspired by the Aranet4 and IKEA Alpstuga, with a rear
 | Sensirion SCD40 | CO₂, temperature, humidity |
 | HLK-LD2410 | 24 GHz presence radar |
 | BH1750 | Illuminance |
-| WeAct 2.9″ e-paper (b/w) | Local display |
+| WeAct 2.13″ e-paper (b/w, 250×122) | Local display |
 | USB-C 5 V charger | Power (<1 W, any ≥1 A charger) |
 
 Full list with sourcing: [BOM.md](BOM.md) · Wiring: [docs/wiring.md](docs/wiring.md)
@@ -39,8 +39,8 @@ esphome run sniffy.yaml                    # first flash via USB, then OTA
 ```
 Alternatively compile in the ESPHome Builder and flash the binary with <https://web.esphome.io>.
 
-## Housing (v0.1, not yet printed)
-![Sniffy housing v0.1](docs/images/housing-v0.1-front.png)
+## Housing (v0.2, not yet printed)
+![Sniffy housing v0.2](docs/images/housing-front.png)
 
 White snap-fit shell + back cover, rear cable exit, chimney airflow, tilt/swivel stand. Details: [docs/enclosure.md](docs/enclosure.md), source: [hardware/](hardware/).
 
@@ -48,14 +48,14 @@ White snap-fit shell + back cover, rear cable exit, chimney airflow, tilt/swivel
 ```
 esphome/     ESPHome config (sniffy.yaml + packages/)
 hardware/    FreeCAD housing (parametric script, .FCStd, STL)
-docs/        Project plan, wiring, enclosure brief, Home Assistant notes
+docs/        Decisions log, project plan, wiring, enclosure brief, Home Assistant notes
 BOM.md       Bill of materials with sourcing
 ```
 
 ## Roadmap
-- **v1:** dupont-wired build, one white snap-fit housing (2.9″) with tilt/swivel stand
+- **v1:** dupont-wired build, one white snap-fit housing (94 × 76 × 30 mm) with tilt/swivel stand
 - **v2:** JLCPCB PCB, CO₂ smiley, refinements
-- **Later:** 2.13″ and open-frame debug housings, pressure compensation, web installer
+- **Later:** 2.9″ and open-frame debug housings, pressure compensation, web installer
 
 ## Security
 Per-device API key and OTA password via `secrets.yaml` (never committed). See [plan §9](docs/PROJECT_PLAN.md). Please report security issues privately through GitHub's security advisories.

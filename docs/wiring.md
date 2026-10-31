@@ -11,12 +11,14 @@
 | HLK-LD2410 | 5V / GND | 5V (VBUS) / GND |
 | HLK-LD2410 | TX → | GPIO20 (RX) |
 | HLK-LD2410 | RX ← | GPIO21 (TX) |
-| WeAct 2.9″ | VCC / GND | 3V3 / GND |
-| WeAct 2.9″ | SCK / DIN(MOSI) | GPIO6 / GPIO7 |
-| WeAct 2.9″ | CS / D/C / RES / BUSY | GPIO10 / GPIO3 / GPIO1 / GPIO0 |
+| WeAct 2.13″ | VCC / GND | 3V3 / GND |
+| WeAct 2.13″ | SCK / DIN(MOSI) | GPIO6 / GPIO7 |
+| WeAct 2.13″ | CS / D/C / RES / BUSY | GPIO10 / GPIO3 / GPIO1 / GPIO0 |
 
 Notes
-- **ESP32-C3: solder the wires directly to the pads (no header).** A straight dupont stack under the board does not fit in the housing (see docs/enclosure.md). Other modules can use dupont, but the LD2410's header is often 1.27 mm pitch: use the supplied 1.27 mm cable or solder.
+- **ESP32-C3: solder 2×8 male headers to the board** (pins pointing away from the components), then plug dupont connectors on. The housing holds the board on its long edge with the pins facing the housing centre (see docs/enclosure.md).
+- LD2410C: 5 pins, 2.54 mm pitch → plain dupont. BH1750 and SCD40: dupont on their headers.
+- WeAct 2.13″: the 2×4 header sits at the right edge, middle of the height; connect 8 dupont wires.
 - Keep wires ~15 cm, ≥6 mm bend radius, nothing in front of the SCD40 or the radar.
 - Many SCD40/BH1750 breakouts already have I2C pull-ups; do not add more than needed (combined ≳ 2 kΩ).
 - Add ~470 µF across 3V3 near the SCD40 and ~100–220 µF across 5 V near the LD2410.

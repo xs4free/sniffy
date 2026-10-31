@@ -1,5 +1,6 @@
-# WeAct 2.9" black/white e-paper (296x128, SSD1680). Landscape via rotation.
-# TODO(v1 bring-up): confirm the ESPHome model string that matches your panel revision.
+# WeAct 2.13" black/white e-paper (250x122, SSD1680 family). Landscape via rotation.
+# TODO(v1 bring-up): confirm the ESPHome model string for your panel revision:
+#   try 2.13inv2 first, then 2.13inv3, 2.13in-ttgo-b74 (see docs/PROJECT_PLAN.md R5).
 spi:
   clk_pin: ${pin_epd_clk}
   mosi_pin: ${pin_epd_mosi}
@@ -7,7 +8,7 @@ spi:
 font:
   - file: "gfonts://Inter@700"
     id: font_big
-    size: 64
+    size: 52
     glyphs: "0123456789"
   - file: "gfonts://Inter@600"
     id: font_med
@@ -70,7 +71,7 @@ binary_sensor:
 display:
   - platform: waveshare_epaper
     id: epd
-    model: 2.90inv2
+    model: 2.13inv2
     cs_pin: ${pin_epd_cs}
     dc_pin: ${pin_epd_dc}
     reset_pin: ${pin_epd_rst}
@@ -79,24 +80,25 @@ display:
     update_interval: never          # refreshes are driven by the interval below
     full_update_every: 30           # periodic full refresh clears ghosting
     lambda: |-
+      // 250 x 122 px, landscape
       it.fill(COLOR_OFF);
       bool connected = api::global_api_server->is_connected();
-      it.printf(6, 4, id(font_small), "${room}");
+      it.printf(6, 3, id(font_small), "${room}");
       if (!connected) {               // "connection lost" symbol: crossed circle
-        it.circle(282, 14, 8);
-        it.line(276, 20, 288, 8);
+        it.circle(236, 13, 8);
+        it.line(230, 19, 242, 7);
       }
       if (id(co2).has_state()) {
-        it.printf(6, 22, id(font_big), "%.0f", id(co2).state);
-        it.printf(190, 62, id(font_med), "ppm");
-        if (id(co2_high).state) it.printf(190, 30, id(font_med), "AIR ME!");
+        it.printf(6, 16, id(font_big), "%.0f", id(co2).state);
+        it.printf(150, 52, id(font_med), "ppm");
+        if (id(co2_high).state) it.printf(150, 22, id(font_med), "AIR ME!");
       } else {
         it.printf(6, 40, id(font_med), "warming up...");
       }
       if (id(temperature).has_state())
-        it.printf(6, 102, id(font_med), "%.1f°C", id(temperature).state);
-      if (id(presence).state) it.filled_circle(190, 112, 8); else it.circle(190, 112, 8);
-      it.printf(206, 102, id(font_med), id(presence).state ? "Present" : "Empty");
+        it.printf(6, 92, id(font_med), "%.1f°C", id(temperature).state);
+      if (id(presence).state) it.filled_circle(136, 104, 7); else it.circle(136, 104, 7);
+      it.printf(150, 92, id(font_med), id(presence).state ? "Present" : "Empty");
 
 interval:
   - interval: 5s
