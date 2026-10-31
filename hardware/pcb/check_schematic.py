@@ -82,7 +82,7 @@ import csv
 rows = list(csv.DictReader(open(os.path.join(D, PROJ + "-bom.csv"))))
 jlc = [r for r in rows if r["LCSC"] and not r["DNP"]]                  # JLCPCB assembles only these (SMD with an LCSC number)
 with open(os.path.join(D, PROJ + "-jlcpcb-bom.csv"), "w", newline="") as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")
     w.writerow(["Comment", "Designator", "Footprint", "LCSC"])
     for r in jlc:
         w.writerow([r["Comment"], r["Designator"], r["Footprint"].split(":")[-1], r["LCSC"]])
