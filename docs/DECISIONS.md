@@ -77,6 +77,7 @@ Last updated: 2026-10-31
 14. **Round 14:** retention review → D28. Radar/BH1750 order swapped so the taller board enters first; ESP32 lips on shell and cover; cover tongue shortened to 22 mm (clears the ESP32 ledge); slide-in path checks added for all three boards. Open: X-retention of the sliding boards at the open end is friction only.
 15. **Round 15:** owner photo of the BH1750 recorded (size, pin order, mounting holes); decision: keep the rails, holes unused.
 16. **Round 16:** LD2410C photo → rails do not work for it (header + parts at the edges). Replaced by a locating tray + cover pressure blade (D28 amended); header modelled along the long edge; component layout from the photo added to the model and renders.
+17. **Round 17:** owner noticed the SCD40 board floated in the render: the posts had lips on top but **no ledge underneath** (bug, the model had the board unsupported). Ledges added under all four post positions; a `SUPPORT` gravity check now runs for every board (it flags the old SCD40, passes all five now).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

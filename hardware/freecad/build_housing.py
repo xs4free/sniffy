@@ -205,6 +205,7 @@ for zz in (esp_z1 - 1.5, esp_z0):
 ribs.append(box(esp_xp - 0.8, inner_x + 0.05, esp_y0 - 0.2, esp_y1, esp_z0 - 1.2, esp_z0 - 0.1))      # ledge below the board
 ribs.append(box(esp_xp - 0.8, inner_x + 0.05, esp_y0 - 0.2, esp_y1, esp_z1 + 0.1, H - wall + 0.05))    # cap above the board
 # SCD40 posts (outside the board edges, board lies flat, chip up, air passes above and below).
+# Each post has a ledge under the board edge (support) and a lip over it (retention); the board sits ~4 mm above the bottom wall.
 # -X side: rigid hooks (board is tilted in under them); +X side: thin flexing snap posts.
 scd_zb = wall + scd_post
 scd_y0 = 3.5
@@ -215,7 +216,8 @@ for sx, thick, ytab in ((-1, 3.0, 4.0), (1, 1.2, 6.0)):
         xa, xb = sorted((xin, xin + sx * thick))
         ribs.append(box(xa, xb, yy, yy + ytab, wall - 0.05, scd_top + 1.0))
         la, lb = sorted((xin, xin - sx * 0.7))
-        ribs.append(box(la, lb, yy, yy + ytab, scd_top + 0.2, scd_top + 1.0))
+        ribs.append(box(la, lb, yy, yy + ytab, scd_top + 0.2, scd_top + 1.0))                  # lip over the board's top face
+        ribs.append(box(la, lb, yy, yy + ytab, scd_zb - 1.0, scd_zb - 0.05))                   # LEDGE under the board's edge (carries the weight)
 # pivot bosses
 for s in (-1, 1):
     xi = s * inner_x
@@ -486,6 +488,13 @@ for dy in (30, 24, 18, 12, 6, 3, 0):
     if v > 0.5:
         blocked.append(dy)
 report.append("DIVIDER slide-in path (offsets 30..0 mm from the seat): %s" % ("clear" if not blocked else "BLOCKED at %s" % blocked))
+# SUPPORT check: nothing may float. Drop each board 0.5 mm (gravity, -Z); it must hit the housing (a ledge/leg/bracket under it).
+for n_ in ("scd40", "esp32c3", "radar", "bh1750", "dispcb"):
+    d_ = mock[n_].copy()
+    d_.translate(V(0, 0, -0.5))
+    v_ = overlap(d_, shell)
+    report.append("SUPPORT %-8s %s" % (n_, "supported from below" if v_ > 0.05 else "FLOATING <-- CHECK"))
+
 # board slide-in paths (cover off): ESP32 along -Y from the back; BH1750 then LD2410C along -X from the right
 def path_clear(name, shape, vec, steps, extra=()):
     bad = []
