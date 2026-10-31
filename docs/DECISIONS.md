@@ -36,6 +36,7 @@ Last updated: 2026-10-31
 | D26 | SCD40 gets its **own chamber**: divider plate above it, own inlet (bottom + rear low) and outlet (rear high + side walls); the electronics compartment gets its own rear inlet above the divider | active | Owner request; keeps warm air away from the CO₂/temperature sensor |
 | D27 | The divider is **removable** (separate plate sliding from the back between **guide rails standing on the side walls**, so the outer wall stays solid; wire notch open to the back) and the SCD40 chamber gets **extra slots in the side walls** (2 × 5, at the rear) | active | Owner request; service access, more air exchange |
 | D28 | **Board retention:** LD2410C and BH1750 in lipped slide-in rails (BH1750 left, LD2410C right of it); ESP32 held by ledge + cap, rigid front lips and matching lips on the back cover; no part relies only on corner locators | active | Owner question 'how do they stay in place / rails?'. Owner confirmed: **keep the rails for the BH1750**; the **LD2410C does not use rails** (photo: header along the long edge, parts within ~1 mm of the edges) but a locating tray + cover pressure blade (its two Ø3.2 mounting holes stay unused; pegs/M3 screws were offered as alternatives). Previous corner brackets did not stop boards moving backwards; edge rails are impossible for the ESP32 because its pins/dupont occupy the long edges |
+| D29 | Display module retention: 2 pressure blades on the back cover (bare top strip) + the divider as bottom stop + corner brackets; mounting holes unused | active | Owner's photo of the module back: bare strips known, parts ≤ 2 mm except the white connector (3 mm) |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -44,6 +45,7 @@ Last updated: 2026-10-31
 ## Assumptions to verify (not yet measured)
 | Item | Assumption | Where it matters |
 |---|---|---|
+| WeAct 2.13″ back (owner's photo) | 4 mounting holes ≈ Ø3 at ≈ 66 × 24 mm; white connector ≈ 5.2 × 16 mm, 8 pins ≈ 2.0 mm pitch, right edge ≈ 25 mm from the end (owner: 26); parts on the back ≤ ~2 mm (inductor ≈ 1.8, FPC connector ≈ 2) in the right half; bare: top strip, vertical band between the connector and the parts, bottom strip | blades, divider band, connector stack |
 | WeAct 2.13″ panel | panel 59.2 (owner) × 29.2 at the left edge; active area 48.55 × 23.71, starting 6 mm (owner) from the left PCB edge, vertically centred; **PCB + e-paper 3.1 mm thick (owner)**, split assumed 1.6 + 1.5 | window size/position, module offset, brackets |
 | Display white connector | verified by owner: back of PCB, 3 mm tall, right side 26 mm from the PCB edge (back view), cable leaves towards the display side. **Assumed:** 5 mm deep, 12 mm long (along the width), vertically centred, plug 6 mm long | cable clearance (current stack: 3.5 mm behind the module, 6 mm bend) |
 | ESPHome display model | `2.13inv2` (250 × 122); alternatives `2.13inv3`, `2.13in-ttgo-b74` | first bring-up |
@@ -60,7 +62,7 @@ Last updated: 2026-10-31
 |---|---|---|
 | O1 | ~~**Shared nets with dupont**~~ → resolved by D24; remaining: reserve space in the housing | 3V3 feeds 3 modules (SCD40, BH1750, display), GND 5, SDA/SCL 2 each, but one male pin takes one dupont connector. The ESP32 has 16 pins and the build needs 13 unique ones, so it fits, yet the shared nets need a splitter: 1→2 dupont splitter cables, a small perfboard hub, or stacking headers. Needs a decision and space in the housing. |
 
-| O2 | **Display module retention in y** | Brackets hold x/z only. The divider is only a 0.6 mm-gap partial stop and may collide with components on the module's back. Needs a photo of the module's back (components, bare areas) → blades/foam; maybe a larger divider gap with foam. |
+| O2 | ~~Display module retention in y~~ → resolved by D29 | |
 
 ## History (what was asked → what changed)
 1. **Initial grill** (32 questions) → scope, wiring plan, display/refresh/offline behaviour, security, CAD, licence, BOM, v1 definition (D2–D23 in first form).
@@ -81,6 +83,7 @@ Last updated: 2026-10-31
 16. **Round 16:** LD2410C photo → rails do not work for it (header + parts at the edges). Replaced by a locating tray + cover pressure blade (D28 amended); header modelled along the long edge; component layout from the photo added to the model and renders.
 17. **Round 17:** owner noticed the SCD40 board floated in the render: the posts had lips on top but **no ledge underneath** (bug, the model had the board unsupported). Ledges added under all four post positions; a `SUPPORT` gravity check now runs for every board (it flags the old SCD40, passes all five now).
 18. **Round 18:** owner asked whether the divider can serve as the display's back stop → no: 0.6 mm gap, one height only, collision risk with parts on the module's back; display retention is an open item (O2).
+19. **Round 19:** photo of the display module's back → real connector size (16 mm long), parts and bare strips in the model; display retention solved with 2 cover blades + divider (D29, O2 closed); `RETAIN` check added for all boards (cover on, divider in).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

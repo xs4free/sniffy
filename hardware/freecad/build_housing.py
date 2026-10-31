@@ -38,7 +38,9 @@ P = dict(
     # its right side (seen from the back) is 26 mm from the PCB's left edge (seen from the back) = 26 mm from the
     # right edge as seen from the front; it is 3 mm tall; the cable leaves to the right (seen from the back) = towards
     # the display side (-X in the housing). The cable ends in 8 dupont connectors at the ESP32 side.
-    disp_conn_edge=26.0, disp_conn_h=3.0, disp_conn_depth=5.0, disp_conn_l=12.0, disp_plug_len=6.0,   # depth/length/plug ASSUMED
+    disp_conn_edge=26.0, disp_conn_h=3.0, disp_conn_depth=5.2, disp_conn_l=16.0, disp_plug_len=6.0,   # depth/length from the photo (8 pins, 2.0 mm pitch), plug length ASSUMED
+    # display pressure blades on the back cover, on the bare top strip of the module back (u = mm from the photo's left edge, v = mm from the top edge)
+    dblade_u=(12.0, 45.0), dblade_v=3.0, dblade_w=6.0, dblade_t=1.2,
     # forehead strip
     strip_zc_from_top=12.4,
     # order along X (left -> right): BH1750 (against the left wall), LD2410C, free space, ESP32. Both boards slide in
@@ -286,7 +288,13 @@ rbx = radar_x + 0.75                                  # blade centre (x): bare s
 rbz = strip_zc + radar_bar_dz
 radar_blade = [box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, 9.0, Ds + 0.05, rbz - 1.5, rbz + 1.5),                       # stiff root
                box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, t_front + radar_t + 0.2, 9.05, rbz - radar_bar_t / 2, rbz + radar_bar_t / 2)]   # tip (foam tape on the end)
-cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + radar_blade)
+display_blades = []
+for u_ in dblade_u:                                    # photo view: u from the photo's left edge = +X side, v from the top edge
+    bx = module_x + pcb_w / 2 - u_
+    bz = disp_zc + pcb_h / 2 - dblade_v
+    display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, 9.0, Ds + 0.05, bz - 1.5, bz + 1.5))                       # stiff root
+    display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, pcb_y1 + 0.2, 9.05, bz - dblade_t / 2, bz + dblade_t / 2))  # tip (foam on the end)
+cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + radar_blade + display_blades)
 ccuts = []
 for z0 in (4.0, 7.6, 11.2):      # SCD40 chamber intake (rear, low)
     ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
@@ -342,11 +350,19 @@ def rp(xp0, xp1, yp0, yp1, h):
 radar_part_list = [(0.3, 4.9, 2.2, 5.2, 1.8), (5.1, 7.6, 2.0, 3.6, 1.3), (2.9, 6.5, 7.5, 10.7, 0.9), (6.0, 9.0, 11.3, 13.3, 1.3),
                    (11.0, 14.9, 3.9, 5.7, 0.7), (14.4, 17.1, 10.0, 12.8, 2.0), (17.1, 19.3, 8.3, 10.6, 1.3), (13.7, 14.9, 7.9, 9.3, 0.7)]
 radar_parts = [rp(*t) for t in radar_part_list]
+# WeAct 2.13 back side (owner's photo; u = mm from the photo's left edge = +X side, v = mm from the top edge, height above the PCB)
+def dp(u0, u1, v0, v1, h):
+    return box(module_x + pcb_w / 2 - u1, module_x + pcb_w / 2 - u0, pcb_y1, pcb_y1 + h, disp_zc + pcb_h / 2 - v1, disp_zc + pcb_h / 2 - v0)
+disp_part_list = [(35.6, 38.9, 12.3, 15.8, 0.6), (49.0, 52.0, 9.4, 12.0, 0.3), (36.9, 45.0, 15.8, 18.7, 0.3), (49.3, 52.6, 15.2, 18.0, 1.8),
+                  (46.0, 49.0, 15.5, 22.5, 1.1), (52.8, 56.5, 15.2, 22.5, 1.1), (54.0, 56.2, 9.1, 12.0, 0.6)]
+disp_fpc_parts = [(59.0, 63.0, 7.2, 21.2, 2.0), (63.0, 69.6, 7.5, 20.8, 0.4)]            # FPC connector + the panel's flex on the PCB
+disp_parts = [dp(*t) for t in disp_part_list + disp_fpc_parts]
+disp_white = dp(disp_conn_edge - disp_conn_depth, disp_conn_edge, pcb_h / 2 - disp_conn_l / 2, pcb_h / 2 + disp_conn_l / 2, disp_conn_h)
 
 mock = {
     "panel": box(module_x + panel_dx - panel_w / 2, module_x + panel_dx + panel_w / 2, panel_y0, panel_y1,
                  disp_zc - panel_h / 2, disp_zc + panel_h / 2),
-    "dispcb": box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2),
+    "dispcb": fuse_all(box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2), disp_parts + [disp_white]),
     "radar": fuse_all(box(radar_x - radar_w / 2, radar_x + radar_w / 2, t_front, t_front + radar_t, strip_zc - radar_h / 2, strip_zc + radar_h / 2),
                       radar_parts),
     "bh1750": fuse_all(box(bh_x - bh_w / 2, bh_x + bh_w / 2, t_front, t_front + bh_t, strip_zc - bh_h / 2, strip_zc + bh_h / 2),
@@ -495,6 +511,15 @@ for n_ in ("scd40", "esp32c3", "radar", "bh1750", "dispcb"):
     v_ = overlap(d_, shell)
     report.append("SUPPORT %-8s %s" % (n_, "supported from below" if v_ > 0.05 else "FLOATING <-- CHECK"))
 
+# RETAIN check (cover on, divider in): a board pulled backwards (+Y, away from the front wall; ESP32: -X, away from its wall)
+# by 0.8 mm must hit the cover blades, rail lips or lips; otherwise a pulled dupont wire could drag it out.
+hold = shell.fuse(cover).fuse(divider)
+for n_, vec in (("dispcb", (0, 0.8, 0)), ("radar", (0, 0.8, 0)), ("bh1750", (0, 0.8, 0)), ("esp32c3", (-0.8, 0, 0)), ("scd40", (0, 0, 0.8))):
+    d_ = mock[n_].copy()
+    d_.translate(V(*vec))
+    v_ = overlap(d_, hold)
+    report.append("RETAIN  %-8s %s" % (n_, "held (blocked by lips/blades/divider)" if v_ > 0.05 else "NOT HELD <-- CHECK"))
+
 # board slide-in paths (cover off): ESP32 along -Y from the back; BH1750 then LD2410C along -X from the right
 def path_clear(name, shape, vec, steps, extra=()):
     bad = []
@@ -621,8 +646,11 @@ if pv_dir:
     # --- display module (PCB, panel, white connector + plug)
     cx0 = conn_x_right_edge - disp_conn_edge
     grp("divider", (205, 212, 225), divider)
-    grp("disp_pcb", (20, 90, 60), box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2))
+    grp("disp_pcb", (20, 20, 25), box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2))
     grp("disp_panel", (235, 235, 230), mock["panel"])
+    grp("disp_parts", (70, 70, 78), [dp(*t) for t in disp_part_list + disp_fpc_parts[:1]])
+    grp("disp_flex", (230, 160, 40), dp(*disp_fpc_parts[1]))
+    grp("disp_blades", (232, 232, 235), display_blades)
     grp("disp_conn", (245, 245, 240), [box(cx0, cx0 + disp_conn_depth, pcb_y1, pcb_y1 + disp_conn_h, disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2),
                                        box(cx0 - disp_plug_len, cx0, pcb_y1 + 0.2, pcb_y1 + disp_conn_h + 0.3, disp_zc - disp_conn_l / 2 - 0.3, disp_zc + disp_conn_l / 2 + 0.3)])
     # --- ESP32-C3 SuperMini (standing on its long edge, components towards the wall)
@@ -670,7 +698,7 @@ if pv_dir:
     wires_ = []
     xp, yp = cx0 - disp_plug_len, pcb_y1 + 1.8
     for i in range(8):
-        zp = disp_zc + (i - 3.5) * 1.4
+        zp = disp_zc + (i - 3.5) * 2.0
         lane = 9.0 + i * 1.2
         pts = [(xp, yp, zp), (xp - 7, yp, zp), (xp - 7, lane, zp + 6), (xp - 7, lane, 50), (xe - 6, lane, zb_row), (xe, pin_y(i), zb_row)]
         grp("wire_d%d" % i, cols_disp[i], tube(pts))

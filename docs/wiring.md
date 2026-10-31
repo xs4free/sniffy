@@ -20,6 +20,7 @@ Notes
 - **ESP32-C3: solder 2×8 male headers to the board** (pins pointing away from the components), then plug dupont connectors on. The housing holds the board on its long edge with the pins facing the housing centre (see docs/enclosure.md).
 - BH1750 (GY-302) header order, seen from the label side: ADDR, SDA, SCL, GND, VCC. Only 4 dupont wires are needed.
 - LD2410C: 5 pins, 2.54 mm pitch → plain dupont. BH1750 and SCD40: dupont on their headers.
+- WeAct 2.13″ white connector (8 pins, ≈ 2.0 mm pitch, JST-PH-like) pin order from the board silkscreen: 1 BUSY, 2 RES, 3 D/C, 4 CS, 5 SCL (=SCK), 6 SDA (=MOSI), 7 GND, 8 VCC. The board accepts 3.3–5 V (solder bridges SB3/SB4/SB5), I/O is 3.3 V.
 - WeAct 2.13″: use the small white 8-pin connector with your cable (8 dupont ends); the 2×4 pin header stays unsoldered. Check the pin order on the module silkscreen/cable before connecting – the dupont ends go to the ESP32 pins listed above.
 - Keep wires ~15 cm, ≥6 mm bend radius, nothing in front of the SCD40 or the radar.
 - Many SCD40/BH1750 breakouts already have I2C pull-ups; do not add more than needed (combined ≳ 2 kΩ).
