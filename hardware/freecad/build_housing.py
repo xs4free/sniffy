@@ -52,7 +52,9 @@ P = dict(
     # vents
     slot=1.6, slot_pitch=3.6,
     # SCD40 chamber: divider plate above the sensor, wire slot for its 4 dupont wires
-    div_z=26.0, div_t=1.6, div_y0=5.4, div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0, div_slot_y1=17.0,
+    div_z=26.0, div_t=1.6, div_y0=5.7, div_groove=1.0, div_fit=0.15,   # removable divider plate, slides in from the back
+    div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0,            # wire notch (open to the back edge)
+    side_rows=5, side_z0=7.5, side_y0=19.5, side_y1=26.5,         # SCD40 chamber slots in the side walls (behind the stand arms)
     # snap fit
     tongue_len=10.0, tongue_h=24.0, tongue_t=1.6, bump=0.8, tongue_dz=3.0,   # tongues sit above the divider
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
@@ -181,8 +183,6 @@ for s in (-1, 1):
     xi = s * inner_x
     xa, xb = sorted((xi + s * 0.05, xi - s * boss_t))
     ribs.append(box(xa, xb, pivot_y - boss_r, pivot_y + boss_r, pivot_z - boss_r, pivot_z + boss_r))
-# SCD40 chamber divider (horizontal plate between the side walls, up to the back cover)
-ribs.append(box(-inner_x - 0.05, inner_x + 0.05, div_y0, Ds, div_z, div_z + div_t))
 shell = fuse_all(shell, ribs)
 
 cuts = []
@@ -193,8 +193,16 @@ cuts.append(box(-(act_w + 2 * win_margin) / 2, (act_w + 2 * win_margin) / 2, -1,
 cuts.append(box(radar_x - 10, radar_x + 10, radar_skin, t_front + 0.6, strip_zc - 7, strip_zc + 7))
 # light window: blind pocket from inside, leaves bh_skin of (translucent white) plastic
 cuts.append(cyl_y(bh_x, strip_zc, bh_win_d / 2, bh_skin, t_front + 0.6))
-# wire slot through the divider (above the SCD40 header stack)
-cuts.append(box(div_slot_x0, div_slot_x1, div_slot_y0, div_slot_y1, div_z - 0.1, div_z + div_t + 0.1))
+# divider grooves in both side walls (blind in front, open to the back so the plate slides in)
+for s in (-1, 1):
+    xa, xb = sorted((s * (inner_x - 0.05), s * (inner_x + div_groove)))
+    cuts.append(box(xa, xb, div_y0 - 0.2, Ds + 0.1, div_z - div_fit, div_z + div_t + div_fit))
+# SCD40 chamber ventilation slots in the side walls (rear part only: the stand arms cover y = 2..18)
+for i in range(side_rows):
+    z0 = side_z0 + i * slot_pitch
+    for s in (-1, 1):
+        xa, xb = sorted((s * (inner_x - 0.05), s * (W / 2 + 0.1)))
+        cuts.append(box(xa, xb, side_y0, side_y1, z0, z0 + slot))
 # top outlet slots: left group above radar/BH1750, right group above the ESP32 (hottest board) - 10 rows total
 for i in range(5):
     y0 = 8 + i * slot_pitch
@@ -242,6 +250,12 @@ for z0 in (30.0, 33.6, 37.2):    # upper compartment intake (rear, just above th
 ccuts.append(box(usb_xc - 4.5, usb_xc + 4.5, Ds - 0.1, D + 0.1, esp_zc - 7.5, esp_zc + 7.5))
 cover = cut_all(cover, ccuts).removeSplitter()
 
+# ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
+# Plate that slides into the side-wall grooves from the back (cover removed); the back cover holds it in place.
+div_half = inner_x + div_groove - 0.2
+divider = box(-div_half, div_half, div_y0, Ds - 0.2, div_z, div_z + div_t)
+divider = divider.cut(box(div_slot_x0, div_slot_x1, div_slot_y0, Ds + 1, div_z - 0.1, div_z + div_t + 0.1)).removeSplitter()   # wire notch
+
 # ----------------------------------------------------------------------------- STAND (yoke + swivel base)
 pz = gap_bottom + pivot_z                      # pivot height above the yoke plate top (z = 0)
 stud_bot = -5 - base_t + 0.4                    # barb tip sits 0.4 above the base bottom
@@ -286,7 +300,7 @@ mock = {
 
 # ----------------------------------------------------------------------------- checks
 report = []
-for n, s in (("shell", shell), ("cover", cover), ("yoke", yoke), ("base", base)):
+for n, s in (("shell", shell), ("cover", cover), ("divider", divider), ("yoke", yoke), ("base", base)):
     report.append("%-6s valid=%s solids=%d volume=%.1f mm3 (~%.1f g PLA)" % (n, s.isValid(), len(s.Solids), s.Volume, s.Volume * 1.24e-3))
 
 for n, m in mock.items():
@@ -300,6 +314,11 @@ for i in range(len(pairs)):
         if v > 0.5 and {pairs[i][0], pairs[j][0]} != {"panel", "dispcb"}:
             report.append("INTERFERENCE %s x %s = %.3f mm3 <-- CHECK" % (pairs[i][0], pairs[j][0], v))
 report.append("INTERFERENCE cover x shell = %.3f mm3" % overlap(cover, shell))
+for pn_, part in (("shell", shell), ("cover", cover)):
+    report.append("INTERFERENCE divider x %s = %.3f mm3" % (pn_, overlap(divider, part)))
+for mn, m in mock.items():
+    v = overlap(divider, m)
+    report.append("INTERFERENCE divider x %-8s = %.3f mm3 %s" % (mn, v, "OK" if v < 0.5 else "<-- CHECK"))
 body_lift = V(0, 0, gap_bottom)
 shell_up, cover_up = shell.copy(), cover.copy()
 shell_up.translate(body_lift)
@@ -321,11 +340,12 @@ good = [a for a, ok in free if ok]
 report.append("TILT clear angles: %s" % ", ".join("%d%s" % (a, "" if ok else "x") for a, ok in free))
 a_top = 5 * (52 + 16) * slot
 a_up_in = 3 * 72 * slot
+a_side = 2 * side_rows * (side_y1 - side_y0) * slot
 a_ch_in = 2 * 5 * 19 * slot + 3 * 72 * slot
-a_ch_out = 3 * 72 * slot
+a_ch_out = 3 * 72 * slot + a_side
 report.append("VENTS upper compartment: inlet (rear) %.0f mm2 -> outlet (top) %.0f mm2 (out/in %.2f)" % (a_up_in, a_top, a_top / a_up_in))
-report.append("VENTS SCD40 chamber: inlet (bottom + rear low) %.0f mm2 -> outlet (rear high) %.0f mm2 (out/in %.2f); wire slot %.0f mm2"
-              % (a_ch_in, a_ch_out, a_ch_out / a_ch_in, (div_slot_x1 - div_slot_x0) * (div_slot_y1 - div_slot_y0)))
+report.append("VENTS SCD40 chamber: inlet (bottom + rear low) %.0f mm2 -> outlet (rear high) %.0f mm2 (out/in %.2f); side slots %.0f mm2 (count as in+out), wire notch %.0f mm2"
+              % (a_ch_in, a_ch_out, a_ch_out / a_ch_in, a_side, (div_slot_x1 - div_slot_x0) * (Ds - 0.2 - div_slot_y0)))
 report.append("TILT usable range: %d .. %d deg" % (min(good), max(good)))
 
 # ----------------------------------------------------------------------------- wiring check (dupont, v1)
@@ -382,6 +402,8 @@ for n, (own, (hard, soft)) in wires.items():
     for mn, m in mock.items():
         if mn != own and not (own == "dispcb" and mn == "panel") and overlap(hard, m) > 0.5:
             clash.append("HARD collides with %s" % mn)
+    if overlap(hard, divider) > 0.5:
+        clash.append("HARD collides with the divider")
     for n2, (own2, (h2, s2)) in wires.items():
         if n2 > n and overlap(hard, h2) > 0.5:
             clash.append("HARD collides with %s connectors" % n2)
@@ -398,7 +420,7 @@ for s in (-1, 1):
 
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3
-items = [(shell.Volume * rho, cm(shell)), (cover.Volume * rho, cm(cover))]
+items = [(shell.Volume * rho, cm(shell)), (cover.Volume * rho, cm(cover)), (divider.Volume * rho, cm(divider))]
 for n, g in (("panel", 6.0), ("dispcb", 8.0), ("radar", 4.0), ("bh1750", 2.0), ("esp32c3", 3.0), ("scd40", 3.0)):
     items.append((g, cm(mock[n])))
 items.append((14.0, V(0, 15, H / 2)))                 # dupont connectors + wires (assumed, roughly mid-body)
@@ -447,6 +469,7 @@ def add(name, shape, placement=None):
 
 add("FrontShell", shell, App.Placement(body_lift, App.Rotation()))
 add("BackCover", cover, App.Placement(body_lift, App.Rotation()))
+add("Divider", divider, App.Placement(body_lift, App.Rotation()))
 add("Yoke", yoke)
 add("Base", base)
 for n, m in mock.items():
@@ -475,6 +498,7 @@ def export(name, shape, rot, shift):
 
 export("sniffy_front_shell", shell, 90, (0, 0, 0))
 export("sniffy_back_cover", cover, -90, (0, 0, D))
+export("sniffy_divider", divider, 0, (0, 0, -div_z))
 export("sniffy_stand_yoke", yoke, 0, (0, 0, 5))
 export("sniffy_stand_base", base, 0, (0, 0, 5 + base_t))
 
@@ -505,6 +529,7 @@ if pv_dir:
 
     # --- display module (PCB, panel, white connector + plug)
     cx0 = conn_x_right_edge - disp_conn_edge
+    grp("divider", (205, 212, 225), divider)
     grp("disp_pcb", (20, 90, 60), box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2))
     grp("disp_panel", (235, 235, 230), mock["panel"])
     grp("disp_conn", (245, 245, 240), [box(cx0, cx0 + disp_conn_depth, pcb_y1, pcb_y1 + disp_conn_h, disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2),

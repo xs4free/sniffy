@@ -40,7 +40,7 @@ Other risks:
 | R5 | WeAct 2.13″ ESPHome model string/driver mismatch | Bring-up test: try `2.13inv2`, then `2.13inv3` / `2.13in-ttgo-b74` |
 | R9 | C3 Wi-Fi drops (weak antenna) | Lower TX power, antenna placement, test in each room |
 | R11 | Shared nets (3V3, GND, SDA/SCL) cannot share ESP pins with dupont | Splitter cables or a small hub board; see DECISIONS O1 |
-| R12 | Closed SCD40 chamber may exchange air slowly (slow CO₂ response) | Check response time against the Aranet4 in the 48 h test; add more chamber slots (sides) if needed |
+| R12 | Closed SCD40 chamber may exchange air slowly (slow CO₂ response) | Check response time against the Aranet4 in the 48 h test; side slots already added, more rows possible |
 | R10 | Wi-Fi + BLE share one radio on the C3 | Test with proxy on/off; tune scan window; fall back to an ESP32-S3/C6 or a dedicated proxy if needed |
 | R6 | Radar sees through the wall (and through housing walls) | Tilt/swivel, tune gates/distance in HA |
 | R7 | White PLA is translucent → module LEDs glow | Remove/mask LEDs, inner light barrier |

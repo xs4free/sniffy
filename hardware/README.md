@@ -23,6 +23,7 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 |---|---|---|---|
 | `sniffy_front_shell` | front face down | white PLA/PETG | no supports; 0.2 mm layers, 3 perimeters |
 | `sniffy_back_cover` | outer face down | white PLA/PETG | snap tongues print vertically |
+| `sniffy_divider` | flat | white PLA/PETG | slides into the side-wall grooves from the back; 4 perimeters, watch warping |
 | `sniffy_stand_yoke` | plate down | **PETG** (arms flex to snap onto the pivots) | pins print horizontally |
 | `sniffy_stand_base` | flat | any | add self-adhesive felt feet |
 
