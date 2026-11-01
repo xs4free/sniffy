@@ -65,6 +65,14 @@ P = dict(
     scd_w=22.1, scd_h=13.9, scd_t=1.6, scd_chip=10.1, scd_chip_h=6.5,
     scd_x0=9.0, scd_hdr_u=1.2, scd_chip_u=15.6,                  # board x start, header row / chip centre distance from the header end
     scd_blade_u=7.3, scd_blade_w=2.5, scd_blade_l=5.0,           # blade on the bare strip between the pads and the chip
+    # SHT40 breakout (main temperature / humidity sensor) in its OWN compartment at the other end of the lower chamber, away from the
+    # SCD40 and from the electronics above the divider. Board size ESTIMATED from the owner's photo of the back (pad pitch 2.54 mm as
+    # scale): 13.0 x 10.0 mm, 4-pin header along the 10 mm edge, a 3.3 mm round cut-out near the far corner. The chip is on the
+    # other face (not photographed): position ASSUMED. The header row runs along Z, so the 10 mm edge is the height.
+    sht_w=13.0, sht_h=10.0, sht_t=1.6, sht_chip=3.0, sht_chip_h=1.5,
+    sht_x0=-36.0, sht_hdr_u=1.2, sht_chip_u=5.0,                 # board x start, header row distance from the right end, chip centre from the left end
+    sht_blade_u=8.5, sht_blade_w=2.5, sht_blade_l=4.0,           # pressure blade from the back cover (position on the board is ASSUMED)
+    part_x=-12.0, part_t=1.6, part_floor_gap=0.4,                # partition wall (part of the divider) between SHT40 and SCD40 compartments
     # ESP32 stick: spring arm on the pin side that keeps the board against its wall rails while it is slid in
     stick_t=1.2, stick_h=7.0, stick_bump=0.5, stick_gap=0.1,
     # dupont model (worst case: straight header + female housing)
@@ -281,6 +289,16 @@ y_scd = scd_y1 + 2.5
 ribs.append(box(scd_x0 - 0.2, scd_x1 + 0.2, t_front - 0.05, y_scd, scd_z0 + scd_h + 0.2, scd_z0 + scd_h + 0.2 + 1.2))   # top leg
 ribs.append(box(scd_x0 - 0.2 - 1.2, scd_x0 - 0.2 + 0.05, t_front - 0.05, y_scd, wall - 0.05, scd_z0 + scd_h + 1.4))      # left stop
 ribs.append(box(scd_x1 + 0.2 - 0.05, scd_x1 + 0.2 + 1.2, t_front - 0.05, y_scd, wall - 0.05, scd_z0 + scd_h + 1.4))      # right stop
+# SHT40: own pocket, same scheme as the SCD40 (chip faces the back, top leg + left/right stops, floor below)
+sht_y0, sht_y1 = t_front, t_front + sht_t
+sht_z0 = wall + 0.2
+sht_zc = sht_z0 + sht_h / 2
+sht_x1 = sht_x0 + sht_w
+sht_hx = sht_x1 - sht_hdr_u
+y_sht = sht_y1 + 2.5
+ribs.append(box(sht_x0 - 0.2, sht_x1 + 0.2, t_front - 0.05, y_sht, sht_z0 + sht_h + 0.2, sht_z0 + sht_h + 0.2 + 1.2))
+ribs.append(box(sht_x0 - 0.2 - 1.2, sht_x0 - 0.2 + 0.05, t_front - 0.05, y_sht, wall - 0.05, sht_z0 + sht_h + 1.4))
+ribs.append(box(sht_x1 + 0.2 - 0.05, sht_x1 + 0.2 + 1.2, t_front - 0.05, y_sht, wall - 0.05, sht_z0 + sht_h + 1.4))
 # pivot bosses
 for s in (-1, 1):
     xi = s * inner_x
@@ -495,10 +513,13 @@ for u_ in dblade_u:                                    # photo view: u from the 
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, pcb_y1 + 0.2, 9.05, bz - dblade_t / 2, bz + dblade_t / 2))  # tip (foam on the end)
 cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + radar_blade + display_blades)
 ccuts = []
-for z0 in (4.8, 8.4, 12.0):      # SCD40 chamber intake (rear, low; above the bottom snap tongue root)
-    ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
-for z0 in (17.0, 20.6, 24.2):    # SCD40 chamber outlet (rear, just below the divider)
-    ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
+vent_spans = [(-36.0, part_x - part_t / 2 - 0.7), (part_x + part_t / 2 + 0.7, 36.0)]   # SHT40 compartment | SCD40 chamber (no vent across the partition)
+for z0 in (4.8, 8.4, 12.0):      # lower chambers: intake (rear, low; above the bottom snap tongue root)
+    for xa_, xb_ in vent_spans:
+        ccuts.append(box(xa_, xb_, Ds - 0.1, D + 0.1, z0, z0 + slot))
+for z0 in (17.0, 20.6, 24.2):    # lower chambers: outlet (rear, just below the divider)
+    for xa_, xb_ in vent_spans:
+        ccuts.append(box(xa_, xb_, Ds - 0.1, D + 0.1, z0, z0 + slot))
 for z0 in (30.0, 33.6, 37.2):    # upper compartment intake (rear, just above the divider)
     ccuts.append(box(-36, 36, Ds - 0.1, D + 0.1, z0, z0 + slot))
 # cable exit: lets the USB-C plug reach the ESP32 connector (plug overmould up to ~9 x 15 mm)
@@ -513,13 +534,20 @@ scd_bx = scd_x0 + scd_blade_u
 _scd_root_y = scd_y1 + scd_chip_h + 0.7                 # the thick root starts behind the chip (the chip is 6.5 mm tall)
 scd_blade = [box(scd_bx - scd_blade_w / 2 - 0.5, scd_bx + scd_blade_w / 2 + 0.5, _scd_root_y, Ds + 0.05, scd_zc - 3.0, scd_zc + 3.0),
              box(scd_bx - scd_blade_w / 2, scd_bx + scd_blade_w / 2, scd_y1 + 0.2, _scd_root_y + 0.05, scd_zc - scd_blade_l / 2, scd_zc + scd_blade_l / 2)]
-cover = fuse_all(cover, bh_blade + scd_blade).removeSplitter()
+sht_bx = sht_x0 + sht_blade_u
+_sht_root_y = sht_y1 + sht_chip_h + 0.7
+sht_blade = [box(sht_bx - sht_blade_w / 2 - 0.5, sht_bx + sht_blade_w / 2 + 0.5, _sht_root_y, Ds + 0.05, sht_zc - 3.0, sht_zc + 3.0),
+             box(sht_bx - sht_blade_w / 2, sht_bx + sht_blade_w / 2, sht_y1 + 0.2, _sht_root_y + 0.05, sht_zc - sht_blade_l / 2, sht_zc + sht_blade_l / 2)]
+cover = fuse_all(cover, bh_blade + scd_blade + sht_blade).removeSplitter()
 
 # ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
 # Plate that slides between the guide rails from the back (cover removed); the back cover holds it in place.
 div_half = inner_x - 0.2
 divider = box(-div_half, div_half, div_y0, Ds - 0.2, div_z, div_z + div_t)
-divider = divider.cut(box(div_slot_x0, div_slot_x1, div_slot_y0, Ds + 1, div_z - 0.1, div_z + div_t + 0.1)).removeSplitter()   # wire notch
+divider = divider.cut(box(div_slot_x0, div_slot_x1, div_slot_y0, Ds + 1, div_z - 0.1, div_z + div_t + 0.1))   # SCD40 wire notch
+divider = divider.cut(box(sht_hx - 1.8, sht_hx + 1.8, div_slot_y0, Ds + 1, div_z - 0.1, div_z + div_t + 0.1))   # SHT40 wire notch
+# partition: a fin hanging under the plate (prints standing on the plate when the divider is turned over) closes the SHT40 compartment
+divider = divider.fuse(box(part_x - part_t / 2, part_x + part_t / 2, div_y0, Ds - 0.2, wall + part_floor_gap, div_z + 0.05)).removeSplitter()
 
 # ----------------------------------------------------------------------------- STAND (yoke + pivot pins + swivel base)
 # Printability: the yoke prints plate-down with nothing sticking out (no horizontal pins, no stud under the plate);
@@ -657,6 +685,9 @@ mock = {
     "scd40": fuse_all(box(scd_x0, scd_x1, scd_y0, scd_y1, scd_z0, scd_z0 + scd_h),
                       [box(scd_x0 + scd_chip_u - scd_chip / 2, scd_x0 + scd_chip_u + scd_chip / 2, scd_y1, scd_y1 + scd_chip_h,
                            scd_zc - scd_chip / 2, scd_zc + scd_chip / 2)]),
+    "sht40": fuse_all(box(sht_x0, sht_x1, sht_y0, sht_y1, sht_z0, sht_z0 + sht_h),
+                      [box(sht_x0 + sht_chip_u - sht_chip / 2, sht_x0 + sht_chip_u + sht_chip / 2, sht_y1, sht_y1 + sht_chip_h,
+                           sht_zc - sht_chip / 2, sht_zc + sht_chip / 2)]),
 }
 
 # ----------------------------------------------------------------------------- checks
@@ -705,11 +736,20 @@ report.append("TILT clear angles: %s" % ", ".join("%d%s" % (a, "" if ok else "x"
 a_top = len(top_cols) * slot * (top_y1 - top_y0)
 a_up_in = 3 * 72 * slot
 a_side = 2 * side_rows * (side_y1 - side_y0) * slot
-a_ch_in = len(bot_cols) * slot * (bot_y1 - bot_y0) + 3 * 72 * slot
-a_ch_out = 3 * 72 * slot + a_side
+vw_sht = vent_spans[0][1] - vent_spans[0][0]
+vw_scd = vent_spans[1][1] - vent_spans[1][0]
+cols_sht = [c for c in bot_cols if c < part_x]
+cols_scd = [c for c in bot_cols if c > part_x]
+a_sht_in = len(cols_sht) * slot * (bot_y1 - bot_y0) + 3 * vw_sht * slot
+a_sht_out = 3 * vw_sht * slot + side_rows * (side_y1 - side_y0) * slot
+a_ch_in = len(cols_scd) * slot * (bot_y1 - bot_y0) + 3 * vw_scd * slot
+a_ch_out = 3 * vw_scd * slot + side_rows * (side_y1 - side_y0) * slot
+a_side = side_rows * (side_y1 - side_y0) * slot
 report.append("VENTS upper compartment: inlet (rear) %.0f mm2 -> outlet (top) %.0f mm2 (out/in %.2f)" % (a_up_in, a_top, a_top / a_up_in))
 report.append("VENTS SCD40 chamber: inlet (bottom + rear low) %.0f mm2 -> outlet (rear high) %.0f mm2 (out/in %.2f); side slots %.0f mm2 (count as in+out), wire notch %.0f mm2"
               % (a_ch_in, a_ch_out, a_ch_out / a_ch_in, a_side, (div_slot_x1 - div_slot_x0) * (Ds - 0.2 - div_slot_y0)))
+report.append("VENTS SHT40 compartment: inlet (bottom + rear low) %.0f mm2 -> outlet (rear high + left side slots) %.0f mm2 (out/in %.2f); partition x=%.1f, vents do not cross it"
+              % (a_sht_in, a_sht_out, a_sht_out / a_sht_in, part_x))
 report.append("TILT usable range: %d .. %d deg" % (min(good), max(good)))
 
 # ----------------------------------------------------------------------------- wiring check (dupont, v1)
@@ -754,6 +794,7 @@ wires["display"] = ("dispcb", stack(min(cx_a, cx_b, cx_c), max(cx_a, cx_b, cx_c)
                                     disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2, "x", int(-hdr_dir)))
 # SCD40: 4-pin header row along Z on the back of the board (pins point to the back cover); the wires go up through the divider notch
 wires["scd40"] = ("scd40", stack(scd_hx - pn / 2, scd_hx + pn / 2, scd_y1, scd_y1 + L_CONN, scd_zc - 2 * pn, scd_zc + 2 * pn, "y", +1))
+wires["sht40"] = ("sht40", stack(sht_hx - pn / 2, sht_hx + pn / 2, sht_y1, sht_y1 + L_CONN, sht_zc - 2 * pn, sht_zc + 2 * pn, "y", +1))
 
 report.append("--- WIRING (worst case: straight headers + dupont; connector stack %.1f mm + %.0f mm bend) ---" % (L_CONN, BEND))
 for n, (own, (hard, soft)) in wires.items():
@@ -794,7 +835,7 @@ for dy in (30, 24, 18, 12, 6, 3, 0):
         blocked.append(dy)
 report.append("DIVIDER slide-in path (offsets 30..0 mm from the seat): %s" % ("clear" if not blocked else "BLOCKED at %s" % blocked))
 # SUPPORT check: nothing may float. Drop each board 0.5 mm (gravity, -Z); it must hit the housing (a ledge/leg/bracket under it).
-for n_ in ("scd40", "esp32c3", "radar", "bh1750", "dispcb"):
+for n_ in ("scd40", "sht40", "esp32c3", "radar", "bh1750", "dispcb"):
     d_ = mock[n_].copy()
     d_.translate(V(0, 0, -0.5))
     v_ = overlap(d_, shell)
@@ -803,7 +844,7 @@ for n_ in ("scd40", "esp32c3", "radar", "bh1750", "dispcb"):
 # RETAIN check (cover on, divider in): a board pulled backwards (+Y, away from the front wall; ESP32: -X, away from its wall)
 # by 0.8 mm must hit the cover blades, rail lips or lips; otherwise a pulled dupont wire could drag it out.
 hold = shell.fuse(cover).fuse(divider)
-for n_, vec in (("dispcb", (0, 0.8, 0)), ("radar", (0, 0.8, 0)), ("bh1750", (0, 0.8, 0)), ("esp32c3", (-0.8, 0, 0)), ("scd40", (0, 0.8, 0))):
+for n_, vec in (("dispcb", (0, 0.8, 0)), ("radar", (0, 0.8, 0)), ("bh1750", (0, 0.8, 0)), ("esp32c3", (-0.8, 0, 0)), ("scd40", (0, 0.8, 0)), ("sht40", (0, 0.8, 0))):
     d_ = mock[n_].copy()
     d_.translate(V(*vec))
     v_ = overlap(d_, hold)
@@ -873,6 +914,7 @@ path_clear("esp32c3", mock["esp32c3"], (0, 1, 0), (24, 18, 12, 6, 3, 0))
 path_clear("bh1750", mock["bh1750"], (0, 1, 0), (24, 18, 12, 6, 3, 0))                  # pushed in from the back
 path_clear("radar", mock["radar"], (0, 1, 0), (24, 18, 12, 6, 3, 0))                        # pushed in from the back
 path_clear("scd40", mock["scd40"], (0, 1, 0), (24, 18, 12, 6, 3, 0))                          # pushed in from the back
+path_clear("sht40", mock["sht40"], (0, 1, 0), (24, 18, 12, 6, 3, 0))
 
 # Printability (supports, bridges, overhangs) is checked on the exported STLs by hardware/tools/check_printability.py
 
@@ -907,7 +949,7 @@ report.append("DISPLAY window x[%.1f,%.1f] z[%.1f,%.1f] (%.1f x %.1f mm); module
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3
 items = [(shell.Volume * rho, cm(shell)), (cover.Volume * rho, cm(cover)), (divider.Volume * rho, cm(divider))]
-for n, g in (("panel", 6.0), ("dispcb", 8.0), ("radar", 4.0), ("bh1750", 2.0), ("esp32c3", 3.0), ("scd40", 3.0)):
+for n, g in (("panel", 6.0), ("dispcb", 8.0), ("radar", 4.0), ("bh1750", 2.0), ("esp32c3", 3.0), ("scd40", 3.0), ("sht40", 2.0)):
     items.append((g, cm(mock[n])))
 items.append((14.0, V(0, 15, H / 2)))                 # dupont connectors + wires (assumed, roughly mid-body)
 mb = sum(m for m, _ in items)
@@ -1007,7 +1049,7 @@ _json.dump({
 
 export("sniffy_front_shell", shell, 90, (0, 0, 0))
 export("sniffy_back_cover", cover, -90, (0, 0, D))
-export("sniffy_divider", divider, 0, (0, 0, -div_z))
+export("sniffy_divider", divider, 180, (0, Ds, div_z + div_t))   # turned over: the partition fin stands on the plate
 export("sniffy_stand_yoke", yoke, -90, (0, 0, pivot_y + arm_w / 2))   # lying on its back edge: low, wide, strong arms
 export("sniffy_stand_base", base, 0, (0, 0, 5 + base_t))
 export("sniffy_wall_bracket", wall_bracket, 0, (0, 0, -(pivot_z - arm_w / 2)))          # lying on its bottom face
@@ -1080,6 +1122,14 @@ if pv_dir:
         zz = scd_zc - 1.5 * pn + i * pn
         groups.setdefault("dupont", []).append(box(scd_hx - 1.2, scd_hx + 1.2, scd_y1 + HDR, scd_y1 + L_CONN, zz - 1.2, zz + 1.2))
     grp("scd_blade", (232, 232, 235), scd_blade)
+    grp("sht_pcb", (200, 40, 60), box(sht_x0, sht_x1, sht_y0, sht_y1, sht_z0, sht_z0 + sht_h))
+    grp("sht_chip", (200, 205, 210), box(sht_x0 + sht_chip_u - sht_chip / 2, sht_x0 + sht_chip_u + sht_chip / 2, sht_y1, sht_y1 + sht_chip_h,
+                                         sht_zc - sht_chip / 2, sht_zc + sht_chip / 2))
+    grp("sht_header", (15, 15, 15), box(sht_hx - pn / 2, sht_hx + pn / 2, sht_y1, sht_y1 + HDR, sht_zc - 2 * pn, sht_zc + 2 * pn))
+    for i in range(4):
+        zz = sht_zc - 1.5 * pn + i * pn
+        groups.setdefault("dupont", []).append(box(sht_hx - 1.2, sht_hx + 1.2, sht_y1 + HDR, sht_y1 + L_CONN, zz - 1.2, zz + 1.2))
+    grp("sht_blade", (232, 232, 235), sht_blade)
     grp("bh_blade", (232, 232, 235), bh_blade)
     grp("esp_stick", (232, 232, 235), [box(stick_x1 - stick_t, stick_x1, t_front - 0.05, stick_y1, stick_z0, stick_z1)] + flex_bumps)
     # --- LD2410C radar (antenna side faces the front wall)
@@ -1123,6 +1173,11 @@ if pv_dir:
         lane = 14.0 + i * 1.6
         pts = [(scd_hx, scd_y1 + L_CONN, zz), (scd_hx, lane, zz + 2), (scd_hx + 0.3, lane, div_z + div_t + 3), (scd_hx + 1, lane, 40), (scd_hx + 1, lane, 66), (xe - 5, lane + 1, zt_row), (xe, pin_y(4 + i), zt_row)]
         grp("wire_s%d" % i, cols5[i], tube(pts))
+    for i in range(4):       # SHT40 -> ESP top row: straight up through its own divider notch
+        zz = sht_zc - 1.5 * pn + i * pn
+        lane = 15.0 + i * 1.6
+        pts = [(sht_hx, sht_y1 + L_CONN, zz), (sht_hx, lane, zz + 2), (sht_hx + 0.3, lane, div_z + div_t + 3), (sht_hx + 1, lane, 40), (sht_hx + 1, lane, 66), (xe - 5, lane + 1, zt_row), (xe, pin_y(4 + i), zt_row)]
+        grp("wire_h%d" % i, cols5[i], tube(pts))
     for name, shapes in groups.items():
         sh = shapes[0]
         for s_ in shapes[1:]:

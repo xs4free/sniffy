@@ -21,7 +21,7 @@ Set `pressure_entity` in `esphome/sniffy.yaml` to any HA sensor in **hPa** (weat
 `packages/pressure.yaml` feeds it to the SCD40. Missing/unavailable/out-of-range values are ignored and the fixed `altitude_m` is used.
 
 ## Calibration and tuning entities (config category)
-- **Temperature offset** (°C): compare with a reference after ≥ 1 h with the cover closed; humidity is corrected with it (Magnus formula).
+- **Temperature offset** (°C, applies to the SHT40, default 0): compare with a reference after ≥ 1 h with the cover closed; humidity is corrected with it (Magnus formula).
 - **Illuminance calibration factor**: the white front skin dims the BH1750; set factor = reference lux / Sniffy lux.
 - **CO2 trend** sensor (ppm per 10 min) and **CO2 trend arrow threshold** (display arrow ↑ ↓ →).
 - **Display pause when room is empty**: stops e-paper refreshes after "Empty" is shown, until someone returns.

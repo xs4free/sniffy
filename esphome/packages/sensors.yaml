@@ -1,4 +1,5 @@
-# I2C bus: SCD40 (0x62) + BH1750 (0x23). No address conflict.
+# I2C bus: SCD40 (0x62) + SHT40 (0x44) + BH1750 (0x23). No address conflict.
+# SHT40 = main temperature and humidity sensor (own compartment, away from the SCD40 and the electronics); the SCD40 supplies CO2 only.
 i2c:
   sda: ${pin_sda}
   scl: ${pin_scl}
@@ -12,7 +13,7 @@ number:
     id: temp_offset_num
     icon: mdi:thermometer-minus
     unit_of_measurement: "°C"
-    min_value: 0
+    min_value: -5
     max_value: 10
     step: 0.1
     initial_value: ${temp_offset}
@@ -41,21 +42,41 @@ sensor:
         - median:
             window_size: 3
             send_every: 1
-    # raw values: the sensor's own offset is 0, the HA-adjustable offset is applied below (temperature AND humidity)
+    # The SCD40 is NOT the room climate sensor (it warms itself and sits next to the CO2 optics): its readings are kept only as
+    # disabled-by-default diagnostics to compare against the SHT40.
     temperature:
+      name: "SCD40 temperature (raw)"
       id: temp_raw
-      internal: true
+      entity_category: diagnostic
+      disabled_by_default: true
     humidity:
+      name: "SCD40 humidity (raw)"
       id: rh_raw
-      internal: true
+      entity_category: diagnostic
+      disabled_by_default: true
     automatic_self_calibration: true
     altitude_compensation: ${altitude_m}m
     temperature_offset: 0°C
     measurement_mode: low_power_periodic   # 30 s interval, less self-heating
     update_interval: 30s
 
+  # SHT40: main temperature + humidity. Measured relative humidity already belongs to the measured temperature; an HA-adjustable
+  # offset (default 0) corrects residual board heating, and humidity is re-referenced with the Magnus formula:
+  #   RH' = RH * es(T_raw) / es(T_corrected)
+  - platform: sht4x
+    address: 0x44
+    precision: High
+    heater_max_duty: 0.0      # never use the heater: it would disturb the readings and the compartment
+    update_interval: 30s
+    temperature:
+      id: sht_temp_raw
+      internal: true
+    humidity:
+      id: sht_rh_raw
+      internal: true
+
   - platform: copy
-    source_id: temp_raw
+    source_id: sht_temp_raw
     name: "Temperature"
     id: temperature
     device_class: temperature
@@ -65,10 +86,8 @@ sensor:
     filters:
       - lambda: return x - id(temp_offset_num).state;
 
-  # Relative humidity belongs to the raw (warmer) sensor temperature. Re-reference it to the corrected room temperature
-  # with the Magnus formula (same thing the SCD40 does internally with its own offset): RH' = RH * es(T_raw) / es(T_room)
   - platform: copy
-    source_id: rh_raw
+    source_id: sht_rh_raw
     name: "Humidity"
     id: humidity
     device_class: humidity
@@ -77,12 +96,12 @@ sensor:
     accuracy_decimals: 1
     filters:
       - lambda: |-
-          float t_raw = id(temp_raw).state;
+          float t_raw = id(sht_temp_raw).state;
           if (isnan(t_raw)) return x;
           float t = t_raw - id(temp_offset_num).state;
           auto es = [](float c) { return expf(17.62f * c / (243.12f + c)); };
           float rh = x * es(t_raw) / es(t);
-          return rh > 100.0f ? 100.0f : rh;
+          return rh > 100.0f ? 100.0f : (rh < 0.0f ? 0.0f : rh);
 
   - platform: bh1750
     id: lux_raw

@@ -6,6 +6,8 @@
 |---|---|---|
 | SCD40 | VCC / GND | 3V3 / GND |
 | SCD40 | SDA / SCL | GPIO4 / GPIO5 |
+| SHT40 | VCC / GND | 3V3 / GND |
+| SHT40 | SDA / SCL | GPIO4 / GPIO5 (I2C 0x44) |
 | BH1750 | VCC / GND | 3V3 / GND |
 | BH1750 | SDA / SCL | GPIO4 / GPIO5 |
 | BH1750 | ADDR | not connected (module default 0x23, as the ESPHome config assumes; confirm in the I2C scan) |

@@ -10,6 +10,7 @@ edge that carries the pin header.
 | SCD40 breakout (4-pin: SDA, SCL, VCC, GND) | 22.1 × 13.9 | 1, 2 |
 | BH1750 GY-302 (5-pin, V322) | 18.4 × 14.1 | 3, 4 |
 | HLK-LD2410C (5-pin: TX, RX, OUT, GND, VCC) | 22.0 × 16.0 (long side 22.0–22.6) | 5, 6 |
+| SHT40 breakout (4-pin), **estimated** | 13.0 × 10.0 | photo of the back (round 34) |
 
 ## SCD40 breakout
 - Board 22.1 (along the header edge's perpendicular) × 13.9.
@@ -30,6 +31,13 @@ edge that carries the pin header.
 - Board 22.0 × 16.0 (photo 6 is jaw-limited on the 16.0 side).
 - 5-pin header along a long edge, pitch 2.54 mm, silkscreen order TX, RX, OUT, GND, VCC.
 - Antenna patches on the component side, MCU in the middle, passives along the edges (already modelled as `radar_part_list`).
+
+## SHT40 breakout (estimate from a photo, no caliper)
+- Scale taken from the 4 header pads (2.54 mm pitch = 251 px): board 13.0 × 10.0 mm (±0.3).
+- 4 plated holes (pad Ø≈2.0, drill ≈1.0) along the 10 mm edge, row 1.2 mm from the edge, pin 1 about 1.0 mm from the corner.
+- Round cut-out Ø3.3 mm near the far corner (2.1 mm from one long edge, 2.4 mm from the far short edge): thermal break or mounting hole.
+- Silkscreen "SHT40" on the back. The sensor chip is on the other face; its position is **assumed** (centre 5 mm from the far end)
+  until a photo of the front is available. Pressure blade position on the board is also assumed.
 
 ## How this is used
 `hardware/freecad/build_housing.py` reads these values as the `scd_*`, `bh_*` and `radar_*` parameters.

@@ -5,7 +5,8 @@ Prices intentionally omitted. Links are search links – check current listings/
 | Qty | Part | Notes | AliExpress | EU shop |
 |---|---|---|---|---|
 | 1 | ESP32-C3 SuperMini (Tenstar Robot) | Wi-Fi 4 + BLE 5, USB-C | [search](https://www.aliexpress.com/wholesale?SearchText=esp32-c3+supermini) | Tinytronics, Botnroll – search "ESP32-C3 SuperMini" |
-| 1 | Sensirion SCD40 breakout | CO₂ / T / RH, I2C 0x62 | [search](https://www.aliexpress.com/wholesale?SearchText=scd40+module) | Tinytronics, Eckstein-Shop, Mouser/DigiKey (chip) |
+| 1 | Sensirion SCD40 breakout | CO₂ (its T/RH are diagnostics only), I2C 0x62 | [search](https://www.aliexpress.com/wholesale?SearchText=scd40+module) | Tinytronics, Eckstein-Shop, Mouser/DigiKey (chip) |
+| 1 | Sensirion SHT40 breakout, 4-pin, ≈ 13 × 10 mm | Main T / RH, I2C 0x44 | [search](https://www.aliexpress.com/wholesale?SearchText=sht40+module) | Tinytronics, Eckstein-Shop |
 | 1 | HLK-LD2410C | 24 GHz presence, 5 V, 5-pin 2.54 mm header | [search](https://www.aliexpress.com/wholesale?SearchText=hlk-ld2410c) | Tinytronics, Reichelt |
 | 1 | BH1750 (GY-302) | Light, I2C 0x23 | [search](https://www.aliexpress.com/wholesale?SearchText=bh1750+gy-302) | Tinytronics, Reichelt |
 | 1 | WeAct 2.13″ e-paper module, black/white | 250×122, SPI, PCB 72×30 mm, 2×4 header | [search](https://www.aliexpress.com/wholesale?SearchText=weact+2.13+epaper) | Search "WeAct 2.13 e-paper" at EU resellers |

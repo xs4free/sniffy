@@ -5,7 +5,7 @@ substitutions:
   friendly_name: Sniffy
   room: "Living room"              # shown on the display
   altitude_m: "0"                  # metres above sea level (SCD40 compensation)
-  temp_offset: "4.0"               # °C, initial self-heating offset; fine-tune later from HA ("Temperature offset")
+  temp_offset: "0.0"               # °C, SHT40 correction (0 = trust the sensor); fine-tune from HA ("Temperature offset")
   pressure_entity: "sensor.sniffy_pressure_source"  # HA entity in hPa for SCD40 pressure compensation (optional, see pressure.yaml)
   co2_alert_default: "1200"        # ppm, local "ventilate" alert (adjustable from HA)
   min_refresh_s: "120"             # never refresh the e-paper faster than this

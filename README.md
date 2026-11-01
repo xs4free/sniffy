@@ -13,7 +13,8 @@ Looks: minimal and white, inspired by the Aranet4 and IKEA Alpstuga, with a rear
 | Part | Function |
 |---|---|
 | ESP32-C3 SuperMini | MCU (Wi-Fi + BLE) |
-| Sensirion SCD40 | CO₂, temperature, humidity |
+| Sensirion SCD40 | CO₂ |
+| Sensirion SHT40 | Main temperature and humidity (own compartment) |
 | HLK-LD2410C | 24 GHz presence radar |
 | BH1750 | Illuminance |
 | WeAct 2.13″ e-paper (b/w, 250×122) | Local display |
