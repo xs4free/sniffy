@@ -9,7 +9,7 @@ Tool: FreeCAD (parametric spreadsheet: panel size, wall thickness, tolerances). 
 - One housing for the WeAct 2.13″ in v1. Later: open-frame debug variant, 2.9″.
 
 ## Airflow & thermal (answer to "what works best")
-- Chimney layout: **cool air enters low (rear-bottom slots), passes the SCD40 first, then rises past warmer parts, exits through top slots.** The SCD40 sits at the intake, below and apart from heat sources.
+- Chimney layout: **cool air enters low (bottom and rear-bottom slots), passes the SCD40 first, then rises past warmer parts, exits through top slots.** The SCD40 sits at the intake, below and apart from heat sources.
 - Separate SCD40 compartment with a wall toward the ESP32/LD2410/regulator and a small air gap; no heat conduction via shared PCB/mount.
 - Slots (not holes) sized to keep out fingers/dust; the SCD40's membrane must not be blocked or sealed.
 - Software offset to finish the job (`temp_offset`).
@@ -31,7 +31,7 @@ Display outline, active area and FPC position (calipers), ESP32-C3 SuperMini (ke
 ![front](images/housing-front.png)
 ![front, straight on, with the engraved name](images/housing-front-flat.png)
 ![on its stand](images/housing-stand.png)
-![inside, seen from the back (mirrored): radar tray, BH1750 rails, ESP32 rails/lips, display pocket, SCD40 posts with print gussets](images/housing-inside.png)
+![inside, seen from the back (mirrored): radar and BH1750 pockets, ESP32 rails/lips/stick, display pocket, SCD40 pocket against the front wall](images/housing-inside.png)
 
 The renders show the e-paper with typical content (`docs/images/display-example.png`, drawn like the firmware layout).
 
@@ -47,9 +47,9 @@ The component models are **my own simplified stand-ins** built from typical publ
 ## Concept
 | Zone (top → bottom) | Content | Why |
 |---|---|---|
-| Forehead strip (left → right) | BH1750 (behind a 0.5 mm skin, Ø5), LD2410C (flat behind a 1.2 mm skin), free space for wires, **ESP32-C3 on its long edge against the right wall**, USB-C towards the back | Radar cannot see through the e-paper; hot parts at the top |
+| Forehead strip (left → right) | BH1750 (light shines through a Ø5 **through-hole** in the front), LD2410C (flat behind a 1.2 mm skin), free space for wires, **ESP32-C3 on its long edge against the right wall**, USB-C towards the back | Radar cannot see through the e-paper; hot parts at the top |
 | Middle | WeAct 2.13″ module in a corner-bracket pocket; window = active area + 0.5 mm, **centred on the front** (module is shifted right ~5.7 mm because the active area sits at the left of the PCB) | Number-first front |
-| **SCD40 chamber** (bottom) | SCD40 on 4 snap posts, chip up, 4-pin header pointing up, closed off from the rest by a **removable divider plate** (z = 26 mm, 1.6 mm) with a wire notch open to the back | Own air path: warm air from the electronics never passes the sensor |
+| **SCD40 chamber** (bottom) | SCD40 (≈ 21 × 13 mm) lying **against the front wall like the other sensors, chip facing the back**, 4-pin header on the back with the wires going straight up through the divider notch, closed off from the rest by a **removable divider plate** (z = 26 mm, 1.6 mm) with a wire notch open to the back | Own air path: warm air from the electronics never passes the sensor |
 
 Airflow, two separate paths (the script prints the areas):
 - **SCD40 chamber:** bottom-face slots + 3 rear rows low (inlet ≈ 650 mm²) → past the sensor → 3 rear rows just under the divider + 2 × 5 slots in the side walls (outlet ≈ 458 mm²; the side slots sit at the rear, y 19.5–26.5, because the stand arms cover y 2–18). Little heat here, the job is plain air exchange.
@@ -61,7 +61,7 @@ Airflow, two separate paths (the script prints the areas):
 
 The divider (`sniffy_divider.stl`, 88.8 × 22 × 1.6 mm) is a separate plate that **slides between two small guide rails on each side wall** (one rail above, one below, each 1.2 × 2.0 mm, open to the back) with the cover off; the back cover holds it in place. The rails stand on the wall, so the **outer wall stays solid** (nothing is cut into it); the slot between the rails is 1.9 mm for the 1.6 mm plate. Its wire notch (3.6 mm wide, open to the back edge) lets the plate slide past the SCD40's 4 dupont wires, so nothing has to be threaded. The notch (≈ 71 mm²) is the only opening between the two compartments. Print it flat (4 perimeters, watch warping); a tight fit can be tuned with `div_fit`. The script also checks that the plate's slide-in path is clear.
 Order of assembly: ESP32, display, radar, BH1750 and SCD40 in → plug the dupont wires → slide the divider in → close the cover.
-Front face is closed and clean (no visible holes or LEDs; the thin skins are the radar and light windows). The name **"Sniffy"** is engraved below the display, preceded by an engraved **line-art sitting dog** in a continuous-line "wire" style (inspired by a wire-art dog sculpture the owner showed, but redrawn: mirrored to face the name, pointed ear, a single curled front paw, tail curling up). Dog 15 mm tall, whole engraving 62 × 16 mm, lines 0.8 mm wide, 0.6 mm deep; 1.4 mm of wall stays behind it, so you cannot see through it. The dog is drawn by `hardware/freecad/logo_dog.py` (spline point lists, easy to edit); the text uses DejaVu Sans Bold. Printed front-face-down, the letter floors are small bridges: expect slightly rough letter bottoms; change `logo_depth`, `logo_size`, `logo_zc`, `logo_dog` (False removes the dog), `logo_dog_h`, `logo_dog_stroke` or the text in the script. The engraved lines are only ~0.8 mm wide: print with a 0.4 mm nozzle and 0.2 mm layers, or make the stroke wider.
+Front face is clean: the display window, one Ø5 light hole for the BH1750 and the thin radar skin. The name **"Sniffy"** is engraved below the display, preceded by an engraved **line-art sitting dog** in a continuous-line "wire" style (inspired by a wire-art dog sculpture the owner showed, but redrawn: mirrored to face the name, pointed ear, a single curled front paw, tail curling up). Dog 15 mm tall, whole engraving 62 × 16 mm, lines 0.8 mm wide, 0.6 mm deep; 1.4 mm of wall stays behind it, so you cannot see through it. The dog is drawn by `hardware/freecad/logo_dog.py` (spline point lists, easy to edit); the text uses DejaVu Sans Bold. Printed front-face-down, the letter floors are small bridges: expect slightly rough letter bottoms; change `logo_depth`, `logo_size`, `logo_zc`, `logo_dog` (False removes the dog), `logo_dog_h`, `logo_dog_stroke` or the text in the script. The engraved lines are only ~0.8 mm wide: print with a 0.4 mm nozzle and 0.2 mm layers, or make the stroke wider.
 
 ## Dimensions
 | Item | Value |
@@ -73,6 +73,12 @@ Front face is closed and clean (no visible holes or LEDs; the thin skins are the
 | Tilt | pivot at **centre-of-mass height** (39 mm above the body bottom); **clear from −40° to +40°** (checked in the script) |
 | Weight (PLA, solid estimate) | shell 38.5 g, cover 17 g, divider 4 g, yoke 15.6 g, base 53.5 g, pins 2 × 0.3 g; body incl. electronics ≈ 99 g (assumed) |
 
+## Display position (measured, round 32)
+Measured on your caliper/ruler photos (±0.5 mm): the e-paper glass incl. its white tail is 57.4 × 27.6 mm, centred 1.1 mm towards the header end of the 72 × 30 PCB. The **thin black frame drawn on the screen** (the visible bounding box, where the window stops) is **50.3 × 25.0 mm, centred 2.8 mm towards the header end**. My earlier model put the glass against one end of the PCB, which is why the window was off. The module is mounted **as you built it: header end towards −X** (flex towards +X); the content then shows upside down, so the firmware setting `display_rotation: "270"` turns it (use "90" if it is upside down on your unit). The window is the frame minus 0.25 mm per side (49.8 × 24.5 mm) and is centred on the front; the script checks that the frame is centred on the window (`DISPLAY` line) and that the window lies inside the glass.
+
+## ESP32 stick
+A thin spring arm (1.2 mm thick, 7 mm high) on the **pin side** of the ESP32, between the two header rows, rooted on the front wall (a fin that prints as a column). A small ridge near its free end (0.4 mm net preload, arm strain ≈ 0.3 %) presses the board against the stand-off rails on the wall side while you slide it in from the back, so it cannot tip over towards the middle of the case. It touches no pin, dupont connector or part: the arm sits in the free band between the header rows.
+
 ## Wiring with dupont (checked in the script)
 Worst case: straight 2.54 mm header (2.5 mm) + female dupont housing (14 mm) = **16.5 mm stack**, plus 6 mm wire bend.
 | Module | Connector stack in the housing | Result |
@@ -80,7 +86,7 @@ Worst case: straight 2.54 mm header (2.5 mm) + female dupont housing (14 mm) = *
 | ESP32-C3 (2 × 8 pins, pins face the housing centre) | x 23.3 → 39.8 (right wall side), z 54–57 and 70–72 | OK, no contact with display, top wall or guides |
 | LD2410C (5 pins along the **long** top edge, per photo) | y 3.0 → 19.5, x −18…−6, z 68.6–71.1 | OK (cover inner face at y = 28) |
 | BH1750 (5 pins) | y 3.6 → 20.1 at x −29…−26 | OK |
-| SCD40 (4 pins, header up) | z 8 → 24.5 behind the display | OK |
+| SCD40 (4 pins on the back of the board, pins pointing to the cover) | y 3.6 → 20.1, x 9.7–12.3, z 4–14; the wires go straight up through the divider notch | OK |
 | WeAct 2.13″ (white connector 5.2 × 16 mm on the back, 3 mm tall; cable leaves towards the display side, 8 dupont ends at the ESP32) | y 5.1 → 8.6, x 9.7–20.9, then ~6 mm bend towards −X | OK (position verified by owner, size from the photo, plug length assumed) |
 
 The display cable runs over the back of the module towards the left, then up/right to the ESP32 (8 dupont ends). The SCD40's 4 wires go straight up through the divider notch, then to the ESP32. Wires from the ESP32 (top right) to the others run through the open space behind the display (plan ~15 cm per wire, ≥6 mm bend radius). Cable ties/tie points are not modelled yet.
@@ -88,20 +94,19 @@ The display cable runs over the back of the module towards the left, then up/rig
 ## How every part is held
 | Part | Held by | Assembly (cover off) |
 |---|---|---|
-| **BH1750** (leftmost in the strip) | Two **lipped rails** (top + bottom edge, 0.6 mm lip over the board edge), left housing wall as stop. Lips stop any pull from the dupont wires (y), legs hold z | Slide in from the right (+X), toward the left wall. **Install first.** |
-| **LD2410C** | **No lips** (the photo shows the header body, a crystal and other parts within ~1 mm of the long edges, so a lip cannot slide along them). **Locating tray**: legs along the long edges + stop blocks at both ends (outside the BH1750's height, so the BH1750 can still pass), and a **pressure blade on the back cover** (5.5 × 1.2 mm tip, bare strip under the "HLK-LD2410C" silkscreen text) holds it against the front wall | Push in from the back **after** the BH1750; plug the wires; the closing cover's blade locks it (add foam tape on the blade tip) |
-| **ESP32-C3** | Pins and dupont sit on both long edges, so no edge rails: **ledge below + cap above** (z), **rigid lips at the front end** (pin side) and **matching lips on the back cover** (x: resist the pull when you unplug a dupont connector), 2 stand-off rails ribs on the component side (0.1 mm gap), front arms + cover = y stops | Slide in from the back along −Y (components towards the right wall), then the cover's lips close the rear end |
+| **BH1750** (leftmost in the strip) | **Locating pocket** (legs along the long edges, left housing wall, right stop wall shared with the radar pocket) + a **pressure arm on the back cover** (4 × 1.2 mm tip on a bare spot beside the board's centre line; the 3 small parts and the pin header are avoided). The old lipped rails could not slide over the soldered header | Push in from the back, plug the wires, close the cover |
+| **LD2410C** | **No lips** (the photo shows the header body, a crystal and other parts within ~1 mm of the long edges, so a lip cannot slide along them). **Locating tray**: legs along the long edges + stop blocks at both ends (outside the BH1750's height, so the BH1750 can still pass), and a **pressure blade on the back cover** (5.5 × 1.2 mm tip, bare strip under the "HLK-LD2410C" silkscreen text) holds it against the front wall | Push in from the back; plug the wires; the closing cover's blade locks it (add foam tape on the blade tip) |
+| **ESP32-C3** | Pins and dupont sit on both long edges, so no edge rails: **ledge below + cap above** (z), **rigid lips at the front end** (pin side) and **matching lips on the back cover** (x: resist the pull when you unplug a dupont connector), 2 stand-off rails + a **spring stick** (see below) ribs on the component side (0.1 mm gap), front arms + cover = y stops | Slide in from the back along −Y (components towards the right wall); the stick keeps it upright while sliding; the cover's lips close the rear end |
 | **WeAct 2.13″ module** | Corner brackets (x, z) + **2 pressure blades on the back cover** (6 × 1.2 mm tips on the bare top strip of the module's back, foam tape on the tips) + the **divider** as a stop at the bottom (its front edge is 0.6 mm behind the module, along a bare strip). Together they trap the module between the front wall and the back | Push in from the back, plug the cable, close the cover |
-| **SCD40** | 4 posts beside the board edges, each with a **ledge under the edge** (carries the weight, board sits ~4 mm above the bottom wall so air flows below it) and a **lip over it** (retention). Rigid on −X, thin snap posts on +X | Tilt in under the −X hooks, press down on +X |
+| **SCD40** | **Locating pocket** against the front wall (top leg + left/right stop walls, the floor carries it) and a **pressure arm on the back cover** (2.5 × 5 mm tip on the bare strip between the pads and the chip). The chip faces the back, into the airflow | Push in from the back, plug the wires, slide the divider in, close the cover |
 | **Divider** | Guide rails on the side walls, back cover holds it | Slide in from the back |
 | **Back cover** | **Snaps only, no screws or glue:** 4 tongues (left, right, top, bottom) with a 0.8 mm bump into blind grooves in the shell (outside stays smooth). Lead-in ramp to close, **45° release ramp** so it can be opened again | Push on until it clicks. **To open:** twist a coin in the notch at the bottom edge, then pull the cover straight back |
-| **BH1750 stop clip** | 1.7 mm blade pushed in from the back into the gap between the BH1750 and the LD2410C; it stops the BH1750 sliding out of its rails | After the BH1750 and LD2410C are in |
 
 ESP32, direction by direction (the script tests a 0.5 mm move each way, cover on): **+X** (towards its wall) wall + stand-off rails; **−X** (away from the wall, e.g. pulling a dupont connector) the 2 front lips + the 2 cover lips; **+Y** (towards the cover) the cover; **−Y** (towards the front) the front arms; **+Z** the cap; **−Z** the ledge. No blade is needed: the cover lips already do the job at the rear end.
 
 The script checks that each slide-in path is **clear of the housing**, that **no board floats** (`SUPPORT` lines: each board dropped 0.5 mm must land on a ledge, leg or bracket) (`SLIDE-IN` lines in the report) and that the finished assembly has no collisions. Nothing relies on flexing parts except the SCD40's +X posts.
 
-Known limits: the BH1750's open (+X) end is locked by the stop clip (checked: `RETAIN bh1750 +X`); the LD2410C is only held once the cover is closed (the blade), before that by the tray's snug fit. The LD2410C parts layout and the blade position come from a tilted photo (±5 %): verify the bare strip with calipers before printing.
+Known limits: the BH1750, LD2410C, display and SCD40 are only held in y once the cover is closed (the blades); before that by the pockets' snug fit. The LD2410C parts layout and the blade position come from a tilted photo (±5 %): verify the bare strip with calipers before printing.
 
 ## Stand: balance, friction, tipping (checked in the script)
 - **Parts:** yoke (U-shaped, arms press on the body sides), **2 separate pivot pins** (head Ø9, shaft Ø5; press fit in the arm, the body turns on them), **base** with a hollow, 4-finger **snap stud** that clicks through the yoke plate (swivel).
@@ -128,7 +133,6 @@ Known limits: the BH1750's open (+X) end is locked by the stop clip (checked: `R
 | base | flat, stud up | ~1 h 48 m | **PETG** (snap fingers) |
 | wall bracket (optional) | lying on its bottom face | ~55 m | PETG |
 | cable clip (optional) | flat | ~4 m | PETG |
-| BH1750 stop clip | flat | ~2 m | PLA/PETG |
 Total ≈ 8 h 50 m for the desk version (times re-measured after the snap changes: shell ~3 h 49 m, base ~1 h 42 m, yoke ~55 m). Fits any bed ≥ 120 × 120 mm.
 
 ## Accessories
@@ -136,13 +140,12 @@ Total ≈ 8 h 50 m for the desk version (times re-measured after the snap change
 ![wall mount, back](images/housing-wallmount.png)
 - **Wall bracket** (`sniffy_wall_bracket.stl`): a back plate with 2 countersunk holes (Ø4.5, for 3.5–4 mm screws and plugs, 50 mm apart; or strong double-sided tape) and two arms that use the **same pivot pins and holes** as the desk stand. Same arm preload, so the tilt holds the same way; tilt range ±40° (checked). The wall is 25 mm behind the cover: enough for a **90° (angled) USB-C cable**; a straight plug is tight.
 - **Cable clip** (`sniffy_cable_clip.stl`, 5 mm tall): pushes onto a yoke or wall-bracket arm from the outside (the arm's inner face touches the body, so the clip never does; checked at all tilt angles). Two small ridges bite into the arm; the cable snaps into the Ø4.2 ring. Route the USB cable from the rear exit to the right arm and clip it, so a pull on the cable does not reach the USB-C plug.
-- **BH1750 stop clip** (`sniffy_bh1750_stop_clip.stl`): see "How every part is held".
 
-What makes it support-free: all vent slots run front-to-back (vertical slits in print); the ESP32 rails/ledge/cap, divider rails and board legs run to the front wall (columns); 45° gussets under the SCD40 posts and the pivot bosses; the engraving is **V-carved** (45° walls, so the letters facing the bed need no bridged floors); 1 mm chamfers instead of fillets on the bed-side edges; pins and swivel stud designed as upright parts. Clearances for sliding fits are 0.2–0.3 mm (FDM).
+What makes it support-free: all vent slots run front-to-back (vertical slits in print); the ESP32 rails/ledge/cap/stick, divider rails and board legs run to the front wall (columns); 45° gussets under the pivot bosses; the engraving is **V-carved** (45° walls, so the letters facing the bed need no bridged floors); 1 mm chamfers instead of fillets on the bed-side edges; pins and swivel stud designed as upright parts. Clearances for sliding fits are 0.2–0.3 mm (FDM).
 
 ## Known weak spots / to test in the first print
-1. **Radar skin 1.2 mm** and **light skin 0.5 mm**: test detection range through the skin and calibrate lux (translucent white PLA attenuates; compensate with a `multiply` filter in ESPHome).
-2. **SCD40 snap posts** (thin flexing posts): may need thicker/longer parts or a dab of glue. **ESP32**: check that the board slides in (0.2 mm fits).
+1. **Radar skin 1.2 mm**: test detection range through the skin. The light sensor looks through an open Ø5 hole, so the lux factor should be close to 1 (still calibrate against a reference). If the sensor is off-centre on the GY-302, send a photo of its front side and the hole will move.
+2. **ESP32**: check that it slides in with the stick pressing it against the rails (0.2 mm fits, 0.4 mm ridge). **SCD40 size** (≈ 21 × 13 mm) is estimated from a photo: send the exact length, width and chip position.
 3. **Pivot pins**: press fit in the arm (hole = pin − 0.05 mm per side); tune `pin_press` if they are too tight/loose. Friction of the arm preload sets how well the tilt holds.
 4. **Display module retention:** solved with 2 cover blades + the divider (see the table), checked in the script (`RETAIN`). The module has 4 mounting holes (≈ Ø3, ≈ 66 × 24 mm apart), unused: the two at the flex-cable end sit under the panel, so pegs from the front wall could only use the other two. Verify the bare strips with calipers (photo ±5 %) and put foam tape on the blade tips.
 5. **Window vs housing size:** the 2.13″ active area is small (49.6 × 24.7 mm) on a 94 × 76 mm front. A centred window was chosen on purpose (D6c); an asymmetric front would allow ~10 mm less width.

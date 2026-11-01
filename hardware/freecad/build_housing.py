@@ -29,10 +29,14 @@ P = dict(
     Ds=28.0,                         # depth of the front shell (back cover occupies Ds..D)
     wall=2.4, t_front=2.0, t_back=2.0,
     R=6.0, edge_ch=1.0,              # corner radius (around Y); 45-deg chamfer on the front/back edge (bed side when printed: a fillet there droops)
-    # display module: WeAct 2.13" (USER: PCB 72 x 30, panel 59.2 wide at the left edge, active area starts ~6 mm from the left)
+    # display module: WeAct 2.13" PCB 72 x 30 x 1.6, PCB + e-paper 3.1 mm thick (USER).
+    # MEASURED from the owner's caliper/ruler photos (round 32): glass incl. white tail 57.4 x 27.6, its centre 1.1 mm towards the
+    # header end; the thin black frame drawn on the e-paper (= the visible bounding box, where the window must stop) is 50.3 x 25.0,
+    # its centre 2.8 mm towards the header end (both +-0.5 mm).
     pcb_w=72.0, pcb_h=30.0, pcb_t=1.6,
-    panel_w=59.2, panel_h=29.2, panel_t=1.5, panel_edge_gap=0.3,   # USER: PCB + e-paper = 3.1 mm thick (pcb_t + panel_t)
-    act_w=48.55, act_h=23.71, act_left=6.0, win_margin=0.5,         # active area ASSUMED 48.55 x 23.71 (250 x 122 px)
+    panel_w=57.4, panel_h=27.6, panel_t=1.5, panel_dx_hdr=1.1,
+    frame_w=50.3, frame_h=25.0, frame_dx_hdr=2.8, frame_dz=0.0, win_inset=0.25,   # window = frame - win_inset on every side
+    hdr_dir=-1,       # module orientation AS BUILT: header end towards -X, flex/FPC towards +X (content upside down -> display_rotation)
     pocket_clear=0.25, disp_top_gap=24.0,
     # display cable (USER): the 2x4 pin header is NOT used. A small white 8-pin connector sits on the BACK of the PCB:
     # its right side (seen from the back) is 26 mm from the PCB's left edge (seen from the back) = 26 mm from the
@@ -40,21 +44,29 @@ P = dict(
     # the display side (-X in the housing). The cable ends in 8 dupont connectors at the ESP32 side.
     disp_conn_edge=26.0, disp_conn_h=3.0, disp_conn_depth=5.2, disp_conn_l=16.0, disp_plug_len=6.0,   # depth/length from the photo (8 pins, 2.0 mm pitch), plug length ASSUMED
     # display pressure blades on the back cover, on the bare top strip of the module back (u = mm from the photo's left edge, v = mm from the top edge)
-    dblade_u=(12.0, 45.0), dblade_v=3.0, dblade_w=6.0, dblade_t=1.2,
+    # (u = mm from the HEADER end, v = mm from the photo's top edge; v = 26.5 is the bare strip along the other long edge)
+    dblade_u=(12.0, 45.0), dblade_v=26.5, dblade_w=6.0, dblade_t=1.2,
     # forehead strip
     strip_zc_from_top=12.4,
-    # order along X (left -> right): BH1750 (against the left wall), LD2410C, free space, ESP32. Both boards slide in
-    # sideways from the right between lipped rails; the taller LD2410C is nearer the entry, the BH1750 passes under its lips.
-    bh_x=-35.05, bh_w=18.5, bh_h=13.9, bh_t=1.6, bh_win_d=5.0, bh_skin=0.5,        # BH1750 GY-302
+    # order along X (left -> right): BH1750 (against the left wall), LD2410C, free space, ESP32. Both boards are pushed in from
+    # the back into a locating pocket and held by a pressure blade on the back cover.
+    bh_x=-35.05, bh_w=18.5, bh_h=13.9, bh_t=1.6, bh_win_d=5.0,                       # BH1750 GY-302; light window = through hole
+    bh_blade_w=4.0, bh_blade_t=1.2, bh_blade_dz=4.6,                                 # blade on a bare spot (parts sit on the centre line)
     radar_x=-12.9, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=1.2,       # LD2410C (USER photo): 5-pin 2.54 header along the LONG edge
     radar_hdr_from_left=3.6, radar_hdr_edge=0.5,                                  # header x-offset / distance to the top edge (photo, board seen from the component side)
     radar_bar_w=5.5, radar_bar_t=1.2, radar_bar_dz=0.4,                           # pressure blade on the back cover (bare strip under the silkscreen text)
-    brail_leg=1.2, brail_lip=0.6, brail_lip_t=0.9, brail_clear=0.2, brail_gap=0.25,   # board rails (leg, lip overlap, lip thickness)
+    brail_leg=1.2, brail_clear=0.2,                                                   # board pocket legs (thickness, clearance)
     esp_fit=0.2,                                                                       # FDM sliding clearance around the ESP32 board
     esp_w=18.0, esp_l=22.52, esp_t=1.0, esp_top=3.2, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z)
     esp_hdr_rows=8,                  # 2 x 8 pin header, pins pointing at the housing centre
-    # SCD40 breakout (ASSUMED 26 x 18), horizontal on 4 posts in the bottom chamber, 4-pin header pointing up
-    scd_w=26.0, scd_l=18.0, scd_t=1.6, scd_post=4.0, scd_chip=6.5,
+    # SCD40 breakout: ~21 x 13 mm (estimated from the dry-fit photo, +-1 mm: send exact numbers), 4 pads on one short edge.
+    # It lies against the front wall like the other sensors, chip facing the BACK, header end at the low-x side (wires go up
+    # through the divider notch at x ~ 11); a pressure blade from the back cover holds it.
+    scd_w=21.0, scd_h=13.0, scd_t=1.6, scd_chip=10.1, scd_chip_h=6.5,
+    scd_x0=9.0, scd_hdr_u=2.0, scd_chip_u=14.0,                  # board x start, header row / chip centre distance from the header end
+    scd_blade_u=7.3, scd_blade_w=2.5, scd_blade_l=5.0,           # blade on the bare strip between the pads and the chip
+    # ESP32 stick: spring arm on the pin side that keeps the board against its wall rails while it is slid in
+    stick_t=1.2, stick_h=7.0, stick_bump=0.5, stick_gap=0.1,
     # dupont model (worst case: straight header + female housing)
     HDR=2.5, DUP=14.0, BEND=6.0,
     # engraved name on the front plate (blind recess, never through the wall)
@@ -74,7 +86,6 @@ P = dict(
     # accessories: wall bracket, cable clip, BH1750 stop clip
     wall_gap=21.0, wplate_t=4.0, wscrew_d=4.5, wscrew_head=8.5, wscrew_x=25.0,
     clip_h=5.0, clip_t=1.6, clip_cable_d=4.2, clip_open=3.0, clip_z=14.0,
-    stop_t=1.7, stop_h=12.0, stop_tab_h=16.0, stop_y1=9.0, stop_tab_y1=13.0,
     # tilt stand (pivot_z should equal the centre-of-mass height printed in the STABILITY report)
     pivot_z=39.0, pivot_y=10.0, gap_bottom=5.0, arm_preload=1.0, pin_r=2.5, hole_clear=0.3,
     pin_head_r=4.5, pin_head_t=1.2, pin_press=0.05,   # separate pivot pins (printed upright): press fit in the arm, turn in the body
@@ -187,14 +198,18 @@ DET_ANGLES = [a_ for a_ in range(-int(det_range), int(det_range) + 1, int(det_st
 # ----------------------------------------------------------------------------- derived values
 inner_x = W / 2 - wall                         # inner face of the side walls
 pocket_w, pocket_h = pcb_w + 2 * pocket_clear, pcb_h + 2 * pocket_clear
-panel_dx = -pcb_w / 2 + panel_edge_gap + panel_w / 2      # panel centre relative to the PCB centre (negative = left)
-act_cx = -pcb_w / 2 + act_left + act_w / 2      # active-area centre relative to the PCB centre
-module_x = -act_cx                             # shift the module so the display WINDOW is centred on the front
+panel_dx = hdr_dir * panel_dx_hdr               # glass centre relative to the PCB centre (towards the header end)
+frame_dx = hdr_dir * frame_dx_hdr               # visible frame centre relative to the PCB centre
+module_x = -frame_dx                            # shift the module so the visible frame (= the window) is centred on the front
 disp_zc = H - disp_top_gap - pocket_h / 2
 strip_zc = H - strip_zc_from_top
 panel_y0, panel_y1 = t_front, t_front + panel_t
 pcb_y0, pcb_y1 = panel_y1, panel_y1 + pcb_t
-conn_x_right_edge = module_x + pcb_w / 2        # PCB right edge as seen from the front
+def xu(u):                                      # housing x of the point u mm from the HEADER end along the PCB length
+    return module_x + hdr_dir * (pcb_w / 2 - u)
+def zv(v):                                      # housing z of the point v mm from the top edge of the owner's back-of-PCB photo
+    return disp_zc + hdr_dir * (pcb_h / 2 - v)
+frame_zc = disp_zc + frame_dz
 
 # ESP32-C3 standing on its long edge against the right wall: components face the wall, pins face the centre
 esp_xp = inner_x - esp_side_gap - esp_top - esp_t      # pin-side plane of the board
@@ -213,28 +228,18 @@ shell = outer.cut(inner)
 ribs = []
 # display module pocket: corner brackets (long legs, keep clear of the pivot bosses)
 ribs += corner_brackets(module_x, disp_zc, pocket_w, pocket_h, 8, 1.2, t_front - 0.05, pcb_y1 + 0.4)
-# LD2410C and BH1750: lipped rails along the top and bottom edges; the boards slide in from the right (+X) and are
-# held against the front wall by the lips (pull on a dupont wire cannot lift them), z by the legs, x by the stops.
-def board_rails(cx, zc, w, hh, bt, stop_blocks=None):
-    xl, xr = cx - w / 2 - 0.3, cx + w / 2 + 0.3
-    y_lip0 = t_front + bt + brail_gap
-    y_top = y_lip0 + brail_lip_t
-    out = []
-    for sz in (-1, 1):
-        z_in = zc + sz * (hh + brail_clear)
-        za, zb = sorted((z_in, z_in + sz * brail_leg))
-        out.append(box(xl, xr, t_front - 0.05, y_top, za, zb))                           # leg
-        la, lb = sorted((z_in, zc + sz * (hh - brail_lip)))
-        out.append(box(xl, xr, y_lip0, y_top, la, lb))                                   # lip over the board edge
-        if stop_blocks:                                                                  # left stop (beside a shorter neighbour)
-            ha, hb = sorted((z_in, zc + sz * stop_blocks))
-            out.append(box(xl - 1.2, xl + 0.05, t_front - 0.05, y_top, ha, hb))
-    return out
-
-ribs += board_rails(bh_x, strip_zc, bh_w, bh_h / 2, bh_t)                               # stop = left housing wall
-# LD2410C: NO lips (the photo shows a header body, a crystal and other parts within ~1 mm of the edges, so lips cannot slide along
-# them). Locating tray instead: legs along the top/bottom edges + stop blocks at both ends, only outside the BH1750's height so the
-# BH1750 can still slide past; the board is pushed in from the back and held by a pressure blade on the back cover.
+# BH1750 (header on the back, so no rails can slide over it): locating pocket, board pushed in from the back, held down by a
+# pressure blade on the back cover. Legs along the long edges + the left housing wall + a right stop wall (shared with the radar pocket).
+bl, br_ = bh_x - bh_w / 2 - 0.3, bh_x + bh_w / 2 + 0.3
+y_bh = t_front + bh_t + 2.5
+for sz in (-1, 1):
+    z_in = strip_zc + sz * (bh_h / 2 + brail_clear)
+    za, zb = sorted((z_in, z_in + sz * brail_leg))
+    ribs.append(box(bl, br_, t_front - 0.05, y_bh, za, zb))
+ribs.append(box(br_ - 0.05, br_ + 1.2, t_front - 0.05, y_bh,
+                strip_zc - bh_h / 2 - brail_clear - brail_leg, strip_zc + bh_h / 2 + brail_clear + brail_leg))
+# LD2410C: NO lips (the photo shows a header body, a crystal and other parts within ~1 mm of the edges). Locating tray: legs along
+# the top/bottom edges + stop blocks at both ends; pushed in from the back and held by a pressure blade on the back cover.
 rl, rr = radar_x - radar_w / 2 - 0.3, radar_x + radar_w / 2 + 0.3
 y_tray = t_front + radar_t + 3.0
 for sz in (-1, 1):
@@ -256,21 +261,26 @@ for zz in (esp_z1 - 1.5, esp_z0):
     ribs.append(box(esp_xp - 1.0, esp_xp - esp_fit, esp_y0 - 0.2 - 1.4, esp_y0 + 0.8, zz, zz + 1.5))  # lip over the board end
 ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z0 - 1.2, esp_z0 - esp_fit))      # ledge below the board (runs to the front wall: no overhang when printed)
 ribs.append(box(esp_xp - 0.8, inner_x + 0.05, t_front - 0.05, esp_y1, esp_z1 + esp_fit, H - wall + 0.05))    # cap above the board (runs to the front wall)
-# SCD40 posts (outside the board edges, board lies flat, chip up, air passes above and below).
-# Each post has a ledge under the board edge (support) and a lip over it (retention); the board sits ~4 mm above the bottom wall.
-# -X side: rigid hooks (board is tilted in under them); +X side: thin flexing snap posts.
-scd_zb = wall + scd_post
-scd_y0 = 3.5
-scd_top = scd_zb + scd_t
-for sx, thick, ytab in ((-1, 3.0, 4.0), (1, 1.2, 6.0)):
-    xin = sx * (scd_w / 2 + 0.2)
-    for yy in (scd_y0 + 1.0, scd_y0 + scd_l - 1.0 - ytab):
-        xa, xb = sorted((xin, xin + sx * thick))
-        ribs.append(box(xa, xb, yy, yy + ytab, wall - 0.05, scd_top + 1.0))
-        ribs.append(gusset_yz(xa, xb, yy + 0.01, wall - 0.05, scd_top + 1.0, t_front - 0.05))       # print support (45 deg)
-        la, lb = sorted((xin, xin - sx * 0.7))
-        ribs.append(box(la, lb, yy, yy + ytab, scd_top + 0.2, scd_top + 1.0))                  # lip over the board's top face
-        ribs.append(box(la, lb, yy, yy + ytab, scd_zb - 1.0, scd_zb - 0.05))                   # LEDGE under the board's edge (carries the weight)
+# ESP32 "stick": a thin spring arm on the PIN side, between the two header rows, rooted on the front wall (a fin: prints as a
+# column). While the board is slid in from the back, a small ridge on the arm presses it against the stand-off rails, so it
+# cannot tip over towards the middle of the case. The ridge (flexing contact) is fused at the very end (flex_bumps).
+stick_x1 = esp_xp - stick_gap
+stick_y1 = esp_y1 - 2.0
+stick_z0, stick_z1 = esp_zc - stick_h / 2, esp_zc + stick_h / 2
+ribs.append(box(stick_x1 - stick_t, stick_x1, t_front - 0.05, stick_y1, stick_z0, stick_z1))
+_yb = stick_y1 - 5.0
+flex_bumps = [prism_xy([(stick_x1 - 0.05, _yb), (stick_x1 + stick_bump, _yb + 0.4), (stick_x1 + stick_bump, _yb + 1.2),
+                        (stick_x1 - 0.05, _yb + 4.0)], stick_z0, stick_z1)]
+# SCD40: locating pocket against the front wall (chip faces the back): top leg, left/right stop walls; the floor supports it
+scd_y0, scd_y1 = t_front, t_front + scd_t
+scd_z0 = wall + 0.2
+scd_zc = scd_z0 + scd_h / 2
+scd_x1 = scd_x0 + scd_w
+scd_hx = scd_x0 + scd_hdr_u                        # x of the header pin row (the wires go straight up through the divider notch)
+y_scd = scd_y1 + 2.5
+ribs.append(box(scd_x0 - 0.2, scd_x1 + 0.2, t_front - 0.05, y_scd, scd_z0 + scd_h + 0.2, scd_z0 + scd_h + 0.2 + 1.2))   # top leg
+ribs.append(box(scd_x0 - 0.2 - 1.2, scd_x0 - 0.2 + 0.05, t_front - 0.05, y_scd, wall - 0.05, scd_z0 + scd_h + 1.4))      # left stop
+ribs.append(box(scd_x1 + 0.2 - 0.05, scd_x1 + 0.2 + 1.2, t_front - 0.05, y_scd, wall - 0.05, scd_z0 + scd_h + 1.4))      # right stop
 # pivot bosses
 for s in (-1, 1):
     xi = s * inner_x
@@ -286,13 +296,13 @@ for s_ in (-1, 1):
 shell = fuse_all(shell, ribs)
 
 cuts = []
-# display window (active area + margin), centred on the front
-cuts.append(box(-(act_w + 2 * win_margin) / 2, (act_w + 2 * win_margin) / 2, -1, t_front + 0.6,
-                disp_zc - (act_h + 2 * win_margin) / 2, disp_zc + (act_h + 2 * win_margin) / 2))
+# display window = the visible frame drawn on the e-paper (measured) minus win_inset, centred on the front
+win_hw, win_hh = frame_w / 2 - win_inset, frame_h / 2 - win_inset
+cuts.append(box(-win_hw, win_hw, -1, t_front + 0.6, frame_zc - win_hh, frame_zc + win_hh))
 # radar thin skin (recess from the inside leaving radar_skin of plastic)
 cuts.append(box(radar_x - 10, radar_x + 10, radar_skin, t_front + 0.6, strip_zc - 7, strip_zc + 7))
-# light window: blind pocket from inside, leaves bh_skin of (translucent white) plastic
-cuts.append(cyl_y(bh_x, strip_zc, bh_win_d / 2, bh_skin, t_front + 0.6))
+# light window: a real through hole (the 0.5 mm white skin was not transparent enough)
+cuts.append(cyl_y(bh_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
 # SCD40 chamber ventilation slots in the side walls (rear part only: the stand arms cover y = 2..18)
 for i in range(side_rows):
     z0 = side_z0 + i * slot_pitch
@@ -479,8 +489,8 @@ radar_blade = [box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, 9.0, Ds + 0.05,
                box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, t_front + radar_t + 0.2, 9.05, rbz - radar_bar_t / 2, rbz + radar_bar_t / 2)]   # tip (foam tape on the end)
 display_blades = []
 for u_ in dblade_u:                                    # photo view: u from the photo's left edge = +X side, v from the top edge
-    bx = module_x + pcb_w / 2 - u_
-    bz = disp_zc + pcb_h / 2 - dblade_v
+    bx = xu(u_)
+    bz = zv(dblade_v)
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, 9.0, Ds + 0.05, bz - 1.5, bz + 1.5))                       # stiff root
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, pcb_y1 + 0.2, 9.05, bz - dblade_t / 2, bz + dblade_t / 2))  # tip (foam on the end)
 cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + radar_blade + display_blades)
@@ -495,6 +505,15 @@ for z0 in (30.0, 33.6, 37.2):    # upper compartment intake (rear, just above th
 ccuts.append(box(usb_xc - 4.5, usb_xc + 4.5, Ds - 0.1, D + 0.1, esp_zc - 7.5, esp_zc + 7.5))
 ccuts.append(box(-pry_w / 2, pry_w / 2, Ds - 0.1, Ds + pry_d, -0.1, pry_h))   # coin notch: twist a coin here to lift the cover
 cover = cut_all(cover, ccuts).removeSplitter()
+# BH1750 and SCD40 pressure blades (fused after the slots are cut: the SCD40 blade root sits in a vent row)
+bh_bz = strip_zc + bh_blade_dz
+bh_blade = [box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, 9.0, Ds + 0.05, bh_bz - 1.5, bh_bz + 1.5),
+            box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, t_front + bh_t + 0.2, 9.05, bh_bz - bh_blade_t / 2, bh_bz + bh_blade_t / 2)]
+scd_bx = scd_x0 + scd_blade_u
+_scd_root_y = scd_y1 + scd_chip_h + 0.7                 # the thick root starts behind the chip (the chip is 6.5 mm tall)
+scd_blade = [box(scd_bx - scd_blade_w / 2 - 0.5, scd_bx + scd_blade_w / 2 + 0.5, _scd_root_y, Ds + 0.05, scd_zc - 3.0, scd_zc + 3.0),
+             box(scd_bx - scd_blade_w / 2, scd_bx + scd_blade_w / 2, scd_y1 + 0.2, _scd_root_y + 0.05, scd_zc - scd_blade_l / 2, scd_zc + scd_blade_l / 2)]
+cover = fuse_all(cover, bh_blade + scd_blade).removeSplitter()
 
 # ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
 # Plate that slides between the guide rails from the back (cover removed); the back cover holds it in place.
@@ -604,12 +623,6 @@ cable_clip_ridges_on_yoke = _clip_ridges.copy(); cable_clip_ridges_on_yoke.trans
 cable_clip_on_yoke = cable_clip.copy()
 cable_clip_on_yoke.translate(V(0, 0, clip_z))                                          # on the +X yoke arm, stand frame
 
-# BH1750 stop clip: a flat blade pushed in from the back (cover off) into the gap between the BH1750 and the LD2410C,
-# so the BH1750 cannot slide out of its rails. Prints flat.
-stop_x0 = bh_x + bh_w / 2 + 0.05
-stop_clip = fuse_all(box(stop_x0, stop_x0 + stop_t, t_front + 0.05, stop_y1, strip_zc - stop_h / 2, strip_zc + stop_h / 2),
-                     [box(stop_x0, stop_x0 + stop_t, stop_y1 - 0.05, stop_tab_y1, strip_zc - stop_tab_h / 2, strip_zc + stop_tab_h / 2)])
-
 # ----------------------------------------------------------------------------- MOCK-UPS (fit check only)
 # LD2410C component side (from the owner's photo, mm from the left edge / from the top edge as seen in the photo, height).
 # The board is mounted with the header on the top long edge; photo-left = +X (the photo is a view from the cover side).
@@ -621,7 +634,9 @@ radar_part_list = [(0.3, 4.9, 2.2, 5.2, 1.8), (5.1, 7.6, 2.0, 3.6, 1.3), (2.9, 6
 radar_parts = [rp(*t) for t in radar_part_list]
 # WeAct 2.13 back side (owner's photo; u = mm from the photo's left edge = +X side, v = mm from the top edge, height above the PCB)
 def dp(u0, u1, v0, v1, h):
-    return box(module_x + pcb_w / 2 - u1, module_x + pcb_w / 2 - u0, pcb_y1, pcb_y1 + h, disp_zc + pcb_h / 2 - v1, disp_zc + pcb_h / 2 - v0)
+    xa, xb = sorted((xu(u0), xu(u1)))
+    za, zb = sorted((zv(v0), zv(v1)))
+    return box(xa, xb, pcb_y1, pcb_y1 + h, za, zb)
 disp_part_list = [(35.6, 38.9, 12.3, 15.8, 0.6), (49.0, 52.0, 9.4, 12.0, 0.3), (36.9, 45.0, 15.8, 18.7, 0.3), (49.3, 52.6, 15.2, 18.0, 1.8),
                   (46.0, 49.0, 15.5, 22.5, 1.1), (52.8, 56.5, 15.2, 22.5, 1.1), (54.0, 56.2, 9.1, 12.0, 0.6)]
 disp_fpc_parts = [(59.0, 63.0, 7.2, 21.2, 2.0), (63.0, 69.6, 7.5, 20.8, 0.4)]            # FPC connector + the panel's flex on the PCB
@@ -635,17 +650,19 @@ mock = {
     "radar": fuse_all(box(radar_x - radar_w / 2, radar_x + radar_w / 2, t_front, t_front + radar_t, strip_zc - radar_h / 2, strip_zc + radar_h / 2),
                       radar_parts),
     "bh1750": fuse_all(box(bh_x - bh_w / 2, bh_x + bh_w / 2, t_front, t_front + bh_t, strip_zc - bh_h / 2, strip_zc + bh_h / 2),
-                       [box(bh_x - bh_w / 2 + 2, bh_x + bh_w / 2 - 2, t_front + bh_t, t_front + bh_t + 2.4, strip_zc - bh_h / 2 + 1.2, strip_zc + bh_h / 2 - 1.2)]),
+                       [box(bh_x - bh_w / 2 + u0, bh_x - bh_w / 2 + u1, t_front + bh_t, t_front + bh_t + 0.6, strip_zc + z0, strip_zc + z1)
+                        for u0, u1, z0, z1 in ((4.4, 8.0, -0.7, 1.0), (9.3, 11.9, -0.7, 0.8), (7.9, 11.4, 1.8, 3.1))]),   # 3 small SMD parts (photo)
     "esp32c3": fuse_all(box(esp_xp, esp_xp + esp_t, esp_y0, esp_y1, esp_z0, esp_z1),
                         [box(esp_xp + esp_t, esp_xp + esp_t + esp_top, esp_y0, esp_y1, esp_z0 + 1.0, esp_z1 - 1.0)]),  # parts <= 16 mm
-    "scd40": fuse_all(box(-scd_w / 2, scd_w / 2, scd_y0, scd_y0 + scd_l, scd_zb, scd_zb + scd_t),
-                      [box(-5, 5, scd_y0 + scd_l / 2 - 5, scd_y0 + scd_l / 2 + 5, scd_zb + scd_t, scd_zb + scd_t + scd_chip)]),
+    "scd40": fuse_all(box(scd_x0, scd_x1, scd_y0, scd_y1, scd_z0, scd_z0 + scd_h),
+                      [box(scd_x0 + scd_chip_u - scd_chip / 2, scd_x0 + scd_chip_u + scd_chip / 2, scd_y1, scd_y1 + scd_chip_h,
+                           scd_zc - scd_chip / 2, scd_zc + scd_chip / 2)]),
 }
 
 # ----------------------------------------------------------------------------- checks
 report = []
 for n, s in (("shell", shell), ("cover", cover), ("divider", divider), ("yoke", yoke), ("base", base), ("pin", pin_print),
-             ("wallbr", wall_bracket), ("cclip", cable_clip), ("stopcl", stop_clip)):
+             ("wallbr", wall_bracket), ("cclip", cable_clip)):
     report.append("%-6s valid=%s solids=%d volume=%.1f mm3 (~%.1f g PLA)" % (n, s.isValid(), len(s.Solids), s.Volume, s.Volume * 1.24e-3))
 
 for n, m in mock.items():
@@ -730,13 +747,13 @@ wires["bh1750"] = ("bh1750", pin_stack(3.6, "y", +1, dict(x=bh_x + bh_w / 2 - 2.
 for name, zrow in (("esp_top", esp_z1 - 1.27), ("esp_bot", esp_z0 + 1.27)):
     wires[name] = ("esp32c3", pin_stack(esp_xp, "x", -1, dict(x=0, y=(esp_y0 + esp_y1) / 2, z=zrow),
                                         dict(x=0, y=esp_hdr_rows * pn, z=pn)))
-# WeAct 2.13 display: small white connector on the back + plug; cable leaves towards -X (towards the display side)
-cx0 = conn_x_right_edge - disp_conn_edge             # far side of the connector (seen from the front: its left side)
-wires["display"] = ("dispcb", stack(cx0 - disp_plug_len, cx0 + disp_conn_depth, pcb_y1, pcb_y1 + disp_conn_h + 0.5,
-                                    disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2, "x", -1))
-# SCD40: 4-pin header at the +X end, pointing up from the chip side (best case)
-wires["scd40"] = ("scd40", stack(scd_w / 2 - 2.0 - pn / 2, scd_w / 2 - 2.0 + pn / 2, scd_y0 + scd_l / 2 - 2 * pn,
-                                 scd_y0 + scd_l / 2 + 2 * pn, scd_top, scd_top + L_CONN, "z", +1, bend=0.5))   # wires go straight up through the divider slot
+# WeAct 2.13 display: small white connector on the back + plug; the cable leaves AWAY from the header end (towards +X as built)
+cx_a, cx_b = xu(disp_conn_edge - disp_conn_depth), xu(disp_conn_edge)
+cx_c = cx_b - hdr_dir * disp_plug_len
+wires["display"] = ("dispcb", stack(min(cx_a, cx_b, cx_c), max(cx_a, cx_b, cx_c), pcb_y1, pcb_y1 + disp_conn_h + 0.5,
+                                    disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2, "x", int(-hdr_dir)))
+# SCD40: 4-pin header row along Z on the back of the board (pins point to the back cover); the wires go up through the divider notch
+wires["scd40"] = ("scd40", stack(scd_hx - pn / 2, scd_hx + pn / 2, scd_y1, scd_y1 + L_CONN, scd_zc - 2 * pn, scd_zc + 2 * pn, "y", +1))
 
 report.append("--- WIRING (worst case: straight headers + dupont; connector stack %.1f mm + %.0f mm bend) ---" % (L_CONN, BEND))
 for n, (own, (hard, soft)) in wires.items():
@@ -786,7 +803,7 @@ for n_ in ("scd40", "esp32c3", "radar", "bh1750", "dispcb"):
 # RETAIN check (cover on, divider in): a board pulled backwards (+Y, away from the front wall; ESP32: -X, away from its wall)
 # by 0.8 mm must hit the cover blades, rail lips or lips; otherwise a pulled dupont wire could drag it out.
 hold = shell.fuse(cover).fuse(divider)
-for n_, vec in (("dispcb", (0, 0.8, 0)), ("radar", (0, 0.8, 0)), ("bh1750", (0, 0.8, 0)), ("esp32c3", (-0.8, 0, 0)), ("scd40", (0, 0, 0.8))):
+for n_, vec in (("dispcb", (0, 0.8, 0)), ("radar", (0, 0.8, 0)), ("bh1750", (0, 0.8, 0)), ("esp32c3", (-0.8, 0, 0)), ("scd40", (0, 0.8, 0))):
     d_ = mock[n_].copy()
     d_.translate(V(*vec))
     v_ = overlap(d_, hold)
@@ -804,7 +821,7 @@ for label_, vec_ in esp_dirs:
 # (by `bump`) along its whole insertion path must be free of housing, boards, connectors, divider and clip.
 eps_t = 1.5 * tongue_t * bump / tongue_len ** 2
 report.append("SNAP 4 tongues (left, right, top, bottom), 45-deg release ramps; strain while snapping ~%.1f %% (PLA ok < ~2.5 %%, PETG < ~4 %%)" % (eps_t * 100))
-obstacles = [shell, divider, stop_clip] + list(mock.values()) + [h for _, (h, _) in wires.values()]
+obstacles = [shell, divider] + list(mock.values()) + [h for _, (h, _) in wires.values()]
 for i_, (tg, name_) in enumerate(zip(tongues, ("left", "right", "top", "bottom"))):
     inward = [V(bump + 0.05, 0, 0), V(-bump - 0.05, 0, 0), V(0, 0, -bump - 0.05), V(0, 0, bump + 0.05)][i_]
     hit = []
@@ -819,12 +836,6 @@ for i_, (tg, name_) in enumerate(zip(tongues, ("left", "right", "top", "bottom")
                   % (name_, rest, "free" if not hit else "BLOCKED at %s <-- CHECK" % hit))
 
 # accessories
-for n_, part_ in (("stop clip", stop_clip),):
-    v_ = overlap(part_, shell) + overlap(part_, cover) + overlap(part_, divider) + sum(overlap(part_, m) for m in mock.values()) + sum(overlap(part_, h) for _, (h, _) in wires.values())
-    report.append("INTERFERENCE %-10s x everything = %.3f mm3 %s" % (n_, v_, "OK" if v_ < 0.5 else "<-- CHECK"))
-d_ = mock["bh1750"].copy()
-d_.translate(V(0.8, 0, 0))
-report.append("RETAIN  bh1750 +X (out of its rails) %s" % ("held by the stop clip" if overlap(d_, stop_clip) > 0.05 else "NOT HELD <-- CHECK"))
 v_ = overlap(cable_clip_body_on_yoke, yoke_nom) + overlap(cable_clip_on_yoke, shell_up) + overlap(cable_clip_on_yoke, cover_up) + sum(overlap(cable_clip_on_yoke, p) for p in pins_nom)
 report.append("INTERFERENCE cable clip body on yoke = %.3f mm3 %s" % (v_, "OK" if v_ < 0.5 else "<-- CHECK"))
 bite_ = overlap(cable_clip_ridges_on_yoke, yoke_nom)
@@ -859,8 +870,9 @@ def path_clear(name, shape, vec, steps, extra=()):
             bad.append(k)
     report.append("SLIDE-IN %-8s %s" % (name, "clear" if not bad else "BLOCKED at offsets %s" % bad))
 path_clear("esp32c3", mock["esp32c3"], (0, 1, 0), (24, 18, 12, 6, 3, 0))
-path_clear("bh1750", mock["bh1750"], (1, 0, 0), (44, 40, 32, 24, 16, 8, 4, 0))        # enters from the back right of the rails
-path_clear("radar", mock["radar"], (0, 1, 0), (24, 18, 12, 6, 3, 0), extra=(mock["bh1750"],))        # pushed in from the back
+path_clear("bh1750", mock["bh1750"], (0, 1, 0), (24, 18, 12, 6, 3, 0))                  # pushed in from the back
+path_clear("radar", mock["radar"], (0, 1, 0), (24, 18, 12, 6, 3, 0))                        # pushed in from the back
+path_clear("scd40", mock["scd40"], (0, 1, 0), (24, 18, 12, 6, 3, 0))                          # pushed in from the back
 
 # Printability (supports, bridges, overhangs) is checked on the exported STLs by hardware/tools/check_printability.py
 
@@ -882,6 +894,15 @@ T_hold = 2 * F_arm * math.tan(flank + math.atan(0.35)) * det_r
 report.append("DETENT %d clicks every %.0f deg (%+d..%+d): ridges seated free at every click: %s; ride over a ridge between clicks: %s"
               % (len(DET_ANGLES), det_step, DET_ANGLES[0], DET_ANGLES[-1], "yes" if ok_seat else "NO <-- CHECK", "yes" if ok_click else "NO <-- CHECK"))
 report.append("DETENT holding torque ~%.0f N*mm (vs ~3 N*mm needed at 40 deg); extra arm flex per click %.2f mm" % (T_hold, nub_h))
+
+# DISPLAY alignment (measured module): the visible frame must be centred on the window and the window must lie inside the glass
+glass_x0, glass_x1 = module_x + panel_dx - panel_w / 2, module_x + panel_dx + panel_w / 2
+glass_z0, glass_z1 = disp_zc - panel_h / 2, disp_zc + panel_h / 2
+inside = (glass_x0 <= -win_hw and win_hw <= glass_x1 and glass_z0 <= frame_zc - win_hh and frame_zc + win_hh <= glass_z1)
+report.append("DISPLAY window x[%.1f,%.1f] z[%.1f,%.1f] (%.1f x %.1f mm); module centre at x=%+.1f, header end at %s; visible frame offset from the window centre "
+              "dx %.2f dz %.2f mm; window inside the glass: %s; PCB spans x[%.1f,%.1f] (side walls at +-%.1f)"
+              % (-win_hw, win_hw, frame_zc - win_hh, frame_zc + win_hh, 2 * win_hw, 2 * win_hh, module_x, "-X" if hdr_dir < 0 else "+X",
+                 module_x + frame_dx, 0.0, "yes" if inside else "NO <-- CHECK", module_x - pcb_w / 2, module_x + pcb_w / 2, inner_x))
 
 # ----------------------------------------------------------------------------- stability check
 rho = 1.24e-3
@@ -942,7 +963,7 @@ add("Yoke", yoke)
 add("Base", base)
 add("CableClip", cable_clip_on_yoke)
 add("WallBracket_alt", wall_bracket, App.Placement(V(200, 0, 0), App.Rotation()))
-add("BH1750StopClip", stop_clip, App.Placement(body_lift, App.Rotation()))
+pass
 for i_, p_ in enumerate(pins_nom):
     add("PivotPin%d" % (i_ + 1), p_)
 for n, m in mock.items():
@@ -969,12 +990,17 @@ def export(name, shape, rot, shift):
     App.closeDocument(tmp.Name)
     report.append("STL %-22s bbox %.1f x %.1f x %.1f mm" % (name, bb.XLength, bb.YLength, bb.ZLength))
 
+# ESP32 stick ridge: the flexing contact is added last so the collision checks above see the rigid arm only
+_ridge = fuse_all(flex_bumps[0], flex_bumps[1:])
+report.append("STICK ridge presses the ESP32 board by %.2f mm (the arm flexes; arm strain ~%.2f %%); ridge vs board overlap %.2f mm3"
+              % (stick_bump - stick_gap, 1.5 * stick_t * (stick_bump - stick_gap + 0.2) / ((_yb - t_front) ** 2) * 100, overlap(_ridge, mock["esp32c3"])))
+shell = shell.fuse(_ridge).removeSplitter() if False else shell.fuse(_ridge)
+
 # geometry the doc renderer needs (hardware/tools/render_docs.py), body frame, mm
 import json as _json
 _json.dump({
-    "display_active": {"x0": -act_w / 2, "x1": act_w / 2, "z0": disp_zc - act_h / 2, "z1": disp_zc + act_h / 2, "y": panel_y0},
-    "display_window": {"x0": -(act_w + 2 * win_margin) / 2, "x1": (act_w + 2 * win_margin) / 2,
-                       "z0": disp_zc - (act_h + 2 * win_margin) / 2, "z1": disp_zc + (act_h + 2 * win_margin) / 2},
+    "display_active": {"x0": -frame_w / 2, "x1": frame_w / 2, "z0": frame_zc - frame_h / 2, "z1": frame_zc + frame_h / 2, "y": panel_y0},
+    "display_window": {"x0": -win_hw, "x1": win_hw, "z0": frame_zc - win_hh, "z1": frame_zc + win_hh},
     "D": D, "body_lift": gap_bottom, "yoke_back_y": pivot_y + arm_w / 2, "base_shift": 5 + base_t,
     "clip_z": clip_z, "wall_bracket_shift": pivot_z - arm_w / 2,
 }, open(os.path.join(here, "render_meta.json"), "w"), indent=1)
@@ -986,8 +1012,7 @@ export("sniffy_stand_yoke", yoke, -90, (0, 0, pivot_y + arm_w / 2))   # lying on
 export("sniffy_stand_base", base, 0, (0, 0, 5 + base_t))
 export("sniffy_wall_bracket", wall_bracket, 0, (0, 0, -(pivot_z - arm_w / 2)))          # lying on its bottom face
 export("sniffy_cable_clip", cable_clip, 0, (0, 0, 0))                                      # flat
-_sc = stop_clip.copy(); _sc.rotate(V(0, 0, 0), V(0, 1, 0), 90); _bb = _sc.BoundBox          # flat on its side
-export("sniffy_bh1750_stop_clip", _sc, 0, (-_bb.XMin, -_bb.YMin, -_bb.ZMin))
+pass
 _pin_up = pin_print.copy()                       # print upright, head down: axis +X -> +Z
 _pin_up.translate(V(-(W / 2 + 0.3 + arm_t + pin_head_t), -pivot_y, -pz))
 _pin_up.rotate(V(0, 0, 0), V(0, 1, 0), 90)
@@ -1020,16 +1045,17 @@ if pv_dir:
         return out
 
     # --- display module (PCB, panel, white connector + plug)
-    cx0 = conn_x_right_edge - disp_conn_edge
+    d_out = -hdr_dir                                   # direction the display cable leaves the connector (+1 = +X)
     grp("divider", (205, 212, 225), divider)
-    grp("stop_clip", (240, 160, 40), stop_clip)
     grp("disp_pcb", (20, 20, 25), box(module_x - pcb_w / 2, module_x + pcb_w / 2, pcb_y0, pcb_y1, disp_zc - pcb_h / 2, disp_zc + pcb_h / 2))
     grp("disp_panel", (235, 235, 230), mock["panel"])
     grp("disp_parts", (70, 70, 78), [dp(*t) for t in disp_part_list + disp_fpc_parts[:1]])
     grp("disp_flex", (230, 160, 40), dp(*disp_fpc_parts[1]))
     grp("disp_blades", (232, 232, 235), display_blades)
-    grp("disp_conn", (245, 245, 240), [box(cx0, cx0 + disp_conn_depth, pcb_y1, pcb_y1 + disp_conn_h, disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2),
-                                       box(cx0 - disp_plug_len, cx0, pcb_y1 + 0.2, pcb_y1 + disp_conn_h + 0.3, disp_zc - disp_conn_l / 2 - 0.3, disp_zc + disp_conn_l / 2 + 0.3)])
+    _ca, _cb = sorted((xu(disp_conn_edge - disp_conn_depth), xu(disp_conn_edge)))
+    _pa, _pb = sorted((xu(disp_conn_edge), xu(disp_conn_edge) + d_out * disp_plug_len))
+    grp("disp_conn", (245, 245, 240), [box(_ca, _cb, pcb_y1, pcb_y1 + disp_conn_h, disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2),
+                                       box(_pa, _pb, pcb_y1 + 0.2, pcb_y1 + disp_conn_h + 0.3, disp_zc - disp_conn_l / 2 - 0.3, disp_zc + disp_conn_l / 2 + 0.3)])
     # --- ESP32-C3 SuperMini (standing on its long edge, components towards the wall)
     grp("esp_pcb", (30, 30, 45), box(esp_xp, esp_xp + esp_t, esp_y0, esp_y1, esp_z0, esp_z1))
     grp("esp_parts", (190, 195, 200), [box(esp_xp + esp_t, esp_xp + esp_t + 2.4, esp_y0 + 0.6, esp_y0 + 0.6 + 16.6, esp_zc - 6.6, esp_zc + 6.6),
@@ -1045,14 +1071,17 @@ if pv_dir:
             dups.append(box(esp_xp - HDR - DUP, esp_xp - HDR, yy - 1.2, yy + 1.2, zrow + 0.1, zrow + pn - 0.1))
     grp("esp_header", (15, 15, 15), hdr)
     grp("dupont", (70, 70, 80), dups)
-    # --- SCD40 breakout
-    grp("scd_pcb", (30, 80, 170), box(-scd_w / 2, scd_w / 2, scd_y0, scd_y0 + scd_l, scd_zb, scd_zb + scd_t))
-    grp("scd_chip", (200, 205, 210), box(-5, 5, scd_y0 + scd_l / 2 - 5, scd_y0 + scd_l / 2 + 5, scd_zb + scd_t, scd_zb + scd_t + scd_chip))
-    sx_ = scd_w / 2 - 2.0
-    grp("scd_header", (15, 15, 15), box(sx_ - pn / 2, sx_ + pn / 2, scd_y0 + scd_l / 2 - 2 * pn, scd_y0 + scd_l / 2 + 2 * pn, scd_top, scd_top + HDR))
+    # --- SCD40 breakout (against the front wall, chip facing the back; 4-pin header row along Z, wires up through the divider notch)
+    grp("scd_pcb", (30, 80, 170), box(scd_x0, scd_x1, scd_y0, scd_y1, scd_z0, scd_z0 + scd_h))
+    grp("scd_chip", (200, 205, 210), box(scd_x0 + scd_chip_u - scd_chip / 2, scd_x0 + scd_chip_u + scd_chip / 2, scd_y1, scd_y1 + scd_chip_h,
+                                         scd_zc - scd_chip / 2, scd_zc + scd_chip / 2))
+    grp("scd_header", (15, 15, 15), box(scd_hx - pn / 2, scd_hx + pn / 2, scd_y1, scd_y1 + HDR, scd_zc - 2 * pn, scd_zc + 2 * pn))
     for i in range(4):
-        yy = scd_y0 + scd_l / 2 - 1.5 * pn + i * pn
-        groups.setdefault("dupont", []).append(box(sx_ - 1.2, sx_ + 1.2, yy - 1.2, yy + 1.2, scd_top + HDR, scd_top + HDR + DUP))
+        zz = scd_zc - 1.5 * pn + i * pn
+        groups.setdefault("dupont", []).append(box(scd_hx - 1.2, scd_hx + 1.2, scd_y1 + HDR, scd_y1 + L_CONN, zz - 1.2, zz + 1.2))
+    grp("scd_blade", (232, 232, 235), scd_blade)
+    grp("bh_blade", (232, 232, 235), bh_blade)
+    grp("esp_stick", (232, 232, 235), [box(stick_x1 - stick_t, stick_x1, t_front - 0.05, stick_y1, stick_z0, stick_z1)] + flex_bumps)
     # --- LD2410C radar (antenna side faces the front wall)
     grp("radar_pcb", (25, 60, 200, 0) if False else (20, 70, 150), box(radar_x - radar_w / 2, radar_x + radar_w / 2, t_front, t_front + radar_t, strip_zc - radar_h / 2, strip_zc + radar_h / 2))
     grp("radar_parts", (60, 60, 65), radar_parts)
@@ -1073,11 +1102,11 @@ if pv_dir:
     zb_row, zt_row = esp_z0 + pn / 2, esp_z1 - pn / 2
     cols_disp = [(150, 90, 40), (220, 40, 40), (240, 140, 30), (240, 220, 40), (50, 170, 70), (50, 100, 220), (150, 70, 190), (150, 150, 150)]
     wires_ = []
-    xp, yp = cx0 - disp_plug_len, pcb_y1 + 1.8
+    xp, yp = xu(disp_conn_edge) + d_out * disp_plug_len, pcb_y1 + 1.8
     for i in range(8):
         zp = disp_zc + (i - 3.5) * 2.0
         lane = 9.0 + i * 1.2
-        pts = [(xp, yp, zp), (xp - 7, yp, zp), (xp - 7, lane, zp + 6), (xp - 7, lane, 50), (xe - 6, lane, zb_row), (xe, pin_y(i), zb_row)]
+        pts = [(xp, yp, zp), (xp + d_out * 7, yp, zp), (xp + d_out * 7, lane, zp + 6), (xp + d_out * 7, lane, 50), (xe - 6, lane, zb_row), (xe, pin_y(i), zb_row)]
         grp("wire_d%d" % i, cols_disp[i], tube(pts))
     cols5 = [(220, 40, 40), (20, 20, 20), (240, 220, 40), (50, 170, 70), (245, 245, 245)]
     for i in range(5):       # radar -> ESP top row (5 pins along X on the long edge)
@@ -1089,10 +1118,10 @@ if pv_dir:
         z0 = strip_zc - 1.5 * pn + i * pn
         pts = [(bx, 3.6 + L_CONN, z0), (bx, 22.0, z0), (bx + 4, 24.0, z0), (xe - 9, 24.0, z0), (xe - 6, pin_y(4 + i), zt_row), (xe, pin_y(4 + i), zt_row)]
         grp("wire_b%d" % i, cols5[i], tube(pts))
-    for i in range(4):       # SCD40 -> ESP top row
-        yy = scd_y0 + scd_l / 2 - 1.5 * pn + i * pn
-        lane = 19.0 + i * 1.0
-        pts = [(sx_, yy, scd_top + L_CONN), (sx_ + 0.6, yy, div_z + div_t + 3), (sx_ + 1, lane, 40), (sx_ + 1, lane, 66), (xe - 5, lane + 1, zt_row), (xe, pin_y(4 + i), zt_row)]
+    for i in range(4):       # SCD40 -> ESP top row: from the header stack end straight up through the divider notch
+        zz = scd_zc - 1.5 * pn + i * pn
+        lane = 14.0 + i * 1.6
+        pts = [(scd_hx, scd_y1 + L_CONN, zz), (scd_hx, lane, zz + 2), (scd_hx + 0.3, lane, div_z + div_t + 3), (scd_hx + 1, lane, 40), (scd_hx + 1, lane, 66), (xe - 5, lane + 1, zt_row), (xe, pin_y(4 + i), zt_row)]
         grp("wire_s%d" % i, cols5[i], tube(pts))
     for name, shapes in groups.items():
         sh = shapes[0]

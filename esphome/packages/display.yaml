@@ -97,7 +97,7 @@ display:
     dc_pin: ${pin_epd_dc}
     reset_pin: ${pin_epd_rst}
     busy_pin: ${pin_epd_busy}
-    rotation: 90
+    rotation: ${display_rotation}   # 90 / 270: depends on how the module is mounted (see sniffy.yaml)
     update_interval: never          # refreshes are driven by the interval below
     full_update_every: 30           # periodic full refresh clears ghosting
     lambda: |-

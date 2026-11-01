@@ -14,3 +14,4 @@ hardware/pcb/**/*-backups/
 hardware/pcb/**/*.lck
 hardware/pcb/**/fp-info-cache
 hardware/pcb/**/*.kicad_prl
+hardware/freecad/raw.log

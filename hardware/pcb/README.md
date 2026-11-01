@@ -47,7 +47,7 @@ The v1 bring-up (dupont) is the cheapest way to confirm these. Change a pin in `
 
 ## Architecture (decided: A)
 One PCB parallel to the front wall, ~10 mm behind it:
-- **front side** (facing the front wall): LD2410C and BH1750 in their sockets, in the "forehead" strip above the display, behind the thin radar and light skins;
+- **front side** (facing the front wall): LD2410C and BH1750 in their sockets, in the "forehead" strip above the display, behind the thin radar skin and the light hole;
 - display cable to J6;
 - **back side**: ESP32-C3 SuperMini in its sockets, USB-C at the bottom edge towards the rear cable exit;
 - **SCD40 strip**: a narrow tongue of the board reaching down into the SCD40 chamber, connected to the main board only by a thin

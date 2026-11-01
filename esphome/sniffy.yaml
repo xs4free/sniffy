@@ -9,6 +9,7 @@ substitutions:
   pressure_entity: "sensor.sniffy_pressure_source"  # HA entity in hPa for SCD40 pressure compensation (optional, see pressure.yaml)
   co2_alert_default: "1200"        # ppm, local "ventilate" alert (adjustable from HA)
   min_refresh_s: "120"             # never refresh the e-paper faster than this
+  display_rotation: "270"           # module is mounted with the header end at -X (content upside down at 90); if the picture is upside down use "90"
 
 packages:
   board: !include packages/board_esp32c3_supermini.yaml

@@ -50,6 +50,7 @@ Last updated: 2026-10-31
 | D40 | **v2 PCB decisions:** architecture A (one carrier behind the display), **JLCPCB assembles the SMD passives** (LCSC: C15008 ×2, C45783, C14663 ×3, C23162 ×2 DNP), modules stay socketed (THT, hand-soldered), **SCD40 on a thermally isolated strip of the board** (milled slot) | active | Owner, round 30. MLCC instead of electrolytics (2 × 100 µF for DC-bias derating) |
 | D41 | **Tilt detents** instead of plain friction: 2 radial V-ridges per arm + ring of radial V-grooves in the body side walls, 9 clicks every 10° (−40..+40°), ~57 N·mm holding torque; same on the wall bracket. Pins stay smooth | active | Owner asked about ribs on the pins for click-adjusting; ribs on the pins cannot click (rigid boss, nothing flexes) and do not print well at 5 mm, the face detents reuse the arm preload |
 | D42 | Doc renders show the e-paper with typical content (texture mapped onto the active area, masked by the window); geometry for the renderer comes from `hardware/freecad/render_meta.json` (written by the build) | active | Owner request |
+| D43 | **First print review (round 32):** (1) display window = the measured visible frame (50.3 × 25 mm minus 0.25), module orientation as built (header −X), firmware `display_rotation`; (2) BH1750: rails replaced by a locating pocket + back-cover pressure arm (soldered header blocked the rails), light window = Ø5 through-hole, stop clip removed; (3) ESP32: spring stick on the pin side; (4) SCD40: real size ≈ 21 × 13 mm, lies against the front wall chip facing the back, pressure arm from the back cover, old posts removed | active | Owner printed the shell and sent photos with a ruler |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
 | ~~D6a~~ | ~~Display: WeAct 2.9″~~ | superseded by D6 | owner has the 2.13″ |
@@ -59,13 +60,13 @@ Last updated: 2026-10-31
 | Item | Assumption | Where it matters |
 |---|---|---|
 | WeAct 2.13″ back (owner's photo) | 4 mounting holes ≈ Ø3 at ≈ 66 × 24 mm; white connector ≈ 5.2 × 16 mm, 8 pins ≈ 2.0 mm pitch, right edge ≈ 25 mm from the end (owner: 26); parts on the back ≤ ~2 mm (inductor ≈ 1.8, FPC connector ≈ 2) in the right half; bare: top strip, vertical band between the connector and the parts, bottom strip | blades, divider band, connector stack |
-| WeAct 2.13″ panel | panel 59.2 (owner) × 29.2 at the left edge; active area 48.55 × 23.71, starting 6 mm (owner) from the left PCB edge, vertically centred; **PCB + e-paper 3.1 mm thick (owner)**, split assumed 1.6 + 1.5 | window size/position, module offset, brackets |
+| WeAct 2.13″ panel + frame | **measured from the owner's caliper/ruler photos (round 32, ±0.5 mm):** glass incl. tail 57.4 × 27.6 mm centred 1.1 mm towards the header end; visible frame 50.3 × 25.0 mm centred 2.8 mm towards the header end; PCB + e-paper 3.1 mm; **mounted with the header end towards −X** | window, module position |
 | Display white connector | verified by owner: back of PCB, 3 mm tall, right side 26 mm from the PCB edge (back view), cable leaves towards the display side. **Assumed:** 5 mm deep, 12 mm long (along the width), vertically centred, plug 6 mm long | cable clearance (current stack: 3.5 mm behind the module, 6 mm bend) |
 | ESPHome display model | `2.13inv2` (250 × 122); alternatives `2.13inv3`, `2.13in-ttgo-b74` | first bring-up |
 | ESP32-C3 SuperMini | 22.52 × 18, 2 × 8 header, 3.2 mm parts on the top side (≤16 mm wide), USB-C at one short end, LED on GPIO8 | mount, pins |
 | LD2410C | **from the owner's photo:** ≈ 22 × 16 mm, 5-pin 2.54 header on the component side along a **long** edge, ≈ 3.6 mm from one corner and ≈ 0.5 mm from the edge; regulator at one short edge, 4 pads (VIN … GND) at the other, crystal and other parts ~1 mm from the bottom edge; bare strip under the silkscreen text in the middle (used by the pressure blade); thickness assumed 1.0 | tray, blade, header stack |
 | BH1750 (GY-302) | **verified from the owner's photo:** ≈ 13.8 × 18.2 mm (scale from the 2.54 mm header pitch, ±0.5 mm), 5-pin header on the short edge with the plastic on the label/back side, pins ADDR-SDA-SCL-GND-VCC, long edges free of components, **2 mounting holes ≈ Ø3.2, 9.0 mm apart, 2.5 mm from the long edges and 3.1 mm from the end opposite the header** (not used yet). Board thickness assumed 1.6 | rails/lips, option to use the holes |
-| SCD40 breakout | 26 × 18 | pocket |
+| SCD40 breakout | **≈ 21 × 13 mm** (estimated from the dry-fit photo, ±1 mm; chip ≈ 10 mm square, pads on one short edge, bare strip between pads and chip) – exact numbers wanted | pocket, blade |
 | Masses | housing from volume at 1.24 g/cm³, electronics typical | pivot height, friction |
 | PETG arm flex | E ≈ 2000 MPa, μ ≈ 0.35 | tilt friction margin ×3.7 – test and tune `arm_preload` |
 | Front skins | 1.2 mm radar skin and 0.5 mm light skin work | radar range, lux calibration |
@@ -112,6 +113,7 @@ Last updated: 2026-10-31
 29. **Round 29:** v2 PCB schematic (D39); open items O3/O4.
 30. **Round 30:** pushed; CAD CI ran green on GitHub on its first run. v2 PCB decisions (D40): SMD passives with LCSC numbers, JLCPCB-only BOM export, SCD40 strip, architecture A.
 31. **Round 31:** e-paper content in the front renders (D42); tilt detents (D41).
+32. **Round 32:** first print: display offset (my model put the glass against one PCB end; the photos show it nearly centred, frame 2.8 mm off-centre, and the module sits header-end −X) fixed from the measurements and cross-checked against the old print (content cut ≈ 3 mm at +X, gap at −X); BH1750 rails → pocket + arm + through-hole; ESP32 stick; SCD40 resized and moved (D43). Open: exact SCD40 size, BH1750 sensor position (front photo).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

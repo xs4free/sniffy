@@ -37,10 +37,12 @@ jobs:
         working-directory: hardware/freecad
         run: |
           set -o pipefail
-          freecadcmd build_housing.py 2>&1 | tr '\r' '\n' | grep -v -E '^\s*\([0-9]+ %\)|^\s*$' | tee build.log
-          parts=$(grep -c 'valid=True' build.log || true)
+          freecadcmd build_housing.py > raw.log 2>&1 || true
+          # count on the raw output: the progress bar shares a line with the first part's validity text
+          parts=$(tr '\r' '\n' < raw.log | grep -o 'valid=True' | wc -l)
+          tr '\r' '\n' < raw.log | sed -E 's/^.*\([0-9]+ %\)[[:space:]]*//' | grep -v -E '^\s*$' | tee build.log
           echo "valid parts: $parts"
-          if [ "$parts" -lt 9 ]; then echo "::error::expected 9 valid parts, got $parts"; exit 1; fi
+          if [ "$parts" -lt 8 ]; then echo "::error::expected 8 valid parts, got $parts"; exit 1; fi
           if grep -E 'valid=False|CHECK|FREE|NOT HELD|BLOCKED|FLOATING|HARD|bend zone|TIPS|Traceback|Exception' build.log; then
             echo "::error::a model check failed (see the lines above)"; exit 1
           fi
