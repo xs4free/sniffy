@@ -10,7 +10,7 @@ edge that carries the pin header.
 | SCD40 breakout (4-pin: SDA, SCL, VCC, GND) | 22.1 × 13.9 | 1, 2 |
 | BH1750 GY-302 (5-pin, V322) | 18.4 × 14.1 | 3, 4 |
 | HLK-LD2410C (5-pin: TX, RX, OUT, GND, VCC) | 22.0 × 16.0 (long side 22.0–22.6) | 5, 6 |
-| SHT40 breakout (4-pin), **estimated** | 13.0 × 10.0 | photo of the back (round 34) |
+| SHT40 breakout (4-pin), **estimated** | 13.0 × 10.0 | photos of back and front (rounds 34–35) |
 
 ## SCD40 breakout
 - Board 22.1 (along the header edge's perpendicular) × 13.9.
@@ -32,12 +32,14 @@ edge that carries the pin header.
 - 5-pin header along a long edge, pitch 2.54 mm, silkscreen order TX, RX, OUT, GND, VCC.
 - Antenna patches on the component side, MCU in the middle, passives along the edges (already modelled as `radar_part_list`).
 
-## SHT40 breakout (estimate from a photo, no caliper)
-- Scale taken from the 4 header pads (2.54 mm pitch = 251 px): board 13.0 × 10.0 mm (±0.3).
-- 4 plated holes (pad Ø≈2.0, drill ≈1.0) along the 10 mm edge, row 1.2 mm from the edge, pin 1 about 1.0 mm from the corner.
-- Round cut-out Ø3.3 mm near the far corner (2.1 mm from one long edge, 2.4 mm from the far short edge): thermal break or mounting hole.
-- Silkscreen "SHT40" on the back. The sensor chip is on the other face; its position is **assumed** (centre 5 mm from the far end)
-  until a photo of the front is available. Pressure blade position on the board is also assumed.
+## SHT40 breakout (estimate from photos of both faces, no caliper)
+- Scale from the 4 header pads (2.54 mm pitch = 219 px on the front photo): board 13.0 × 10.0 mm (±0.3).
+- Header: 4 plated holes (pad Ø≈2.0, drill ≈1.0) along the 10 mm edge, row 1.2 mm from the edge, silkscreen SDA, SCL, GND, VIN.
+- Chip U1 (≈ 2 × 1.6 mm with pads, 0.5 mm tall): 11.2 mm from the header edge (1.8 mm from the far end), 3.1 mm from the SDA-side
+  long edge (1.9 mm off the centre line towards SDA).
+- R1, R2 (10 k, 0603) and C1 sit 5–8 mm from the header edge, ≈ 0.6 mm tall.
+- Round cut-out Ø3.3 mm in the far corner on the VIN side (2.1 mm from the long edge, 2.5 mm from the far edge): thermal break.
+- Bare area for the cover's pressure blade: beside C1, 6.5 mm from the header edge, 3.2 mm off the centre line towards VIN.
 
 ## How this is used
 `hardware/freecad/build_housing.py` reads these values as the `scd_*`, `bh_*` and `radar_*` parameters.

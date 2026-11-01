@@ -66,12 +66,14 @@ P = dict(
     scd_x0=9.0, scd_hdr_u=1.2, scd_chip_u=15.6,                  # board x start, header row / chip centre distance from the header end
     scd_blade_u=7.3, scd_blade_w=2.5, scd_blade_l=5.0,           # blade on the bare strip between the pads and the chip
     # SHT40 breakout (main temperature / humidity sensor) in its OWN compartment at the other end of the lower chamber, away from the
-    # SCD40 and from the electronics above the divider. Board size ESTIMATED from the owner's photo of the back (pad pitch 2.54 mm as
-    # scale): 13.0 x 10.0 mm, 4-pin header along the 10 mm edge, a 3.3 mm round cut-out near the far corner. The chip is on the
-    # other face (not photographed): position ASSUMED. The header row runs along Z, so the 10 mm edge is the height.
-    sht_w=13.0, sht_h=10.0, sht_t=1.6, sht_chip=3.0, sht_chip_h=1.5,
-    sht_x0=-36.0, sht_hdr_u=1.2, sht_chip_u=5.0,                 # board x start, header row distance from the right end, chip centre from the left end
-    sht_blade_u=8.5, sht_blade_w=2.5, sht_blade_l=4.0,           # pressure blade from the back cover (position on the board is ASSUMED)
+    # SCD40 and from the electronics above the divider. Board 13.0 x 10.0 mm ESTIMATED from the owner's photos of both faces (pad
+    # pitch 2.54 mm as scale, +-0.3 mm). 4-pin header (SDA SCL GND VIN) along the 10 mm edge (row along Z); chip U1 (~2 x 1.6 mm,
+    # 0.5 mm tall) 11.2 mm from the header edge and 3.1 mm from the SDA-side edge, i.e. 1.8 mm from the far end and 1.9 mm off-centre
+    # towards SDA; R1/R2/C1 (0.6 mm) sit 5-8 mm from the header edge; a 3.3 mm cut-out in the far corner on the VIN side.
+    # Mounted chip facing the back, header towards +X, SDA at low Z.
+    sht_w=13.0, sht_h=10.0, sht_t=1.6, sht_chip=2.0, sht_chip_h=0.8, sht_chip_dz=-1.9,
+    sht_x0=-36.0, sht_hdr_u=1.2, sht_chip_u=1.8,                 # board x start, header row distance from the right end, chip centre from the left end
+    sht_blade_u=6.5, sht_blade_dz=3.2, sht_blade_w=2.5, sht_blade_l=4.0,   # pressure blade on the bare area beside C1 (6.5 mm from the header edge)
     part_x=-12.0, part_t=1.6, part_floor_gap=0.4,                # partition wall (part of the divider) between SHT40 and SCD40 compartments
     # ESP32 stick: spring arm on the pin side that keeps the board against its wall rails while it is slid in
     stick_t=1.2, stick_h=7.0, stick_bump=0.5, stick_gap=0.1,
@@ -536,8 +538,8 @@ scd_blade = [box(scd_bx - scd_blade_w / 2 - 0.5, scd_bx + scd_blade_w / 2 + 0.5,
              box(scd_bx - scd_blade_w / 2, scd_bx + scd_blade_w / 2, scd_y1 + 0.2, _scd_root_y + 0.05, scd_zc - scd_blade_l / 2, scd_zc + scd_blade_l / 2)]
 sht_bx = sht_x0 + sht_blade_u
 _sht_root_y = sht_y1 + sht_chip_h + 0.7
-sht_blade = [box(sht_bx - sht_blade_w / 2 - 0.5, sht_bx + sht_blade_w / 2 + 0.5, _sht_root_y, Ds + 0.05, sht_zc - 3.0, sht_zc + 3.0),
-             box(sht_bx - sht_blade_w / 2, sht_bx + sht_blade_w / 2, sht_y1 + 0.2, _sht_root_y + 0.05, sht_zc - sht_blade_l / 2, sht_zc + sht_blade_l / 2)]
+sht_blade = [box(sht_bx - sht_blade_w / 2 - 0.5, sht_bx + sht_blade_w / 2 + 0.5, _sht_root_y, Ds + 0.05, sht_zc + sht_blade_dz - 3.0, sht_zc + sht_blade_dz + 3.0),
+             box(sht_bx - sht_blade_w / 2, sht_bx + sht_blade_w / 2, sht_y1 + 0.2, _sht_root_y + 0.05, sht_zc + sht_blade_dz - sht_blade_l / 2, sht_zc + sht_blade_dz + sht_blade_l / 2)]
 cover = fuse_all(cover, bh_blade + scd_blade + sht_blade).removeSplitter()
 
 # ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
@@ -687,7 +689,7 @@ mock = {
                            scd_zc - scd_chip / 2, scd_zc + scd_chip / 2)]),
     "sht40": fuse_all(box(sht_x0, sht_x1, sht_y0, sht_y1, sht_z0, sht_z0 + sht_h),
                       [box(sht_x0 + sht_chip_u - sht_chip / 2, sht_x0 + sht_chip_u + sht_chip / 2, sht_y1, sht_y1 + sht_chip_h,
-                           sht_zc - sht_chip / 2, sht_zc + sht_chip / 2)]),
+                           sht_zc + sht_chip_dz - sht_chip / 2, sht_zc + sht_chip_dz + sht_chip / 2)]),
 }
 
 # ----------------------------------------------------------------------------- checks
@@ -1124,7 +1126,7 @@ if pv_dir:
     grp("scd_blade", (232, 232, 235), scd_blade)
     grp("sht_pcb", (200, 40, 60), box(sht_x0, sht_x1, sht_y0, sht_y1, sht_z0, sht_z0 + sht_h))
     grp("sht_chip", (200, 205, 210), box(sht_x0 + sht_chip_u - sht_chip / 2, sht_x0 + sht_chip_u + sht_chip / 2, sht_y1, sht_y1 + sht_chip_h,
-                                         sht_zc - sht_chip / 2, sht_zc + sht_chip / 2))
+                                         sht_zc + sht_chip_dz - sht_chip / 2, sht_zc + sht_chip_dz + sht_chip / 2))
     grp("sht_header", (15, 15, 15), box(sht_hx - pn / 2, sht_hx + pn / 2, sht_y1, sht_y1 + HDR, sht_zc - 2 * pn, sht_zc + 2 * pn))
     for i in range(4):
         zz = sht_zc - 1.5 * pn + i * pn
