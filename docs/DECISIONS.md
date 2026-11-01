@@ -114,6 +114,7 @@ Last updated: 2026-10-31
 30. **Round 30:** pushed; CAD CI ran green on GitHub on its first run. v2 PCB decisions (D40): SMD passives with LCSC numbers, JLCPCB-only BOM export, SCD40 strip, architecture A.
 31. **Round 31:** e-paper content in the front renders (D42); tilt detents (D41).
 32. **Round 32:** first print: display offset (my model put the glass against one PCB end; the photos show it nearly centred, frame 2.8 mm off-centre, and the module sits header-end −X) fixed from the measurements and cross-checked against the old print (content cut ≈ 3 mm at +X, gap at −X); BH1750 rails → pocket + arm + through-hole; ESP32 stick; SCD40 resized and moved (D43). Open: exact SCD40 size, BH1750 sensor position (front photo).
+33. **Round 33:** owner caliper photos of SCD40, BH1750 and LD2410C → all values stored in `docs/measurements.md`; SCD40 resized to 22.1 × 13.9 (chip 15.6 mm from the header edge), BH1750 to 18.4 × 14.1; LD2410C 22 × 16 confirmed; BH1750 sensor position found (12.0 mm from header edge). Model rebuilt, all checks pass, all parts support-free.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

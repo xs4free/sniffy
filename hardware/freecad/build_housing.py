@@ -50,7 +50,7 @@ P = dict(
     strip_zc_from_top=12.4,
     # order along X (left -> right): BH1750 (against the left wall), LD2410C, free space, ESP32. Both boards are pushed in from
     # the back into a locating pocket and held by a pressure blade on the back cover.
-    bh_x=-35.05, bh_w=18.5, bh_h=13.9, bh_t=1.6, bh_win_d=5.0,                       # BH1750 GY-302; light window = through hole
+    bh_x=-35.05, bh_w=18.4, bh_h=14.1, bh_t=1.6, bh_win_d=5.0,                       # BH1750 GY-302; light window = through hole
     bh_blade_w=4.0, bh_blade_t=1.2, bh_blade_dz=4.6,                                 # blade on a bare spot (parts sit on the centre line)
     radar_x=-12.9, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=1.2,       # LD2410C (USER photo): 5-pin 2.54 header along the LONG edge
     radar_hdr_from_left=3.6, radar_hdr_edge=0.5,                                  # header x-offset / distance to the top edge (photo, board seen from the component side)
@@ -59,11 +59,11 @@ P = dict(
     esp_fit=0.2,                                                                       # FDM sliding clearance around the ESP32 board
     esp_w=18.0, esp_l=22.52, esp_t=1.0, esp_top=3.2, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z)
     esp_hdr_rows=8,                  # 2 x 8 pin header, pins pointing at the housing centre
-    # SCD40 breakout: ~21 x 13 mm (estimated from the dry-fit photo, +-1 mm: send exact numbers), 4 pads on one short edge.
+    # SCD40 breakout: 22.1 x 13.9 mm (measured with calipers, docs/measurements.md), 4 pads on one short edge.
     # It lies against the front wall like the other sensors, chip facing the BACK, header end at the low-x side (wires go up
     # through the divider notch at x ~ 11); a pressure blade from the back cover holds it.
-    scd_w=21.0, scd_h=13.0, scd_t=1.6, scd_chip=10.1, scd_chip_h=6.5,
-    scd_x0=9.0, scd_hdr_u=2.0, scd_chip_u=14.0,                  # board x start, header row / chip centre distance from the header end
+    scd_w=22.1, scd_h=13.9, scd_t=1.6, scd_chip=10.1, scd_chip_h=6.5,
+    scd_x0=9.0, scd_hdr_u=1.2, scd_chip_u=15.6,                  # board x start, header row / chip centre distance from the header end
     scd_blade_u=7.3, scd_blade_w=2.5, scd_blade_l=5.0,           # blade on the bare strip between the pads and the chip
     # ESP32 stick: spring arm on the pin side that keeps the board against its wall rails while it is slid in
     stick_t=1.2, stick_h=7.0, stick_bump=0.5, stick_gap=0.1,
