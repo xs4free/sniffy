@@ -5,17 +5,17 @@ spi:
   clk_pin: ${pin_epd_clk}
   mosi_pin: ${pin_epd_mosi}
 
-# Pixel fonts "PixelFonts" by mcer12 (MIT, esphome/fonts/LICENSE-PixelFonts.txt): crisp on the e-paper at their native size.
-# The big CO2 digits are the 21 px bold font scaled 3x (fonts/scale_bdf.py): 63 px tall, 39 px per digit.
-# The BDF fonts have no arrows: the trend arrow is drawn with shapes in the display lambda.
+# 3D pixel fonts "PixelFonts" by mcer12 (MIT, esphome/fonts/LICENSE-PixelFonts.txt): outlined letters with a drop shadow, crisp on
+# the e-paper at their native size. The big CO2 digits are the condensed 3D 21 px bold font scaled 3x (fonts/scale_bdf.py):
+# 72 px tall, 42 px per digit. The BDF fonts have no arrows: the trend arrow is drawn with shapes in the display lambda.
 font:
-  - file: "fonts/pixelfont_21x11_bold_x3.bdf"
+  - file: "fonts/pixelfont_3d_condensed_21x11_bold_x3.bdf"
     id: font_big
     glyphs: "0123456789"
-  - file: "fonts/pixelfont_extended_latin_15x7_semibold.bdf"
+  - file: "fonts/pixelfont_3d_extended_latin_13x7_semibold.bdf"
     id: font_med
     glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyzáàâäçéèêëíîïñóôöúùûüß"
-  - file: "fonts/pixelfont_extended_latin_11x5_thin.bdf"
+  - file: "fonts/pixelfont_3d_extended_latin_9x5_thin.bdf"
     id: font_small
     glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyzáàâäçéèêëíîïñóôöúùûüß"
 
@@ -104,18 +104,18 @@ display:
       // 250 x 122 px, landscape
       it.fill(COLOR_OFF);
       bool connected = api::global_api_server->is_connected();
-      it.printf(6, 3, id(font_small), "${room}");
+      it.printf(6, 1, id(font_small), "${room}");
       if (!connected) {               // "connection lost" symbol: crossed circle
         it.circle(236, 13, 8);
         it.line(230, 19, 242, 7);
       }
       if (id(co2).has_state()) {
-        it.printf(6, 16, id(font_big), "%.0f", id(co2).state);     // 63 px digits (y 16..79), 39 px per digit
+        it.printf(6, 14, id(font_big), "%.0f", id(co2).state);     // 72 px digits (y 14..86), 42 px per digit
         int nd = id(co2).state >= 1000 ? 4 : (id(co2).state >= 100 ? 3 : (id(co2).state >= 10 ? 2 : 1));
-        int px = 6 + 39 * nd + 8;     // unit + arrow follow the last digit
-        it.printf(px, 64, id(font_med), "ppm");
+        int px = 6 + 42 * nd + 4;     // unit + arrow follow the last digit
+        it.printf(px, 74, id(font_small), "ppm");
         int tr = id(last_trend);      // -1 falling, 0 steady, +1 rising (same value that triggered the refresh)
-        const int ax = px + 24 + 8 + 9, ay = 66;   // trend arrow drawn with shapes (the pixel fonts have no arrows)
+        const int ax = px + 12, ay = 46;           // trend arrow drawn with shapes (the pixel fonts have no arrows), above the unit
         if (tr > 0) {
           it.filled_triangle(ax, ay - 12, ax - 9, ay, ax + 9, ay);
           it.filled_rectangle(ax - 3, ay, 7, 11);
@@ -123,19 +123,19 @@ display:
           it.filled_triangle(ax, ay + 12, ax - 9, ay, ax + 9, ay);
           it.filled_rectangle(ax - 3, ay - 11, 7, 11);
         } else {
-          it.filled_triangle(ax + 12, ay, ax, ay - 9, ax, ay + 9);
-          it.filled_rectangle(ax - 12, ay - 3, 12, 7);
+          it.filled_triangle(ax + 11, ay, ax - 1, ay - 9, ax - 1, ay + 9);
+          it.filled_rectangle(ax - 11, ay - 3, 11, 7);
         }
-        if (id(co2_high).state) it.printf(px, 22, id(font_med), "AIR ME!");
+        if (id(co2_high).state) it.printf(px - 4, 1, id(font_med), "AIR ME!");
       } else {
         it.printf(6, 40, id(font_med), "warming up...");
       }
       if (id(temperature).has_state())
-        it.printf(6, 98, id(font_med), "%.1f°", id(temperature).state);
+        it.printf(6, 102, id(font_med), "%.1f°", id(temperature).state);
       if (id(humidity).has_state())
-        it.printf(76, 98, id(font_med), "%.0f%%", id(humidity).state);
-      if (id(presence).state) it.filled_circle(142, 106, 7); else it.circle(142, 106, 7);
-      it.printf(154, 98, id(font_med), id(presence).state ? "Present" : "Empty");
+        it.printf(78, 102, id(font_med), "%.0f%%", id(humidity).state);
+      if (id(presence).state) it.filled_circle(142, 110, 7); else it.circle(142, 110, 7);
+      it.printf(154, 102, id(font_med), id(presence).state ? "Present" : "Empty");
 
 interval:
   - interval: 5s

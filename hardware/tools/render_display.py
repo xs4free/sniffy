@@ -18,39 +18,39 @@ def load(name):
 
 
 def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, alert=False, connected=True):
-    big = load("pixelfont_21x11_bold_x3")
-    med = load("pixelfont_extended_latin_15x7_semibold")
-    small = load("pixelfont_extended_latin_11x5_thin")
+    big = load("pixelfont_3d_condensed_21x11_bold_x3")
+    med = load("pixelfont_3d_extended_latin_13x7_semibold")
+    small = load("pixelfont_3d_extended_latin_9x5_thin")
     im = Image.new("1", (250, 122), 1)
     d = ImageDraw.Draw(im)
 
     def text(x, y, s, f):          # (x, y) = top-left of the font's line box, like ESPHome
         d.text((x, y), s, font=f, fill=0)
 
-    text(6, 3, room, small)
+    text(6, 1, room, small)
     if not connected:
         d.ellipse((228, 5, 244, 21), outline=0)
         d.line((230, 19, 242, 7), fill=0)
-    text(6, 16, "%.0f" % co2, big)
+    text(6, 14, "%.0f" % co2, big)
     nd = len("%.0f" % co2)
-    px = 6 + 39 * nd + 8
-    text(px, 64, "ppm", med)
-    ax, ay = px + 24 + 8 + 9, 66
+    px = 6 + 42 * nd + 4
+    text(px, 74, "ppm", small)
+    ax, ay = px + 12, 46
     if trend > 0:
         d.polygon([(ax, ay - 12), (ax - 9, ay), (ax + 9, ay)], fill=0); d.rectangle((ax - 3, ay, ax + 3, ay + 10), fill=0)
     elif trend < 0:
         d.polygon([(ax, ay + 12), (ax - 9, ay), (ax + 9, ay)], fill=0); d.rectangle((ax - 3, ay - 11, ax + 3, ay - 1), fill=0)
     else:
-        d.polygon([(ax + 12, ay), (ax, ay - 9), (ax, ay + 9)], fill=0); d.rectangle((ax - 12, ay - 3, ax - 1, ay + 3), fill=0)
+        d.polygon([(ax + 11, ay), (ax - 1, ay - 9), (ax - 1, ay + 9)], fill=0); d.rectangle((ax - 11, ay - 3, ax - 1, ay + 3), fill=0)
     if alert:
-        text(px, 22, "AIR ME!", med)
-    text(6, 98, "%.1f\u00b0" % temp, med)
-    text(76, 98, "%.0f%%" % hum, med)
+        text(px - 4, 1, "AIR ME!", med)
+    text(6, 102, "%.1f\u00b0" % temp, med)
+    text(78, 102, "%.0f%%" % hum, med)
     if present:
-        d.ellipse((135, 99, 149, 113), fill=0)
+        d.ellipse((135, 103, 149, 117), fill=0)
     else:
-        d.ellipse((135, 99, 149, 113), outline=0)
-    text(154, 98, "Present" if present else "Empty", med)
+        d.ellipse((135, 103, 149, 117), outline=0)
+    text(154, 102, "Present" if present else "Empty", med)
     return im
 
 
