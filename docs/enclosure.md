@@ -170,3 +170,8 @@ What makes it support-free: all vent slots run front-to-back (vertical slits in 
 After the first print the cover stayed 1–2 mm open. Two causes, both fixed:
 1. The blades were designed for boards lying flat on the front wall, but the soldered header tails lift every sensor board ~1.5 mm (see "Header pins and lifted boards"): the blades hit the boards too early. The blade tips now follow the lifted board planes and keep `blade_gap` = 0.5 mm clearance (covers ±0.5 mm of tail tolerance; if you want pressure, stick a 1 mm piece of foam tape on the tip).
 2. The SHT40 blade root started *inside* the pocket's top leg (a 3.5 mm³ collision the checks did not flag). The root now starts behind the leg, and the `INTERFERENCE cover x shell` line is flagged `<-- CHECK` when the cover cannot close.
+
+## Taller pocket walls and two BH1750 blades (round 46)
+- **BH1750:** two pressure blades, symmetric about the board's centre line (±4.6 mm), so the board cannot tilt (one blade near the top edge could let it rock).
+- **Pocket walls:** the BH1750 and LD2410C pocket walls now stand 5.0 mm above the board's back face (`rim_up`, was 2.5 / 3.0 mm), so the boards cannot fall out while you work on the open shell.
+- **E-paper:** the corner brackets around the display module are 3.5 mm above the PCB's back face (`disp_rim_up`, was 0.4 mm), still below the cable lanes (y = 9). Where the lower brackets reach the height of the divider plate (z 25–28.6) they stay low, so the divider still slides in (checked: `DIVIDER slide-in path: clear`, no collision with the display).

@@ -103,6 +103,8 @@ P = dict(
     tongue_len=8.0, tongue_h=22.0, tongue_t=1.6, bump=0.6, tongue_dz=3.5,
     arm_len_side=14.0, arm_len_tb=12.0, arm_len_bot=11.0, arm_post=3.0, arm_slot=1.2, arm_slot_out=0.8,
     snap_top_x=(1.0, 7.0), snap_bot_x=(-4.0, 4.0),                           # bump span of the top/bottom arms (top: gap in the vents, clear of all dupont stacks)
+    disp_rim_up=3.5,                                                         # height of the display pocket's corner brackets above the PCB's back face (was 0.4); stays below the cable lanes at y = 9
+    rim_up=5.0,                                                              # height of the BH1750 / LD2410C pocket walls above the board's back face (was 2.5 / 3.0)
     blade_gap=0.5,                                                           # clearance between a pressure blade and the board (covers +-0.5 mm of header-tail tolerance)
     pry_w=10.0, pry_h=1.5, pry_d=1.0,                                        # coin notch at the bottom edge of the cover
     # accessories: wall bracket, cable clip, BH1750 stop clip
@@ -253,11 +255,14 @@ shell = outer.cut(inner)
 
 ribs = []
 # display module pocket: corner brackets (long legs, keep clear of the pivot bosses)
-ribs += corner_brackets(module_x, disp_zc, pocket_w, pocket_h, 8, 1.2, t_front - 0.05, pcb_y1 + 0.4)
+_cb = corner_brackets(module_x, disp_zc, pocket_w, pocket_h, 8, 1.2, t_front - 0.05, pcb_y1 + disp_rim_up)
+# the divider plate (z = div_z, y >= div_y0) slides past the lower corner brackets: where they reach its height they stay low (0.25 below the plate's front edge)
+_div_clear = box(-W, W, div_y0 - 0.25, Ds, div_z - 1.0, div_z + div_t + 1.0)
+ribs += [_b.cut(_div_clear) for _b in _cb]
 # BH1750 (header on the back, so no rails can slide over it): locating pocket, board pushed in from the back, held down by a
 # pressure blade on the back cover. Legs along the long edges + the left housing wall + a right stop wall (shared with the radar pocket).
 bl, br_ = bh_x - bh_w / 2 - 0.3, bh_x + bh_w / 2 + 0.3
-y_bh = bh_y1 + 2.5
+y_bh = bh_y1 + rim_up
 for sz in (-1, 1):
     z_in = strip_zc + sz * (bh_h / 2 + brail_clear)
     za, zb = sorted((z_in, z_in + sz * brail_leg))
@@ -272,7 +277,7 @@ ribs.append(box(bh_x - bh_w / 2, bh_x - bh_w / 2 + ledge_w, t_front - 0.05, bh_y
 # LD2410C: NO lips (the photo shows a header body, a crystal and other parts within ~1 mm of the edges). Locating tray: legs along
 # the top/bottom edges + stop blocks at both ends; pushed in from the back and held by a pressure blade on the back cover.
 rl, rr = radar_x - radar_w / 2 - 0.3, radar_x + radar_w / 2 + 0.3
-y_tray = radar_y1 + 3.0
+y_tray = radar_y1 + rim_up
 for sz in (-1, 1):
     z_in = strip_zc + sz * (radar_h / 2 + brail_clear)
     za, zb = sorted((z_in, z_in + sz * brail_leg))
@@ -612,9 +617,11 @@ ccuts.append(box(usb_xc - 4.5, usb_xc + 4.5, Ds - 0.1, D + 0.1, esp_zc - 7.5, es
 ccuts.append(box(-pry_w / 2, pry_w / 2, Ds - 0.1, Ds + pry_d, -0.1, pry_h))   # coin notch: twist a coin here to lift the cover
 cover = cut_all(cover, ccuts).removeSplitter()
 # BH1750 and SCD40 pressure blades (fused after the slots are cut: the SCD40 blade root sits in a vent row)
-bh_bz = strip_zc + bh_blade_dz
-bh_blade = [box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, 9.0, Ds + 0.05, bh_bz - 1.5, bh_bz + 1.5),
-            box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, bh_y1 + blade_gap, 9.05, bh_bz - bh_blade_t / 2, bh_bz + bh_blade_t / 2)]
+bh_blade = []
+for _dz in (bh_blade_dz, -bh_blade_dz):                  # two blades, symmetric about the centre line, so the board cannot tilt
+    _bz = strip_zc + _dz
+    bh_blade += [box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, 9.0, Ds + 0.05, _bz - 1.5, _bz + 1.5),
+                 box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, bh_y1 + blade_gap, 9.05, _bz - bh_blade_t / 2, _bz + bh_blade_t / 2)]
 scd_bx = scd_x0 + scd_blade_u
 _scd_root_y = scd_y1 + scd_chip_h + 0.7                 # the thick root starts behind the chip (the chip is 6.5 mm tall)
 scd_blade = [box(scd_bx - scd_blade_w / 2 - 0.5, scd_bx + scd_blade_w / 2 + 0.5, _scd_root_y, Ds + 0.05, scd_zc - 3.0, scd_zc + 3.0),
