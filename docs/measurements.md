@@ -47,6 +47,7 @@ edge that carries the pin header.
 - Tail + solder blob + PCB + header body ≈ 6.0 mm → tail + blob stick out ≈ 2.0 mm beyond the component face.
 - Pin rows run along the long edges of the board.
 - USB-C + PCB = 4.5 mm → USB-C is 3.4 mm above the PCB; antenna + PCB = 2.2 mm → antenna 1.1 mm.
+- **Side photo with ruler (round 41), read at 25.65 px/mm:** PCB 1.0–1.05 mm; header body 2.9 mm (below the PCB); pins reach 5.1 mm below the body (8.0 mm below the PCB); tallest solder blob + tail 2.2 mm above the component face; the metal part at the end of the board (USB-C) reaches ≈ 3.3 mm above the PCB. → `esp_t` 1.05, `esp_blob` 2.2.
 - Estimate for every sensor board with soldered header: tail + blob stick out ≈ 1.5 mm beyond the PCB (`pin_lift`).
 
 ## How this is used

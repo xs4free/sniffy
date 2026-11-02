@@ -57,7 +57,7 @@ P = dict(
     radar_bar_w=5.5, radar_bar_t=1.2, radar_bar_dz=0.4,                           # pressure blade on the back cover (bare strip under the silkscreen text)
     brail_leg=1.2, brail_clear=0.2,                                                   # board pocket legs (thickness, clearance)
     esp_fit=0.2,                                                                       # FDM sliding clearance around the ESP32 board
-    esp_w=18.0, esp_l=22.52, esp_t=1.1, esp_top=3.4, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z); MEASURED (owner, round 39): PCB ~1.1, USB-C + PCB 4.5 -> 3.4 above the PCB, antenna + PCB 2.2
+    esp_w=18.0, esp_l=22.52, esp_t=1.05, esp_top=3.4, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z); MEASURED (owner, round 39): PCB ~1.1, USB-C + PCB 4.5 -> 3.4 above the PCB, antenna + PCB 2.2
     esp_hdr_rows=8,                  # 2 x 8 pin header, pins pointing at the housing centre
     # SCD40 breakout: 22.1 x 13.9 mm (measured with calipers, docs/measurements.md), 4 pads on one short edge.
     # It lies against the front wall like the other sensors, chip facing the BACK, header end at the low-x side (wires go up
@@ -82,7 +82,7 @@ P = dict(
     # Triangular (tapered) arm: thick root at the front wall, thin tip. stick_gap leaves room for thick solder blobs on the header
     # (they push the board away from its wall rails, towards the arm); the ridge is taller by the same amount, so the preload stays 0.4 mm.
     stick_t=2.0, stick_t_root=3.4, stick_h=6.0, stick_h_root=10.0, stick_bump=1.3, stick_gap=0.9,
-    esp_blob=2.0,                    # MEASURED (owner, round 39): tail + solder blob stick out 2.0 mm beyond the ESP32's component face (6 mm total - 4 mm PCB + header body)
+    esp_blob=2.2,                    # MEASURED (side photo with ruler, round 41): tallest tail + solder blob stick out 2.2 mm beyond the ESP32 component face
     # dupont model (worst case: straight header + female housing)
     HDR=2.9, DUP=14.0, BEND=6.0,
     # engraved name on the front plate (blind recess, never through the wall)
