@@ -96,8 +96,14 @@ P = dict(
     div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0,            # wire notch (open to the back edge)
     side_rows=5, side_z0=7.5, side_y0=19.5, side_y1=26.5,         # SCD40 chamber slots in the side walls (behind the stand arms)
     # snap fit
-    tongue_len=10.0, tongue_h=22.0, tongue_t=1.6, bump=0.8, tongue_dz=3.5,   # side tongues sit above the divider rails
-    snap_top_x=(1.0, 9.0), snap_bot_x=(-8.0, 8.0),                           # top/bottom tongues (top: gap in the vents, clear of all dupont stacks)
+    # Snap arms (round 45): the old tongues were cantilevers along Y = the print's vertical axis, so they bent ACROSS the layers
+    # (strain 1.9 %, they snapped off). The new arms are thin walls that run ALONG the cover plate (in the layer plane) and bend in
+    # the plane of the layers: the filaments take the bending (strain ~0.7 %). Each arm hangs on a thick root post, the plate around
+    # it is slotted. tongue_len = height of the arm above the plate (y), tongue_t = arm thickness, tongue_h = height of the shell grooves.
+    tongue_len=8.0, tongue_h=22.0, tongue_t=1.6, bump=0.6, tongue_dz=3.5,
+    arm_len_side=14.0, arm_len_tb=12.0, arm_len_bot=11.0, arm_post=3.0, arm_slot=1.2, arm_slot_out=0.8,
+    snap_top_x=(1.0, 7.0), snap_bot_x=(-4.0, 4.0),                           # bump span of the top/bottom arms (top: gap in the vents, clear of all dupont stacks)
+    blade_gap=0.5,                                                           # clearance between a pressure blade and the board (covers +-0.5 mm of header-tail tolerance)
     pry_w=10.0, pry_h=1.5, pry_d=1.0,                                        # coin notch at the bottom edge of the cover
     # accessories: wall bracket, cable clip, BH1750 stop clip
     wall_gap=21.0, wplate_t=4.0, wscrew_d=4.5, wscrew_head=8.5, wscrew_x=25.0,
@@ -538,36 +544,52 @@ _logo_in_cavity = sum(inner.common(c_).Volume for c_ in _cut_logo)
 _lb = logo_solid.BoundBox
 cover = outline(Ds, D, D)
 lips = [box(-20, snap_top_x[0] - 1.0, Ds - 3, Ds + 0.05, H - wall - 0.2 - 1.2, H - wall - 0.2),
-        box(-20, snap_bot_x[0] - 1.0, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2),
-        box(snap_bot_x[1] + 1.0, 20, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2)]
-def snap_tongue(axis, sign, c0, c1):
-    """cover tongue parallel to a wall. axis 'x' = side wall, 'z' = top/bottom wall; sign = direction of the wall.
-    Bump profile (seen along the tongue): lead-in ramp at the tip, 0.4 flat, 45-deg RELEASE ramp (pull the cover off firmly;
-    the old 90-deg catch could never be opened again). Prints well: the release ramp is the bump's underside in print."""
+        box(-20, part_x - part_t / 2 - 0.8, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2),
+        box(12.0, 20, Ds - 3, Ds + 0.05, wall + 0.2, wall + 0.2 + 1.2)]
+def snap_arm(axis, sign, root_u, free_u, bump_u0, bump_u1):
+    """Snap arm in the plane of the cover plate. axis 'x' = side wall (the arm runs along Z), 'z' = top/bottom wall (runs along X);
+    sign = direction of the wall; the arm hangs on a root post at root_u and its free end is at free_u (+ a bump for the groove in
+    the shell wall between bump_u0..bump_u1). Returns (arm incl. bump, root post, slots to cut through the plate)."""
+    zc_ = 0.0 if axis == "x" else H / 2
+    o = zc_ + sign * ((inner_x if axis == "x" else (H / 2 - wall)) - 0.2)          # outer face of the arm (absolute)
+    i = o - sign * tongue_t                                                            # inner face
+    d = 1 if free_u > root_u else -1
     ytip = Ds - tongue_len
-    o = sign * ((inner_x if axis == "x" else (H / 2 - wall)) - 0.2)                 # outer face of the tongue (relative)
+    def B(a0, a1, u0, u1, y0, y1):
+        a0, a1 = sorted((a0, a1)); u0, u1 = sorted((u0, u1))
+        return box(a0, a1, y0, y1, u0, u1) if axis == "x" else box(u0, u1, y0, y1, a0, a1)
+    arm = B(o, i, root_u, free_u, ytip, D)
+    post = B(o, o - sign * arm_post, root_u + 0.05 * d, root_u - d * arm_post, ytip, D)
     prof = [(o, ytip), (o + sign * bump, ytip + 1.4), (o + sign * bump, ytip + 1.8), (o, ytip + 1.8 + bump)]
-    i0, i1 = sorted((o, o - sign * tongue_t))
     if axis == "x":
-        plate = box(i0, i1, ytip, Ds + 0.05, c0, c1)
-        b_ = prism_xy(prof, c0, c1)
+        bmp = prism_xy(prof, bump_u0, bump_u1)
     else:
-        zc = H / 2
-        plate = box(c0, c1, ytip, Ds + 0.05, zc + i0, zc + i1)
-        b_ = Part.Face(Part.makePolygon([V(c0, y_, zc + u_) for u_, y_ in prof] + [V(c0, prof[0][1], zc + prof[0][0])])).extrude(V(c1 - c0, 0, 0))
-    return plate.fuse(b_)
+        bmp = Part.Face(Part.makePolygon([V(bump_u0, y_, a_) for a_, y_ in prof] + [V(bump_u0, prof[0][1], prof[0][0])])).extrude(V(bump_u1 - bump_u0, 0, 0))
+    arm = arm.fuse(bmp)
+    end_u = free_u + d * 1.0
+    a_in, a_out = i - sign * arm_slot, o + sign * arm_slot_out
+    slots = [B(a_in, i, root_u, end_u, Ds - 0.1, D + 0.1), B(o, a_out, root_u, end_u, Ds - 0.1, D + 0.1),
+             B(a_in, a_out, free_u, end_u, Ds - 0.1, D + 0.1)]
+    return arm, post, slots
 
-tongues = [snap_tongue("x", s_, H / 2 + tongue_dz - tongue_h / 2, H / 2 + tongue_dz + tongue_h / 2) for s_ in (-1, 1)]
-tongues.append(snap_tongue("z", +1, *snap_top_x))
-tongues.append(snap_tongue("z", -1, *snap_bot_x))
-tongue_parts = list(tongues)
+_zc0 = H / 2 + tongue_dz - tongue_h / 2                                         # bottom of the side arms' span
+_zfree = _zc0 + arm_post + arm_len_side
+snap_arms, snap_posts, snap_slots = [], [], []
+for _args in [("x", -1, _zc0 + arm_post, _zfree, _zfree - 6.0, _zfree),         # left : root at the bottom, free end up
+              ("x", +1, _zc0 + arm_post, _zfree, _zfree - 6.0, _zfree),         # right
+              ("z", +1, snap_top_x[0] + arm_len_tb, snap_top_x[0], snap_top_x[0], snap_top_x[1]),        # top: free end at low x
+              ("z", -1, snap_bot_x[1] - arm_len_bot, snap_bot_x[1], snap_bot_x[0], snap_bot_x[1])]:        # bottom: free end at +x, root post at -x (clear of the SCD40 dupont stack)
+    _a, _p, _sl = snap_arm(*_args)
+    snap_arms.append(_a); snap_posts.append(_p); snap_slots += _sl
+tongues = snap_arms
+tongue_parts = list(snap_arms) + list(snap_posts)
 esp_cover_lips = []
 for zz in (esp_z1 - 1.5, esp_z0):      # rear lips on the cover: block the board's rear end from lifting off the wall
     esp_cover_lips.append(box(esp_xp - 1.0, esp_xp - esp_fit, esp_y1 - 0.8, Ds + 0.05, zz, zz + 1.5))
 rbx = radar_x + 0.75                                  # blade centre (x): bare strip under the silkscreen text, ~middle of the board
 rbz = strip_zc + radar_bar_dz
 radar_blade = [box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, 9.0, Ds + 0.05, rbz - 1.5, rbz + 1.5),                       # stiff root
-               box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, radar_y1 + 0.2, 9.05, rbz - radar_bar_t / 2, rbz + radar_bar_t / 2)]   # tip (foam tape on the end)
+               box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, radar_y1 + blade_gap, 9.05, rbz - radar_bar_t / 2, rbz + radar_bar_t / 2)]   # tip (foam tape on the end)
 display_blades = []
 for u_ in dblade_u:                                    # photo view: u from the photo's left edge = +X side, v from the top edge
     bx = xu(u_)
@@ -575,7 +597,7 @@ for u_ in dblade_u:                                    # photo view: u from the 
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, 9.0, Ds + 0.05, bz - 1.5, bz + 1.5))                       # stiff root
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, pcb_y1 + 0.2, 9.05, bz - dblade_t / 2, bz + dblade_t / 2))  # tip (foam on the end)
 cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + radar_blade + display_blades)
-ccuts = []
+ccuts = list(snap_slots)
 vent_spans = [(-36.0, part_x - part_t / 2 - 0.7), (part_x + part_t / 2 + 0.7, 36.0)]   # SHT40 compartment | SCD40 chamber (no vent across the partition)
 for z0 in (4.8, 8.4, 12.0):      # lower chambers: intake (rear, low; above the bottom snap tongue root)
     for xa_, xb_ in vent_spans:
@@ -592,15 +614,15 @@ cover = cut_all(cover, ccuts).removeSplitter()
 # BH1750 and SCD40 pressure blades (fused after the slots are cut: the SCD40 blade root sits in a vent row)
 bh_bz = strip_zc + bh_blade_dz
 bh_blade = [box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, 9.0, Ds + 0.05, bh_bz - 1.5, bh_bz + 1.5),
-            box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, bh_y1 + 0.2, 9.05, bh_bz - bh_blade_t / 2, bh_bz + bh_blade_t / 2)]
+            box(bh_x - bh_blade_w / 2, bh_x + bh_blade_w / 2, bh_y1 + blade_gap, 9.05, bh_bz - bh_blade_t / 2, bh_bz + bh_blade_t / 2)]
 scd_bx = scd_x0 + scd_blade_u
 _scd_root_y = scd_y1 + scd_chip_h + 0.7                 # the thick root starts behind the chip (the chip is 6.5 mm tall)
 scd_blade = [box(scd_bx - scd_blade_w / 2 - 0.5, scd_bx + scd_blade_w / 2 + 0.5, _scd_root_y, Ds + 0.05, scd_zc - 3.0, scd_zc + 3.0),
-             box(scd_bx - scd_blade_w / 2, scd_bx + scd_blade_w / 2, scd_y1 + 0.2, _scd_root_y + 0.05, scd_zc - scd_blade_l / 2, scd_zc + scd_blade_l / 2)]
+             box(scd_bx - scd_blade_w / 2, scd_bx + scd_blade_w / 2, scd_y1 + blade_gap, _scd_root_y + 0.05, scd_zc - scd_blade_l / 2, scd_zc + scd_blade_l / 2)]
 sht_bx = sht_x0 + sht_blade_u
-_sht_root_y = sht_y1 + sht_chip_h + 0.7
+_sht_root_y = max(sht_y1 + sht_chip_h + 0.7, y_sht + 0.4)         # the thick root must start behind the pocket's top leg (y_sht), or the cover cannot close
 sht_blade = [box(sht_bx - sht_blade_w / 2 - 0.5, sht_bx + sht_blade_w / 2 + 0.5, _sht_root_y, Ds + 0.05, sht_zc + sht_blade_dz - 3.0, sht_zc + sht_blade_dz + 3.0),
-             box(sht_bx - sht_blade_w / 2, sht_bx + sht_blade_w / 2, sht_y1 + 0.2, _sht_root_y + 0.05, sht_zc + sht_blade_dz - sht_blade_l / 2, sht_zc + sht_blade_dz + sht_blade_l / 2)]
+             box(sht_bx - sht_blade_w / 2, sht_bx + sht_blade_w / 2, sht_y1 + blade_gap, _sht_root_y + 0.05, sht_zc + sht_blade_dz - sht_blade_l / 2, sht_zc + sht_blade_dz + sht_blade_l / 2)]
 cover = fuse_all(cover, bh_blade + scd_blade + sht_blade).removeSplitter()
 
 # ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
@@ -771,7 +793,8 @@ for i in range(len(pairs)):
         v = overlap(pairs[i][1], pairs[j][1])
         if v > 0.5 and {pairs[i][0], pairs[j][0]} != {"panel", "dispcb"}:
             report.append("INTERFERENCE %s x %s = %.3f mm3 <-- CHECK" % (pairs[i][0], pairs[j][0], v))
-report.append("INTERFERENCE cover x shell = %.3f mm3" % overlap(cover, shell))
+_cs = overlap(cover, shell)
+report.append("INTERFERENCE cover x shell = %.3f mm3 %s" % (_cs, "OK (the cover closes)" if _cs < 0.05 else "<-- CHECK: the cover cannot close"))
 report.append("LOGO '%s': %.1f x %.1f mm at z %.1f..%.1f, engraved %.2f mm deep, wall left %.2f mm, reaches the inside: %s (volume into the cavity %.3f mm3)"
               % (logo_text, _lb.XLength, _lb.ZLength - 0.0, _lb.ZMin, _lb.ZMax, logo_depth, t_front - logo_depth, "NO" if _logo_in_cavity < 1e-6 else "YES <-- CHECK", _logo_in_cavity))
 for pn_, part in (("shell", shell), ("cover", cover)):
@@ -933,8 +956,8 @@ for label_, vec_ in esp_dirs:
 
 # SNAP checks: each bump sits in its groove (cover closed), strain while flexing, and the room a tongue needs to flex inwards
 # (by `bump`) along its whole insertion path must be free of housing, boards, connectors, divider and clip.
-eps_t = 1.5 * tongue_t * bump / tongue_len ** 2
-report.append("SNAP 4 tongues (left, right, top, bottom), 45-deg release ramps; strain while snapping ~%.1f %% (PLA ok < ~2.5 %%, PETG < ~4 %%)" % (eps_t * 100))
+eps_t = 1.5 * tongue_t * bump / min(arm_len_side, arm_len_tb, arm_len_bot) ** 2
+report.append("SNAP 4 in-plane arms (left, right, top, bottom), 45-deg release ramps; strain while snapping ~%.2f %% IN the layer plane (PLA ok < ~2 %%; the old across-layer tongues had 1.9 %% and broke)" % (eps_t * 100))
 obstacles = [shell, divider] + list(mock.values()) + [h for _, (h, _) in wires.values()]
 for i_, (tg, name_) in enumerate(zip(tongues, ("left", "right", "top", "bottom"))):
     inward = [V(bump + 0.05, 0, 0), V(-bump - 0.05, 0, 0), V(0, 0, -bump - 0.05), V(0, 0, bump + 0.05)][i_]

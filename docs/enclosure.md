@@ -106,7 +106,7 @@ The display cable runs over the back of the module towards the left, then up/rig
 | **WeAct 2.13″ module** | Corner brackets (x, z) + **2 pressure blades on the back cover** (6 × 1.2 mm tips on the bare top strip of the module's back, foam tape on the tips) + the **divider** as a stop at the bottom (its front edge is 0.6 mm behind the module, along a bare strip). Together they trap the module between the front wall and the back | Push in from the back, plug the cable, close the cover |
 | **SCD40** | **Locating pocket** against the front wall (top leg + left/right stop walls, the floor carries it) and a **pressure arm on the back cover** (2.5 × 5 mm tip on the bare strip between the pads and the chip). The chip faces the back, into the airflow | Push in from the back, plug the wires, slide the divider in, close the cover |
 | **Divider** | Guide rails on the side walls, back cover holds it | Slide in from the back |
-| **Back cover** | **Snaps only, no screws or glue:** 4 tongues (left, right, top, bottom) with a 0.8 mm bump into blind grooves in the shell (outside stays smooth). Lead-in ramp to close, **45° release ramp** so it can be opened again | Push on until it clicks. **To open:** twist a coin in the notch at the bottom edge, then pull the cover straight back |
+| **Back cover** | **Snaps only, no screws or glue:** 4 **in-plane snap arms** (left, right, top, bottom) with a 0.6 mm bump into blind grooves in the shell (outside stays smooth). Each arm is a 1.6 mm thin wall that runs *along* the cover plate (11–14 mm long, 8 mm tall) and hangs on a thick root post; the plate around it is slotted. It bends in the plane of the print layers, so the filaments carry the load (≈ 1 % strain, in-layer); the old tongues bent across the layers (1.9 %) and broke. Lead-in ramp to close, **45° release ramp** so it can be opened again | Push on until it clicks. **To open:** twist a coin in the notch at the bottom edge, then pull the cover straight back. Print the cover with the outside face down (as exported) |
 
 ESP32, direction by direction (the script tests a 0.5 mm move each way, cover on): **+X** (towards its wall) wall + stand-off rails; **−X** (away from the wall, e.g. pulling a dupont connector) the 2 front lips + the 2 cover lips; **+Y** (towards the cover) the cover; **−Y** (towards the front) the front arms; **+Z** the cap; **−Z** the ledge. No blade is needed: the cover lips already do the job at the rear end.
 
@@ -157,10 +157,16 @@ What makes it support-free: all vent slots run front-to-back (vertical slits in 
 5. **Window vs housing size:** the 2.13″ active area is small (49.6 × 24.7 mm) on a 94 × 76 mm front. A centred window was chosen on purpose (D6c); an asymmetric front would allow ~10 mm less width.
 6. **Vents**: slot sizes are first guesses; validate thermal behaviour with a 48 h temperature comparison.
 7. **Cable exit** 9 × 15 mm: check against your plug.
-8. Cover snaps: 1.9 % strain while snapping (fine for PETG, upper end for PLA); tune `bump` (0.6–0.8) if the cover is too hard/easy to open. The coin notch is at the bottom edge, centre.
+8. Cover snaps (round 45): ≈ 1 % strain, in the layer plane (PETG preferred, PLA should now survive); tune `bump` (0.5–0.7) if the cover is too hard/easy to open, `arm_len_*` for stiffness. If an arm still breaks, it breaks at the root post: make `arm_post` bigger. The coin notch is at the bottom edge, centre.
 
 ## Next steps
 - Measure the real parts (display module thickness and header side, ESP32 header height, SCD40 board) → update `P` → rebuild.
 - Print a draft (0.28 mm layers) of shell + cover to test fit before the white final.
 - Re-run `hardware/tools/check_printability.py` after any change to the script.
 - Mock up the wires (length, routing, strain relief).
+
+
+## Pressure blades and the cover (round 45)
+After the first print the cover stayed 1–2 mm open. Two causes, both fixed:
+1. The blades were designed for boards lying flat on the front wall, but the soldered header tails lift every sensor board ~1.5 mm (see "Header pins and lifted boards"): the blades hit the boards too early. The blade tips now follow the lifted board planes and keep `blade_gap` = 0.5 mm clearance (covers ±0.5 mm of tail tolerance; if you want pressure, stick a 1 mm piece of foam tape on the tip).
+2. The SHT40 blade root started *inside* the pocket's top leg (a 3.5 mm³ collision the checks did not flag). The root now starts behind the leg, and the `INTERFERENCE cover x shell` line is flagged `<-- CHECK` when the cover cannot close.
