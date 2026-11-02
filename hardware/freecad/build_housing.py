@@ -50,9 +50,9 @@ P = dict(
     strip_zc_from_top=12.4,
     # order along X (left -> right): BH1750 (against the left wall), LD2410C, free space, ESP32. Both boards are pushed in from
     # the back into a locating pocket and held by a pressure blade on the back cover.
-    bh_x=-35.05, bh_w=18.4, bh_h=14.1, bh_t=1.6, bh_win_d=5.0,                       # BH1750 GY-302; light window = through hole
+    bh_x=-10.5, bh_sensor_u=12.0, bh_w=18.4, bh_h=14.1, bh_t=1.6, bh_win_d=5.0,                       # BH1750 GY-302; light window = through hole
     bh_blade_w=4.0, bh_blade_t=1.2, bh_blade_dz=4.6,                                 # blade on a bare spot (parts sit on the centre line)
-    radar_x=-12.9, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=1.2,       # LD2410C (USER photo): 5-pin 2.54 header along the LONG edge
+    radar_x=-33.25, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=1.2,       # LD2410C (USER photo): 5-pin 2.54 header along the LONG edge
     radar_hdr_from_left=3.6, radar_hdr_edge=0.5,                                  # header x-offset / distance to the top edge (photo, board seen from the component side)
     radar_bar_w=5.5, radar_bar_t=1.2, radar_bar_dz=0.4,                           # pressure blade on the back cover (bare strip under the silkscreen text)
     brail_leg=1.2, brail_clear=0.2,                                                   # board pocket legs (thickness, clearance)
@@ -80,8 +80,8 @@ P = dict(
     # dupont model (worst case: straight header + female housing)
     HDR=2.5, DUP=14.0, BEND=6.0,
     # engraved name on the front plate (blind recess, never through the wall)
-    logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_zc=12.0, logo_steps=6,   # V-carved: 45-deg walls in logo_steps steps
-    logo_dog=True, logo_dog_h=15.0, logo_dog_stroke=0.8, logo_gap=4.0,        # line-art sitting dog engraved before the name (see logo_dog.py)
+    logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,   # V-carved: 45-deg walls in logo_steps steps
+    logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=12.0,   # peeking dog above the display window (logo_peek.py); its left eye = the light hole
     # vents
     slot=1.6, slot_pitch=3.6,
     # SCD40 chamber: divider plate above the sensor, wire slot for its 4 dupont wires
@@ -322,7 +322,8 @@ cuts.append(box(-win_hw, win_hw, -1, t_front + 0.6, frame_zc - win_hh, frame_zc 
 # radar thin skin (recess from the inside leaving radar_skin of plastic)
 cuts.append(box(radar_x - 10, radar_x + 10, radar_skin, t_front + 0.6, strip_zc - 7, strip_zc + 7))
 # light window: a real through hole (the 0.5 mm white skin was not transparent enough)
-cuts.append(cyl_y(bh_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
+bh_hole_x = bh_x + bh_w / 2 - bh_sensor_u                # the sensor chip sits bh_sensor_u mm from the header edge (caliper photo)
+cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
 # SCD40 chamber ventilation slots in the side walls (rear part only: the stand arms cover y = 2..18)
 for i in range(side_rows):
     z0 = side_z0 + i * slot_pitch
@@ -372,7 +373,7 @@ except NameError:
 import math as _m
 import sys as _sys
 _sys.path.insert(0, _HERE)
-import logo_dog as _dog
+import logo_peek as _peek
 _font = os.path.join(_HERE, "fonts", "DejaVuSans-Bold.ttf")          # DejaVu Sans Bold (free licence, see fonts/LICENSE-DejaVu.txt)
 _chars = Part.makeWireString(logo_text, _font, logo_size, 0)         # [[wires of char 1], ...] in the XY plane
 _text_faces = [Part.Face(w) for ch in _chars for w in ch]            # "Sniffy" has no letters with counters (no inner holes)
@@ -383,11 +384,9 @@ def _bbox(faces):
         bb.add(f_.BoundBox)
     return bb
 
-def _dog_faces():
+def _dog_faces(open_pieces, dots, k=1.0):
     """line-art dog (logo_dog.py): every piece is a spline of constant stroke width (built as a polygon outline, which is
     always valid), plus the filled eye and nose dots. Returned as faces in the XY plane, scaled to logo_dog_h tall."""
-    allp = [p for piece in _dog.OPEN_PIECES + _dog.CLOSED_PIECES for p in piece]
-    k = logo_dog_h / (max(y for _, y in allp) - min(y for _, y in allp))
     w = logo_dog_stroke / 2.0
 
     def sample(pts, closed):
@@ -410,7 +409,7 @@ def _dog_faces():
         return out
 
     out = []
-    for pts in _dog.OPEN_PIECES:                                        # open stroke with (almost) round ends
+    for pts in open_pieces:                                        # open stroke with (almost) round ends
         ps = sample(pts, False)
         nm = normals(ps, False)
         left = [p + n_ * w for p, (t_, n_) in zip(ps, nm)]
@@ -418,26 +417,25 @@ def _dog_faces():
         t0, t1 = nm[0][0], nm[-1][0]
         poly = left + [ps[-1] + t1 * w] + right[::-1] + [ps[0] - t0 * w]
         out.append(Part.Face(Part.makePolygon(poly + [poly[0]])))
-    for pts in _dog.CLOSED_PIECES:                                      # closed stroke = ring
-        ps = sample(pts, True)
-        nm = normals(ps, True)
-        a_ = Part.Face(Part.makePolygon([p + n_ * w for p, (t_, n_) in zip(ps, nm)] + [ps[0] + nm[0][1] * w]))
-        b_ = Part.Face(Part.makePolygon([p - n_ * w for p, (t_, n_) in zip(ps, nm)] + [ps[0] - nm[0][1] * w]))
-        outer, inner = (a_, b_) if a_.Area > b_.Area else (b_, a_)
-        out.append(outer.cut(inner))
-    for (x_, y_, r_) in (_dog.EYE, _dog.NOSE):
+    for (x_, y_, r_) in dots:
         out.append(Part.Face(Part.Wire(Part.makeCircle(r_ * k, V(x_ * k, y_ * k, 0)))))
     return out
 
 _text_bb = _bbox(_text_faces)
-_groups = []                                                           # [(faces, bbox)] left -> right
+_groups = []                                                           # [(faces, bbox, centre x, centre z)]
 if logo_dog:
-    _df = _dog_faces()
-    _groups.append((_df, _bbox(_df)))
-_groups.append((_text_faces, _text_bb))
-_total = sum(bb.XLength for _, bb in _groups) + logo_gap * (len(_groups) - 1)
-_x = -_total / 2
+    _eye_z = strip_zc
+    _head_cx = bh_hole_x + logo_eye_gap / 2                            # head centre: the light hole is the left eye
+    _ledge_z = frame_zc + win_hh + 0.9                                 # strokes end 0.9 mm above the window's top edge
+    _op, _dots = _peek.build(_head_cx, _ledge_z, _eye_z)
+    _df = _dog_faces(_op, _dots)
+    _bb = _bbox(_df)
+    _groups.append((_df, _bb, (_bb.XMin + _bb.XMax) / 2, (_bb.YMin + _bb.YMax) / 2))   # absolute placement: stays where it was drawn
+_groups.append((_text_faces, _text_bb, logo_text_x, logo_text_z))
 _cut_logo = []
+_stroke_layers = {}
+import itertools as _it
+_stroke_counter = _it.count()
 # V-carved engraving: the walls step inwards at 45 deg (each step offset = step depth). The shell prints FRONT-FACE-DOWN, so the
 # engraving faces the bed: straight walls would leave every letter floor as a bridge (rough visible letter bottoms); 45-deg walls
 # make each layer self-supporting and leave only tiny floors.
@@ -454,24 +452,53 @@ def _offset_faces(f_, d):
     except Exception:
         return []
     return [fc for fc in o_.Faces if fc.Area > 0.01]
-for faces_, bb_ in _groups:
-    dx_ = _x - bb_.XMin
-    dy_ = -(bb_.YMin + bb_.YMax) / 2
+for faces_, bb_, cx_, cz_ in _groups:
+    dx_ = cx_ - (bb_.XMin + bb_.XMax) / 2
+    dy_ = cz_ - (bb_.YMin + bb_.YMax) / 2
     for f_ in faces_:
         for fbase in (f_.Faces if hasattr(f_, "Faces") else [f_]):
+            _stroke_id = len(_stroke_layers) + 1000 * 0 + len(_stroke_layers)   # placeholder, replaced below
+            _stroke_id = next(_stroke_counter)
             for k in range(logo_steps):
                 for fc in _offset_faces(fbase, k * _step):
                     fc = fc.copy()
                     fc.translate(V(dx_, dy_, 0))
                     fc.rotate(V(0, 0, 0), V(1, 0, 0), 90)                   # XY -> XZ plane: runs along +X, up = +Z
                     y_lo = -0.1 if k == 0 else k * _step
-                    fc.translate(V(0, y_lo, logo_zc))
-                    _cut_logo.append(fc.extrude(V(0, (k + 1) * _step - y_lo + 0.001, 0)))
-    _x += bb_.XLength + logo_gap
-logo_solid = _cut_logo[0]
-for c_ in _cut_logo[1:]:
-    logo_solid = logo_solid.fuse(c_)
-shell = shell.cut(logo_solid)          # (no removeSplitter here: it makes the engraved shell invalid)
+                    fc.translate(V(0, y_lo, 0))
+                    _ex = fc.extrude(V(0, (k + 1) * _step - y_lo + 0.001, 0))
+                    if _ex.isNull() or not _ex.isValid() or _ex.Volume < 1e-6:
+                        print("LOGO: skipped a degenerate engraving layer (step %d, area %.3f)" % (k, fc.Area))
+                        continue
+                    _stroke_layers.setdefault(_stroke_id, []).append(_ex)
+# one solid per stroke (its nested 45-degree layers are fused; strokes themselves are cut one after the other, because fusing
+# the touching strokes of the dog fails in OCC)
+for _lst in _stroke_layers.values():
+    try:
+        _sol = _lst[0].multiFuse(_lst[1:]) if len(_lst) > 1 else _lst[0]
+        if _sol.isNull() or not _sol.isValid():
+            raise ValueError("bad fuse")
+    except Exception:
+        _sol = Part.makeCompound(_lst)
+    _cut_logo.append(_sol)
+logo_solid = Part.makeCompound(_cut_logo)
+for _sid, _lst in _stroke_layers.items():
+    _sol = _cut_logo[_sid] if _sid < len(_cut_logo) else None
+    try:
+        _t = shell.cut(_sol)
+        if _t.isNull() or not _t.isValid():
+            raise ValueError("bad cut")
+        shell = _t
+    except Exception:
+        print("LOGO: stroke %d (bbox %s) failed as one solid, cutting its %d layers one by one" % (_sid, _sol.BoundBox, len(_lst)))
+        for _l in _lst:
+            try:
+                _t = shell.cut(_l)
+                if not _t.isNull() and _t.isValid():
+                    shell = _t
+            except Exception:
+                print("LOGO: a layer could not be cut")
+_logo_in_cavity = sum(inner.common(c_).Volume for c_ in _cut_logo)
 
 # ----------------------------------------------------------------------------- BACK COVER
 _lb = logo_solid.BoundBox
@@ -710,7 +737,7 @@ for i in range(len(pairs)):
             report.append("INTERFERENCE %s x %s = %.3f mm3 <-- CHECK" % (pairs[i][0], pairs[j][0], v))
 report.append("INTERFERENCE cover x shell = %.3f mm3" % overlap(cover, shell))
 report.append("LOGO '%s': %.1f x %.1f mm at z %.1f..%.1f, engraved %.2f mm deep, wall left %.2f mm, reaches the inside: %s (volume into the cavity %.3f mm3)"
-              % (logo_text, _lb.XLength, _lb.ZLength - 0.0, _lb.ZMin, _lb.ZMax, logo_depth, t_front - logo_depth, "NO" if inner.common(logo_solid).Volume < 1e-6 else "YES <-- CHECK", inner.common(logo_solid).Volume))
+              % (logo_text, _lb.XLength, _lb.ZLength - 0.0, _lb.ZMin, _lb.ZMax, logo_depth, t_front - logo_depth, "NO" if _logo_in_cavity < 1e-6 else "YES <-- CHECK", _logo_in_cavity))
 for pn_, part in (("shell", shell), ("cover", cover)):
     report.append("INTERFERENCE divider x %s = %.3f mm3" % (pn_, overlap(divider, part)))
 for mn, m in mock.items():
