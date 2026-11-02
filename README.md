@@ -69,4 +69,4 @@ Per-device API encryption key (also encrypts OTA updates) and Wi-Fi credentials 
 Issues and ideas welcome on GitHub.
 
 ## Licence
-[Apache-2.0](LICENSE) for firmware, CAD and docs (the engraved lettering uses the DejaVu Sans Bold font, free licence, see `hardware/freecad/fonts/`; the e-paper uses the MIT-licensed [PixelFonts](https://github.com/mcer12/PixelFonts) by mcer12, see `esphome/fonts/LICENSE-PixelFonts.txt`) (see [plan §10](docs/PROJECT_PLAN.md) for the open hardware-licence question).
+[Apache-2.0](LICENSE) for firmware, CAD and docs (the engraved lettering uses the DejaVu Sans Bold font, free licence, see `hardware/freecad/fonts/`; the e-paper uses the MIT-licensed [PixelFonts](https://github.com/mcer12/PixelFonts) by mcer12, see `esphome/fonts/LICENSE-PixelFonts.txt`; the display icons are Material Design Icons by Pictogrammers, see `esphome/icons/LICENSE-MDI.txt`) (see [plan §10](docs/PROJECT_PLAN.md) for the open hardware-licence question).
