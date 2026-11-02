@@ -41,5 +41,13 @@ edge that carries the pin header.
 - Round cut-out Ø3.3 mm in the far corner on the VIN side (2.1 mm from the long edge, 2.5 mm from the far edge): thermal break.
 - Bare area for the cover's pressure blade: beside C1, 6.5 mm from the header edge, 3.2 mm off the centre line towards VIN.
 
+## ESP32-C3 SuperMini (owner's measurements, round 39, side photos)
+- PCB thickness ≈ 1.1 mm.
+- PCB + white plastic header body ≈ 4.0 mm → header body ≈ 2.9 mm (the model's `HDR` is now 2.9 for all headers).
+- Tail + solder blob + PCB + header body ≈ 6.0 mm → tail + blob stick out ≈ 2.0 mm beyond the component face.
+- Pin rows run along the long edges of the board.
+- USB-C + PCB = 4.5 mm → USB-C is 3.4 mm above the PCB; antenna + PCB = 2.2 mm → antenna 1.1 mm.
+- Estimate for every sensor board with soldered header: tail + blob stick out ≈ 1.5 mm beyond the PCB (`pin_lift`).
+
 ## How this is used
 `hardware/freecad/build_housing.py` reads these values as the `scd_*`, `bh_*` and `radar_*` parameters.

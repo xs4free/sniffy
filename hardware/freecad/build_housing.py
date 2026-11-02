@@ -57,7 +57,7 @@ P = dict(
     radar_bar_w=5.5, radar_bar_t=1.2, radar_bar_dz=0.4,                           # pressure blade on the back cover (bare strip under the silkscreen text)
     brail_leg=1.2, brail_clear=0.2,                                                   # board pocket legs (thickness, clearance)
     esp_fit=0.2,                                                                       # FDM sliding clearance around the ESP32 board
-    esp_w=18.0, esp_l=22.52, esp_t=1.0, esp_top=3.2, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z)
+    esp_w=18.0, esp_l=22.52, esp_t=1.1, esp_top=3.4, esp_side_gap=0.6,   # ESP32-C3 SuperMini (long edge = 18 -> Z); MEASURED (owner, round 39): PCB ~1.1, USB-C + PCB 4.5 -> 3.4 above the PCB, antenna + PCB 2.2
     esp_hdr_rows=8,                  # 2 x 8 pin header, pins pointing at the housing centre
     # SCD40 breakout: 22.1 x 13.9 mm (measured with calipers, docs/measurements.md), 4 pads on one short edge.
     # It lies against the front wall like the other sensors, chip facing the BACK, header end at the low-x side (wires go up
@@ -76,15 +76,15 @@ P = dict(
     sht_blade_u=6.5, sht_blade_dz=3.2, sht_blade_w=2.5, sht_blade_l=4.0,   # pressure blade on the bare area beside C1 (6.5 mm from the header edge)
     part_x=-12.0, part_t=1.6, part_floor_gap=0.4,                # partition wall (part of the divider) between SHT40 and SCD40 compartments
     # Soldered header pins stick out of the sensor boards on the side that faces the front wall (tail + solder blob): the board is lifted
-    # by pin_lift on the edge opposite the header (ledge) so that it lies parallel to the wall. ASSUMED 2.0 mm (3 mm tail - 1.6 mm PCB + blob).
-    pin_lift=2.0, ledge_w=1.6, bh_bump=0.3,
+    # by pin_lift on the edge opposite the header (ledge) so that it lies parallel to the wall. ESTIMATED by the owner at 1.5 mm (tail + blob beyond the PCB).
+    pin_lift=1.5, ledge_w=1.6, bh_bump=0.3,
     # ESP32 stick: spring arm on the pin side that keeps the board against its wall rails while it is slid in
     # Triangular (tapered) arm: thick root at the front wall, thin tip. stick_gap leaves room for thick solder blobs on the header
     # (they push the board away from its wall rails, towards the arm); the ridge is taller by the same amount, so the preload stays 0.4 mm.
-    stick_t=1.2, stick_t_root=3.0, stick_h=6.0, stick_h_root=10.0, stick_bump=1.3, stick_gap=0.9,
-    esp_blob=1.0,                    # ASSUMED height of the header tails + solder blobs on the ESP32's component side (beyond the 0.2 fit gap)
+    stick_t=2.0, stick_t_root=3.4, stick_h=6.0, stick_h_root=10.0, stick_bump=1.3, stick_gap=0.9,
+    esp_blob=2.0,                    # MEASURED (owner, round 39): tail + solder blob stick out 2.0 mm beyond the ESP32's component face (6 mm total - 4 mm PCB + header body)
     # dupont model (worst case: straight header + female housing)
-    HDR=2.5, DUP=14.0, BEND=6.0,
+    HDR=2.9, DUP=14.0, BEND=6.0,
     # engraved name on the front plate (blind recess, never through the wall)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,   # V-carved: 45-deg walls in logo_steps steps
     logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=12.0,   # peeking dog above the display window (logo_peek.py); its left eye = the light hole
@@ -232,13 +232,13 @@ def zv(v):                                      # housing z of the point v mm fr
 frame_zc = disp_zc + frame_dz
 
 # ESP32-C3 standing on its long edge against the right wall: components face the wall, pins face the centre
-esp_xp = inner_x - esp_side_gap - esp_top - esp_t - esp_blob   # pin-side plane of the board (moved away from its wall by the solder blobs)
+esp_xp = inner_x - esp_side_gap - esp_top - esp_t      # pin-side plane of the board (the blobs fit between the board and the rails, which are 1.8 mm thick)
 esp_z1 = H - wall - 1.2                                # top long edge
 esp_z0 = esp_z1 - esp_w
 esp_zc = (esp_z0 + esp_z1) / 2
 esp_y1 = Ds - 0.2
 esp_y0 = esp_y1 - esp_l
-usb_xc = esp_xp + esp_t + 1.6
+usb_xc = esp_xp + esp_t + esp_top / 2
 
 # ----------------------------------------------------------------------------- FRONT SHELL
 outer = outline(0, Ds, 0)
@@ -1173,7 +1173,7 @@ if pv_dir:
                                        box(_pa, _pb, pcb_y1 + 0.2, pcb_y1 + disp_conn_h + 0.3, disp_zc - disp_conn_l / 2 - 0.3, disp_zc + disp_conn_l / 2 + 0.3)])
     # --- ESP32-C3 SuperMini (standing on its long edge, components towards the wall)
     grp("esp_pcb", (30, 30, 45), box(esp_xp, esp_xp + esp_t, esp_y0, esp_y1, esp_z0, esp_z1))
-    grp("esp_parts", (190, 195, 200), [box(esp_xp + esp_t, esp_xp + esp_t + 2.4, esp_y0 + 0.6, esp_y0 + 0.6 + 16.6, esp_zc - 6.6, esp_zc + 6.6),
+    grp("esp_parts", (190, 195, 200), [box(esp_xp + esp_t, esp_xp + esp_t + 1.1, esp_y0 + 0.6, esp_y0 + 0.6 + 16.6, esp_zc - 6.6, esp_zc + 6.6),
                                        box(esp_xp + esp_t, esp_xp + esp_t + esp_top, esp_y1 - 7.3, esp_y1, esp_zc - 4.5, esp_zc + 4.5)])
     pin_y = lambda i: esp_y0 + 1.1 + pn / 2 + i * pn
     hdr, dups = [], []
