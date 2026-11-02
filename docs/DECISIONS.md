@@ -121,6 +121,7 @@ Last updated: 2026-10-31
 34. **Round 34:** SHT40 added (D44). Open: PCB v2 schematic not updated yet (carrier needs SHT40 footprint or header), real-print test of the compartment.
 35. **Round 35:** SHT40 front photo → chip position (11.2 mm from the header edge, 1.9 mm off-centre), small parts and pressure blade beside C1 set from the photo; chip height 0.8 mm. All checks pass.
 36. **Round 36:** pushed all commits; sensors swapped, peeking-dog logo (D45).
+37. **Round 37:** owner saw no right eye in `housing-front-flat.png`. Cause: engraving layers of thin strokes were left with a gap when an offset layer vanished (the 0.8 mm strokes cannot be offset by 0.4–0.5 mm), so the stroke cut barely removed material; this also thinned other strokes of the dog. Fix: stop at the first vanished layer and run the last layer on to the full depth. Verified on the STL (eye ring W/N/S void, highlight gap solid).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.

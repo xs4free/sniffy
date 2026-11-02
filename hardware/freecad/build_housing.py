@@ -457,16 +457,22 @@ for faces_, bb_, cx_, cz_ in _groups:
     dy_ = cz_ - (bb_.YMin + bb_.YMax) / 2
     for f_ in faces_:
         for fbase in (f_.Faces if hasattr(f_, "Faces") else [f_]):
-            _stroke_id = len(_stroke_layers) + 1000 * 0 + len(_stroke_layers)   # placeholder, replaced below
             _stroke_id = next(_stroke_counter)
+            _ks = []                                                        # offset layers of this stroke; stop when the stroke is too thin
             for k in range(logo_steps):
-                for fc in _offset_faces(fbase, k * _step):
+                _fl = _offset_faces(fbase, k * _step)
+                if not _fl:
+                    break
+                _ks.append((k, _fl))
+            for _idx, (k, _fl) in enumerate(_ks):
+                y_hi = logo_depth if _idx == len(_ks) - 1 else (k + 1) * _step   # the last layer runs on to the full depth (no gap in the V)
+                for fc in _fl:
                     fc = fc.copy()
                     fc.translate(V(dx_, dy_, 0))
                     fc.rotate(V(0, 0, 0), V(1, 0, 0), 90)                   # XY -> XZ plane: runs along +X, up = +Z
                     y_lo = -0.1 if k == 0 else k * _step
                     fc.translate(V(0, y_lo, 0))
-                    _ex = fc.extrude(V(0, (k + 1) * _step - y_lo + 0.001, 0))
+                    _ex = fc.extrude(V(0, y_hi - y_lo + 0.001, 0))
                     if _ex.isNull() or not _ex.isValid() or _ex.Volume < 1e-6:
                         print("LOGO: skipped a degenerate engraving layer (step %d, area %.3f)" % (k, fc.Area))
                         continue
