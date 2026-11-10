@@ -39,3 +39,11 @@ The display uses the **3D PixelFonts** by mcer12 (MIT) from `esphome/fonts/`: ou
 
 ## How many refreshes can the display take?
 E-paper makers typically rate a panel for about 1,000,000 full refreshes (check your panel's datasheet; partial refreshes are not clearly rated) and advise no faster than one refresh every few minutes plus a full refresh at least daily. Worst case at one refresh a minute (1,440 a day) that is about 2 years; at the default clock interval of 5 minutes it is several times longer, and the dark mode and the empty-room pause reduce it further. Signs of wear: ghosting that a full refresh no longer clears, grey instead of black, patchy background, dead lines or pixels. Watch the **Display refreshes** and **Display refreshes today** sensors.
+
+## Symbols on the display
+![all symbols the display can show](images/display-icons.png)
+
+- **Trend / presence / temperature / humidity:** Material Design Icons (see above).
+- **"No link" (crossed circle):** drawn at the **top right** (circle at x 236, y 13, radius 8) when the **Home Assistant API connection** is down. It is the only connection symbol: Sniffy talks to Home Assistant over the encrypted ESPHome API and does not use MQTT. Wi-Fi down also means the API is down, so you see the same symbol; the display cannot tell the two apart. While it is shown, the clock moves left of it (right edge x 222).
+- Wi-Fi vs. Home Assistant, or MQTT, are not separate symbols (possible with `mdi:wifi-off` / `mdi:home-assistant`-style icons if you want to tell them apart).
+- `docs/images/display-icons.png` is made by `hardware/tools/render_display.py`.

@@ -64,6 +64,29 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     return im
 
 
+def legend():
+    """Every symbol the display can show, with a caption (docs/images/display-icons.png)."""
+    small = load("pixelfont_3d_extended_latin_9x5_thin")
+    cells = [("Rising", "trend-up"), ("Steady", "trend-steady"), ("Falling", "trend-down"), ("Present", "presence-yes"),
+             ("Empty", "presence-no"), ("Temp", "temperature"), ("Humidity", "humidity"), ("No link", None)]
+    cw, ch = 62, 56
+    im = Image.new("1", (cw * 4, ch * 2 + 4), 1)
+    d = ImageDraw.Draw(im)
+    for i, (cap, name) in enumerate(cells):
+        x0, y0 = (i % 4) * cw, (i // 4) * ch + 2
+        if name:
+            src = Image.open(os.path.join(ROOT, "esphome", "icons", name + ".png")).convert("L")
+            ix, iy = x0 + (cw - src.width) // 2, y0 + (32 - src.height) // 2 + 2
+            im.paste(0, (ix, iy), src.point(lambda v: 255 if v > 127 else 0))
+        else:                                  # "connection lost" symbol, drawn by the display lambda (crossed circle)
+            cx, cy = x0 + cw // 2, y0 + 18
+            d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), outline=0)
+            d.line((cx - 6, cy + 6, cx + 6, cy - 6), fill=0)
+        w = int(d.textlength(cap, font=small))
+        d.text((x0 + (cw - w) // 2, y0 + 38), cap, font=small, fill=0)
+    return im
+
+
 if __name__ == "__main__":
     im = draw()
     for name, k in (("display-example.png", 4), ("display-layout-preview.png", 3)):
@@ -71,3 +94,5 @@ if __name__ == "__main__":
         print("wrote", name)
     draw(co2=1340, trend=1, temp=27.8, hum=24, present=False).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-alert-example.png"))
     print("wrote display-alert-example.png")
+    legend().convert("L").resize((250 * 4, (56 * 2 + 4) * 4), Image.NEAREST).save(os.path.join(OUT, "display-icons.png"))
+    print("wrote display-icons.png")
