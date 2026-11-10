@@ -27,6 +27,8 @@ image:
   - {file: "icons/trend-down.png",   id: icon_trend_down,   type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline
   - {file: "icons/presence-yes.png", id: icon_present,      type: BINARY}    # mdi:motion-sensor
   - {file: "icons/presence-no.png",  id: icon_absent,       type: BINARY}    # mdi:account-off-outline
+  - {file: "icons/temperature.png",   id: icon_temp,         type: BINARY}    # mdi:thermometer (24 px, in front of the temperature)
+  - {file: "icons/humidity.png",      id: icon_hum,          type: BINARY}    # mdi:water (24 px, in front of the humidity)
 
 globals:
   - {id: last_co2,       type: float,    initial_value: "NAN"}
@@ -312,12 +314,14 @@ display:
         it.printf(6, 40, id(font_med), "warming up...");
       }
       if (id(temperature).has_state()) {
-        if (t_al) it.filled_rectangle(0, 94, 64, 28);                       // temperature cell
-        it.printf(6, 102, id(font_med), t_al ? COLOR_OFF : COLOR_ON, "%.1f°", id(temperature).state);
+        if (t_al) it.filled_rectangle(0, 94, 80, 28);                       // temperature cell
+        it.image(2, 98, id(icon_temp), t_al ? COLOR_OFF : COLOR_ON, t_al ? COLOR_ON : COLOR_OFF);
+        it.printf(26, 102, id(font_med), t_al ? COLOR_OFF : COLOR_ON, "%.1f°", id(temperature).state);
       }
       if (id(humidity).has_state()) {
-        if (h_al) it.filled_rectangle(68, 94, 48, 28);                      // humidity cell
-        it.printf(78, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
+        if (h_al) it.filled_rectangle(82, 94, 70, 28);                      // humidity cell
+        it.image(84, 98, id(icon_hum), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
+        it.printf(108, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
       }
       it.image(214, 90, id(presence).state ? id(icon_present) : id(icon_absent));   // 32 x 32, bottom right
 

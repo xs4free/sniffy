@@ -5,24 +5,27 @@ The PNGs are committed, so building the firmware needs neither this script nor n
 import os, sys, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
-SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 32
+SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 32          # size of the big icons (trend, presence); the small ones are SMALL
+SMALL = 24
 TTF_URL = "https://github.com/Templarian/MaterialDesign-Webfont/raw/master/fonts/materialdesignicons-webfont.ttf"
-ICONS = {   # file name: (mdi name, code point)
-    "trend-up": ("arrow-top-right-bold-box-outline", 0xF196B),
-    "trend-steady": ("arrow-right-bold-box-outline", 0xF0736),
-    "trend-down": ("arrow-bottom-right-bold-box-outline", 0xF1967),
-    "presence-yes": ("motion-sensor", 0xF0D91),
-    "presence-no": ("account-off-outline", 0xF0BE7),
+ICONS = {   # file name: (mdi name, code point, size)
+    "trend-up": ("arrow-top-right-bold-box-outline", 0xF196B, SIZE),
+    "trend-steady": ("arrow-right-bold-box-outline", 0xF0736, SIZE),
+    "trend-down": ("arrow-bottom-right-bold-box-outline", 0xF1967, SIZE),
+    "presence-yes": ("motion-sensor", 0xF0D91, SIZE),
+    "presence-no": ("account-off-outline", 0xF0BE7, SIZE),
+    "temperature": ("thermometer", 0xF050F, SMALL),     # in front of the temperature value
+    "humidity": ("water", 0xF058C, SMALL),              # in front of the humidity value
 }
 here = os.path.dirname(os.path.abspath(__file__))
 ttf = "/tmp/mdi-webfont.ttf"
 if not os.path.exists(ttf):
     urllib.request.urlretrieve(TTF_URL, ttf)
-font = ImageFont.truetype(ttf, SIZE)
-for name, (mdi, cp) in ICONS.items():
-    im = Image.new("L", (SIZE, SIZE), 0)
+for name, (mdi, cp, size) in ICONS.items():
+    font = ImageFont.truetype(ttf, size)
+    im = Image.new("L", (size, size), 0)
     d = ImageDraw.Draw(im)
-    d.text((SIZE / 2, SIZE / 2), chr(cp), font=font, fill=255, anchor="mm")
+    d.text((size / 2, size / 2), chr(cp), font=font, fill=255, anchor="mm")
     im = im.point(lambda v: 255 if v >= 128 else 0)          # hard 1-bit edges
     im.convert("RGB").save(os.path.join(here, name + ".png"))
-    print("wrote", name + ".png", "(mdi:%s)" % mdi)
+    print("wrote", name + ".png", "(mdi:%s, %d px)" % (mdi, size))

@@ -53,11 +53,13 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     text(px, 75, "ppm", small, fg)
     icon(im, "trend-up" if trend > 0 else ("trend-down" if trend < 0 else "trend-steady"), px, 37, 1 if co2_al else 0)
     if t_al:
-        d.rectangle((0, 94, 63, 121), fill=0)
-    text(6, 102, "%.1f\u00b0" % temp, med, 1 if t_al else 0)
+        d.rectangle((0, 94, 79, 121), fill=0)
+    icon(im, "temperature", 2, 98, 1 if t_al else 0)
+    text(26, 102, "%.1f\u00b0" % temp, med, 1 if t_al else 0)
     if h_al:
-        d.rectangle((68, 94, 115, 121), fill=0)
-    text(78, 102, "%.0f%%" % hum, med, 1 if h_al else 0)
+        d.rectangle((82, 94, 151, 121), fill=0)
+    icon(im, "humidity", 84, 98, 1 if h_al else 0)
+    text(108, 102, "%.0f%%" % hum, med, 1 if h_al else 0)
     icon(im, "presence-yes" if present else "presence-no", 214, 90)
     return im
 

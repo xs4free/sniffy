@@ -142,6 +142,7 @@ Last updated: 2026-10-31
 49. **Round 49:** clock redraw interval is configurable from HA ("Display clock interval", default 5 min, aligned to the clock) instead of every minute: ~290 instead of 1,440 clock refreshes a day. Panel life: vendors typically rate ~1 million full refreshes; worst case with a 1-minute clock ~2 years.
 50. **Round 50:** "Display clock" is a select (Off / Date and time / Date / Time), default **Date** (weekday + date, redraw only when the day changes). Time modes use "Display clock interval".
 51. **Round 51:** alert cells: per-cell switches (CO₂ on, humidity on, temperature off by default) besides the configurable ranges; room name + clock moved 1 px down (the 3D shadow of the "L" touched the top edge), inverted CO₂ cell starts at y 14; all display renders regenerated (display previews and housing images).
+52. **Round 52:** icons in front of the values: `mdi:thermometer` (temperature) and `mdi:water` (humidity), 24 px; cells moved right (temperature text x 26, humidity icon x 84, text x 108) and inverted cells widened; previews and housing renders regenerated.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
