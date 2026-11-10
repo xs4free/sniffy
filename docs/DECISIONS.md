@@ -139,6 +139,7 @@ Last updated: 2026-10-31
 46. **Round 46:** D50.
 47. **Round 47:** D51.
 48. **Round 48:** date/time (`dd-mm hh:mm`) top right on the room-name line, right-aligned; a minute change triggers a redraw (exempt from `min_refresh_s`, switch "Display clock" turns it off). Explained why `min_refresh_s` is 120 s (my original default, not an owner choice).
+49. **Round 49:** clock redraw interval is configurable from HA ("Display clock interval", default 5 min, aligned to the clock) instead of every minute: ~290 instead of 1,440 clock refreshes a day. Panel life: vendors typically rate ~1 million full refreshes; worst case with a 1-minute clock ~2 years.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
