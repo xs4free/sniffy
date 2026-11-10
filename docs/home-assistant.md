@@ -44,6 +44,9 @@ E-paper makers typically rate a panel for about 1,000,000 full refreshes (check 
 ![all symbols the display can show](images/display-icons.png)
 
 - **Trend / presence / temperature / humidity:** Material Design Icons (see above).
-- **"No link" (crossed circle):** drawn at the **top right** (circle at x 236, y 13, radius 8) when the **Home Assistant API connection** is down. It is the only connection symbol: Sniffy talks to Home Assistant over the encrypted ESPHome API and does not use MQTT. Wi-Fi down also means the API is down, so you see the same symbol; the display cannot tell the two apart. While it is shown, the clock moves left of it (right edge x 222).
-- Wi-Fi vs. Home Assistant, or MQTT, are not separate symbols (possible with `mdi:wifi-off` / `mdi:home-assistant`-style icons if you want to tell them apart).
+- **Connection symbols** (top right, 18 px, Material Design Icons; the clock moves left of them, right edge x 227):
+  - `mdi:wifi-off`: **no Wi-Fi**.
+  - `mdi:home-assistant` with a slash: Wi-Fi is up but **Home Assistant is not reachable** (the ESPHome API connection is down).
+  - Nothing: both are connected. Sniffy talks to Home Assistant over the encrypted ESPHome API and does not use MQTT, so there is no MQTT symbol.
+  A change of this state triggers a refresh.
 - `docs/images/display-icons.png` is made by `hardware/tools/render_display.py`.

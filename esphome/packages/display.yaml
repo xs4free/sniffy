@@ -27,6 +27,8 @@ image:
   - {file: "icons/trend-down.png",   id: icon_trend_down,   type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline
   - {file: "icons/presence-yes.png", id: icon_present,      type: BINARY}    # mdi:motion-sensor
   - {file: "icons/presence-no.png",  id: icon_absent,       type: BINARY}    # mdi:account-off-outline
+  - {file: "icons/link-nowifi.png",   id: icon_nowifi,       type: BINARY}    # mdi:wifi-off (18 px, top right)
+  - {file: "icons/link-noha.png",     id: icon_noha,         type: BINARY}    # mdi:home-assistant with a slash (18 px, top right)
   - {file: "icons/temperature.png",   id: icon_temp,         type: BINARY}    # mdi:thermometer (24 px, in front of the temperature)
   - {file: "icons/humidity.png",      id: icon_hum,          type: BINARY}    # mdi:water (24 px, in front of the humidity)
 
@@ -34,7 +36,7 @@ globals:
   - {id: last_co2,       type: float,    initial_value: "NAN"}
   - {id: last_refresh,   type: uint32_t, initial_value: "0"}
   - {id: last_presence,  type: bool,     initial_value: "false"}
-  - {id: last_connected, type: bool,     initial_value: "true"}
+  - {id: last_link,      type: int,      initial_value: "0"}      # 0 all connected, 1 no Wi-Fi, 2 Wi-Fi but no Home Assistant
   - {id: last_trend,     type: int,      initial_value: "0"}
   - {id: last_temp,      type: float,    initial_value: "NAN"}
   - {id: last_hum,       type: float,    initial_value: "NAN"}
@@ -286,20 +288,18 @@ display:
     lambda: |-
       // 250 x 122 px, landscape. A cell whose value left its healthy range is inverted (white on black).
       it.fill(COLOR_OFF);
-      bool connected = api::global_api_server->is_connected();
+      int link = !wifi::global_wifi_component->is_connected() ? 1 : (!api::global_api_server->is_connected() ? 2 : 0);   // 0 ok, 1 no Wi-Fi, 2 Wi-Fi but no Home Assistant
       bool co2_al = id(co2_alert_on).state && id(co2).has_state() && id(co2).state > id(co2_alert).state;
       bool t_al = id(temp_alert_on).state && id(temperature).has_state() && (id(temperature).state < id(temp_min).state || id(temperature).state > id(temp_max).state);
       bool h_al = id(hum_alert_on).state && id(humidity).has_state() && (id(humidity).state < id(hum_min).state || id(humidity).state > id(hum_max).state);
       it.printf(6, 1, id(font_small), "${room}");
-      if (!connected) {               // "connection lost" symbol: crossed circle
-        it.circle(236, 13, 8);
-        it.line(230, 19, 242, 7);
-      }
+      if (link == 1) it.image(231, 0, id(icon_nowifi));      // connection symbols, top right (18 px)
+      else if (link == 2) it.image(231, 0, id(icon_noha));
       {                               // clock, top right, same height as the room name
         auto tm = id(ha_time).now();
         int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date (weekday + date), 3 time
         if (cm != 0 && tm.is_valid())
-          it.strftime(connected ? 249 : 222, 1, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
+          it.strftime(link == 0 ? 249 : 227, 1, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
       }
       if (id(co2).has_state()) {
         int nd = id(co2).state >= 1000 ? 4 : (id(co2).state >= 100 ? 3 : (id(co2).state >= 10 ? 2 : 1));
@@ -354,7 +354,7 @@ interval:
           uint32_t now = millis();
           uint32_t since = now - id(last_refresh);
           if (!never && !first_value && !lights_on && !tick && since < (uint32_t) ${min_refresh_s} * 1000UL) return;
-          bool connected = api::global_api_server->is_connected();
+          int link = !wifi::global_wifi_component->is_connected() ? 1 : (!api::global_api_server->is_connected() ? 2 : 0);
           bool present = id(presence).state;
           // pause: once "Empty" is on the screen, stop refreshing until someone is back (saves the panel)
           if (id(pause_when_empty).state && !present && !id(last_presence) && !never && !first_value && !lights_on) return;
@@ -378,7 +378,7 @@ interval:
               || moved(hum, id(last_hum), id(hum_delta).state)
               || alerts != id(last_alerts)             // a cell flips between normal and inverted
               || present != id(last_presence)
-              || connected != id(last_connected);
+              || link != id(last_link);
           bool overdue = since >= (uint32_t) (id(refresh_max).state * 60000.0f);
           if (changed || overdue) {
             id(last_trend) = trend;
@@ -391,7 +391,7 @@ interval:
             id(last_day) = dk;
             id(last_mode) = cm;
             id(last_presence) = present;
-            id(last_connected) = connected;
+            id(last_link) = link;
             id(last_refresh) = now == 0 ? 1 : now;
             id(display_refreshes)++;
             id(refreshes_today)++;

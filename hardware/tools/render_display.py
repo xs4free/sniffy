@@ -22,7 +22,7 @@ def icon(im, name, x, y, ink=0):
     im.paste(ink, (x, y), src.point(lambda v: 255 if v > 127 else 0))     # white PNG pixels = "on" = ink (black, or paper when inverted)
 
 
-def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, connected=True, clock="Mon 10-11",
+def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, link=0, clock="Mon 10-11",
          co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70, temp_alert_on=False, hum_alert_on=True):
     """Same layout as the display lambda in esphome/packages/display.yaml, including the inverted alert cells."""
     big = load("pixelfont_3d_condensed_21x11_bold_x3")
@@ -38,11 +38,10 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     t_al = temp_alert_on and (temp < temp_min or temp > temp_max)      # the temperature cell does not invert by default
     h_al = hum_alert_on and (hum < hum_min or hum > hum_max)
     text(6, 1, room, small)
-    if not connected:
-        d.ellipse((228, 5, 244, 21), outline=0)
-        d.line((230, 19, 242, 7), fill=0)
+    if link:                                 # 1 = no Wi-Fi, 2 = Wi-Fi but no Home Assistant (top right, 18 px)
+        icon(im, "link-nowifi" if link == 1 else "link-noha", 231, 0)
     if clock:                                # date + time, right-aligned, same height as the room name
-        right = 249 if connected else 222
+        right = 249 if link == 0 else 227
         text(right - int(d.textlength(clock, font=small)), 1, clock, small)
     nd = len("%.0f" % co2)
     px = 6 + 42 * nd + 4
@@ -68,20 +67,16 @@ def legend():
     """Every symbol the display can show, with a caption (docs/images/display-icons.png)."""
     small = load("pixelfont_3d_extended_latin_9x5_thin")
     cells = [("Rising", "trend-up"), ("Steady", "trend-steady"), ("Falling", "trend-down"), ("Present", "presence-yes"),
-             ("Empty", "presence-no"), ("Temp", "temperature"), ("Humidity", "humidity"), ("No link", None)]
-    cw, ch = 62, 56
-    im = Image.new("1", (cw * 4, ch * 2 + 4), 1)
+             ("Empty", "presence-no"), ("Temp", "temperature"), ("Humidity", "humidity"), ("No Wi-Fi", "link-nowifi"),
+             ("No HA", "link-noha")]
+    cw, ch = 83, 56
+    im = Image.new("1", (cw * 3, ch * 3 + 4), 1)
     d = ImageDraw.Draw(im)
     for i, (cap, name) in enumerate(cells):
-        x0, y0 = (i % 4) * cw, (i // 4) * ch + 2
-        if name:
-            src = Image.open(os.path.join(ROOT, "esphome", "icons", name + ".png")).convert("L")
-            ix, iy = x0 + (cw - src.width) // 2, y0 + (32 - src.height) // 2 + 2
-            im.paste(0, (ix, iy), src.point(lambda v: 255 if v > 127 else 0))
-        else:                                  # "connection lost" symbol, drawn by the display lambda (crossed circle)
-            cx, cy = x0 + cw // 2, y0 + 18
-            d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), outline=0)
-            d.line((cx - 6, cy + 6, cx + 6, cy - 6), fill=0)
+        x0, y0 = (i % 3) * cw, (i // 3) * ch + 2
+        src = Image.open(os.path.join(ROOT, "esphome", "icons", name + ".png")).convert("L")
+        ix, iy = x0 + (cw - src.width) // 2, y0 + (32 - src.height) // 2 + 2
+        im.paste(0, (ix, iy), src.point(lambda v: 255 if v > 127 else 0))
         w = int(d.textlength(cap, font=small))
         d.text((x0 + (cw - w) // 2, y0 + 38), cap, font=small, fill=0)
     return im
@@ -94,5 +89,8 @@ if __name__ == "__main__":
         print("wrote", name)
     draw(co2=1340, trend=1, temp=27.8, hum=24, present=False).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-alert-example.png"))
     print("wrote display-alert-example.png")
-    legend().convert("L").resize((250 * 4, (56 * 2 + 4) * 4), Image.NEAREST).save(os.path.join(OUT, "display-icons.png"))
+    legend().convert("L").resize((249 * 4, (56 * 3 + 4) * 4), Image.NEAREST).save(os.path.join(OUT, "display-icons.png"))
     print("wrote display-icons.png")
+    draw(link=1).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-nowifi-example.png"))
+    draw(link=2).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-noha-example.png"))
+    print("wrote display-nowifi-example.png, display-noha-example.png")
