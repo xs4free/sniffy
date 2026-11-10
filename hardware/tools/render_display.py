@@ -22,7 +22,7 @@ def icon(im, name, x, y, ink=0):
     im.paste(ink, (x, y), src.point(lambda v: 255 if v > 127 else 0))     # white PNG pixels = "on" = ink (black, or paper when inverted)
 
 
-def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, connected=True,
+def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, connected=True, clock="10-11 21:15",
          co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70):
     """Same layout as the display lambda in esphome/packages/display.yaml, including the inverted alert cells."""
     big = load("pixelfont_3d_condensed_21x11_bold_x3")
@@ -41,6 +41,9 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     if not connected:
         d.ellipse((228, 5, 244, 21), outline=0)
         d.line((230, 19, 242, 7), fill=0)
+    if clock:                                # date + time, right-aligned, same height as the room name
+        right = 249 if connected else 222
+        text(right - int(d.textlength(clock, font=small)), 0, clock, small)
     nd = len("%.0f" % co2)
     px = 6 + 42 * nd + 4
     fg = 1 if co2_al else 0                  # PIL 1-bit: 0 = black ink, 1 = paper

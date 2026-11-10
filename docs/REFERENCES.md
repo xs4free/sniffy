@@ -9,6 +9,6 @@
 | Aranet4, IKEA Alpstuga | Looks (minimal, white) | Inspiration only |
 
 ## What Sniffy does differently from Airtile
-- No clock on the display, so the "minute or day changes" refresh trigger is not needed. Sniffy uses the Home Assistant time only for the daily refresh counter.
+- Sniffy has a small date/time top right (switchable, "Display clock"); like Airtile it redraws when the minute changes. The Home Assistant time is also used for the daily refresh counter.
 - Refresh also reacts to presence changes, the CO₂ trend arrow and alert flips; `min_refresh_s` (default 120 s) still caps the refresh rate and the "pause when the room is empty" switch is kept.
 - Sniffy has no replace-a-reading-by-an-HA-entity feature, no VOC/NOx/PM2.5 cells and fixed English labels.

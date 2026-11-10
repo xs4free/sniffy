@@ -24,13 +24,13 @@ Full list with sourcing: [BOM.md](BOM.md) · Wiring: [docs/wiring.md](docs/wirin
 
 ## Features
 - All values to Home Assistant over an **encrypted** ESPHome API
-- Display shows CO₂ (large), temperature, humidity, CO₂ trend and presence (MDI icons); "connection lost" symbol
+- Display shows CO₂ (large), temperature, humidity, CO₂ trend, presence (MDI icons) and date/time; "connection lost" symbol
 - Keeps measuring and displaying when Home Assistant is offline
 - Local "ventilate" alert; thresholds and refresh behaviour adjustable from HA
 - CO₂ trend arrow, humidity on the display; display pauses while the room is empty
 - Calibrate temperature/light and tune the radar from Home Assistant; pressure compensation from an HA pressure entity
 - Home Assistant **blueprint** to drive a WTW/HRV unit on CO₂ + presence ([docs](docs/home-assistant.md))
-- **Smart e-paper refresh:** redraws only when a value changes enough to matter (defaults 0.2 °C, 25 ppm CO₂, 1 % humidity), when presence or Wi-Fi status changes, or when a cell flips in or out of alert; partial refreshes with a full one every 20 updates
+- **Smart e-paper refresh:** redraws only when a value changes enough to matter (defaults 0.2 °C, 25 ppm CO₂, 1 % humidity), when the minute changes (clock), when presence or Wi-Fi status changes, or when a cell flips in or out of alert; partial refreshes with a full one every 20 updates
 - **Dark mode:** no refreshes below 1 lx (adjustable, can be switched off); redraws as soon as the lights come on
 - **Alerts:** a cell (CO₂, temperature, humidity) is inverted, white on black, when its value leaves the healthy range; all thresholds adjustable from Home Assistant
 - **Diagnostics:** total and daily display refresh counters
