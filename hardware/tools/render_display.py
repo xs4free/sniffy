@@ -17,35 +17,45 @@ def load(name):
     return ImageFont.load(tmp + ".pil")
 
 
-def icon(im, name, x, y):
+def icon(im, name, x, y, ink=0):
     src = Image.open(os.path.join(ROOT, "esphome", "icons", name + ".png")).convert("L")
-    im.paste(0, (x, y), src.point(lambda v: 255 if v > 127 else 0))       # white PNG pixels = "on" = black on the paper
+    im.paste(ink, (x, y), src.point(lambda v: 255 if v > 127 else 0))     # white PNG pixels = "on" = ink (black, or paper when inverted)
 
 
-def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, alert=False, connected=True):
+def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, connected=True,
+         co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70):
+    """Same layout as the display lambda in esphome/packages/display.yaml, including the inverted alert cells."""
     big = load("pixelfont_3d_condensed_21x11_bold_x3")
     med = load("pixelfont_3d_extended_latin_13x7_semibold")
     small = load("pixelfont_3d_extended_latin_9x5_thin")
     im = Image.new("1", (250, 122), 1)
     d = ImageDraw.Draw(im)
 
-    def text(x, y, s, f):          # (x, y) = top-left of the font's line box, like ESPHome
-        d.text((x, y), s, font=f, fill=0)
+    def text(x, y, s, f, fill=0):          # (x, y) = top-left of the font's line box, like ESPHome
+        d.text((x, y), s, font=f, fill=fill)
 
-    text(6, 1, room, small)
+    co2_al = co2 > co2_alert
+    t_al = temp < temp_min or temp > temp_max
+    h_al = hum < hum_min or hum > hum_max
+    text(6, 0, room, small)
     if not connected:
         d.ellipse((228, 5, 244, 21), outline=0)
         d.line((230, 19, 242, 7), fill=0)
-    text(6, 14, "%.0f" % co2, big)
     nd = len("%.0f" % co2)
     px = 6 + 42 * nd + 4
-    text(px, 74, "ppm", small)
-    icon(im, "trend-up" if trend > 0 else ("trend-down" if trend < 0 else "trend-steady"), px, 36)
-    if alert:
-        text(px - 4, 1, "AIR ME!", med)
-    text(6, 102, "%.1f\u00b0" % temp, med)
-    text(78, 102, "%.0f%%" % hum, med)
-    icon(im, "presence-yes" if present else "presence-no", 212, 88)
+    fg = 1 if co2_al else 0                  # PIL 1-bit: 0 = black ink, 1 = paper
+    if co2_al:
+        d.rectangle((0, 13, px + 35, 88), fill=0)
+    text(6, 15, "%.0f" % co2, big, fg)
+    text(px, 75, "ppm", small, fg)
+    icon(im, "trend-up" if trend > 0 else ("trend-down" if trend < 0 else "trend-steady"), px, 37, 1 if co2_al else 0)
+    if t_al:
+        d.rectangle((0, 94, 63, 121), fill=0)
+    text(6, 102, "%.1f\u00b0" % temp, med, 1 if t_al else 0)
+    if h_al:
+        d.rectangle((68, 94, 115, 121), fill=0)
+    text(78, 102, "%.0f%%" % hum, med, 1 if h_al else 0)
+    icon(im, "presence-yes" if present else "presence-no", 214, 90)
     return im
 
 
@@ -54,4 +64,5 @@ if __name__ == "__main__":
     for name, k in (("display-example.png", 4), ("display-layout-preview.png", 3)):
         im.convert("L").resize((250 * k, 122 * k), Image.NEAREST).save(os.path.join(OUT, name))
         print("wrote", name)
-    draw(co2=1840, trend=1, alert=True, present=False).convert("L").resize((750, 366), Image.NEAREST).save("/tmp/q/disp_alert_1.png")
+    draw(co2=1340, trend=1, temp=27.8, hum=24, present=False).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-alert-example.png"))
+    print("wrote display-alert-example.png")

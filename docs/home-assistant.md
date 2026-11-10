@@ -25,6 +25,10 @@ Set `pressure_entity` in `esphome/sniffy.yaml` to any HA sensor in **hPa** (weat
 - **Illuminance calibration factor**: the white front skin dims the BH1750; set factor = reference lux / Sniffy lux.
 - **CO2 trend** sensor (ppm per 10 min) and **CO2 trend arrow threshold** (display arrow ↑ ↓ →).
 - **Display pause when room is empty**: stops e-paper refreshes after "Empty" is shown, until someone returns.
+- **Display sleep in the dark** (switch, default on) and **Display dark threshold** (lx, default 1): no refreshes while the illuminance is below the threshold; the display redraws immediately when the lights come on (also when the room is empty and paused).
+- **Display refresh CO2 / temperature / humidity delta** (defaults 25 ppm, 0.2 °C, 1 %): a refresh only happens when a value moved at least this much since the last one (or presence, trend, Wi-Fi or an alert changed). Partial refreshes, a full one every 20 (`full_update_every`). `min_refresh_s` (substitution, default 120 s) is the shortest time between two refreshes and **Display max refresh interval** the longest.
+- **Alerts:** **CO2 ventilate alert level** (default 1000 ppm), **Temperature alert minimum/maximum** (18 / 26 °C) and **Humidity alert minimum/maximum** (30 / 70 %): the cell of a value outside its range is inverted (white on black) on the display.
+- **Diagnostics:** sensors **Display refreshes** (total, survives reboots) and **Display refreshes today** (resets at midnight, needs the time from Home Assistant).
 - **Radar** (LD2410C): presence timeout, max move/still gate, distance resolution, read settings; per-gate thresholds are disabled by default — enable them while tuning a room.
 - Diagnostics: Wi-Fi signal, ESP32 temperature, last reset reason, ESPHome version.
 

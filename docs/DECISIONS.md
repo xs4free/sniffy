@@ -57,6 +57,7 @@ Last updated: 2026-10-31
 | D48 | **MDI icons on the display (round 44):** presence and CO₂ trend are Material Design Icons rendered to 1-bit PNGs by `esphome/icons/make_icons.py` (Pictogrammers licence file included) instead of a drawn circle/text and drawn shapes | active | Owner request |
 | D49 | **Cover snaps redesigned + blade lengths (round 45):** the tongues bent across the print layers (1.9 % strain) and broke; replaced by in-plane snap arms on root posts with slotted plate (strain ≈ 1 % in the layer plane); bump 0.8 → 0.6. Blades: tip clearance `blade_gap` 0.5 over the lifted boards; the SHT40 blade root collided with its pocket leg after the lift (fixed, check now flags it) | active | Owner print after round 37 |
 | D50 | **Round 46:** BH1750 gets a second pressure blade (symmetric, ±4.6 mm); BH1750/LD2410C pocket walls 5.0 mm above the board (`rim_up`); display corner brackets 3.5 mm (`disp_rim_up`) except where they would hit the divider plate | active | Owner request |
+| D51 | **Airtile as design reference; display features (round 47):** smart refresh with per-value deltas (CO₂ 25 ppm, temperature 0.2 °C, humidity 1 %, all adjustable), partial refreshes with a full one every 20; dark mode (no refresh below 1 lx, immediate redraw when the lights come on, overrides the empty-room pause); inverted alert cells (CO₂ > 1000 ppm, temperature outside 18–26 °C, humidity outside 30–70 %, thresholds adjustable); total + daily refresh counters (HA time for the midnight reset). "AIR ME!" text removed (the inverted cell replaces it); CO₂ alert default 1200 → 1000. Airtile has no licence: reference only, written independently, `docs/REFERENCES.md` | active | Owner request |
 | D43 | **First print review (round 32):** (1) display window = the measured visible frame (50.3 × 25 mm minus 0.25), module orientation as built (header −X), firmware `display_rotation`; (2) BH1750: rails replaced by a locating pocket + back-cover pressure arm (soldered header blocked the rails), light window = Ø5 through-hole, stop clip removed; (3) ESP32: spring stick on the pin side; (4) SCD40: real size ≈ 21 × 13 mm, lies against the front wall chip facing the back, pressure arm from the back cover, old posts removed | active | Owner printed the shell and sent photos with a ruler |
 | D24 | Shared nets (3V3, GND, SDA/SCL) are split with a **home-made dupont splitter: male pin headers soldered together** (owner) | active | Resolves open item O1. Housing space for the splitter(s) is not modelled yet |
 | ~~D1a~~ | ~~MCU: ESP32-H2 SuperMini~~ | superseded by D1 | no Wi-Fi |
@@ -136,6 +137,7 @@ Last updated: 2026-10-31
 44. **Round 44:** presence dot + text replaced by `mdi:motion-sensor` / `mdi:account-off-outline`, trend arrow by `mdi:arrow-{top-right,right,bottom-right}-bold-box-outline` (D48): committed 1-bit 32 px PNGs (white = on for ESPHome BINARY images), no network at build time.
 45. **Round 45:** D49.
 46. **Round 46:** D50.
+47. **Round 47:** D51.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
