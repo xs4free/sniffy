@@ -44,9 +44,9 @@ E-paper makers typically rate a panel for about 1,000,000 full refreshes (check 
 ![all symbols the display can show](images/display-icons.png)
 
 - **Trend / presence / temperature / humidity:** Material Design Icons (see above).
-- **Connection symbols** (top right, 18 px, Material Design Icons; the clock moves left of them, right edge x 227):
+- **Connection symbols** (32 px, Material Design Icons) in the **right middle** of the display, directly above the presence icon (x 216, y 52), so they are hard to miss:
   - `mdi:wifi-off`: **no Wi-Fi**.
   - `mdi:home-assistant` with a slash: Wi-Fi is up but **Home Assistant is not reachable** (the ESPHome API connection is down).
   - Nothing: both are connected. Sniffy talks to Home Assistant over the encrypted ESPHome API and does not use MQTT, so there is no MQTT symbol.
-  A change of this state triggers a refresh.
+  A change of this state triggers a refresh. Examples: `images/display-nowifi-example.png`, `images/display-noha-example.png`.
 - `docs/images/display-icons.png` is made by `hardware/tools/render_display.py`.

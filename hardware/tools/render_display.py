@@ -38,10 +38,10 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     t_al = temp_alert_on and (temp < temp_min or temp > temp_max)      # the temperature cell does not invert by default
     h_al = hum_alert_on and (hum < hum_min or hum > hum_max)
     text(6, 1, room, small)
-    if link:                                 # 1 = no Wi-Fi, 2 = Wi-Fi but no Home Assistant (top right, 18 px)
-        icon(im, "link-nowifi" if link == 1 else "link-noha", 231, 0)
+    if link:                                 # 1 = no Wi-Fi, 2 = Wi-Fi but no Home Assistant (right middle, above the presence icon)
+        icon(im, "link-nowifi" if link == 1 else "link-noha", 216, 52)
     if clock:                                # date + time, right-aligned, same height as the room name
-        right = 249 if link == 0 else 227
+        right = 249
         text(right - int(d.textlength(clock, font=small)), 1, clock, small)
     nd = len("%.0f" % co2)
     px = 6 + 42 * nd + 4
@@ -59,7 +59,7 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
         d.rectangle((82, 94, 151, 121), fill=0)
     icon(im, "humidity", 84, 98, 1 if h_al else 0)
     text(108, 102, "%.0f%%" % hum, med, 1 if h_al else 0)
-    icon(im, "presence-yes" if present else "presence-no", 214, 90)
+    icon(im, "presence-yes" if present else "presence-no", 216, 90)
     return im
 
 

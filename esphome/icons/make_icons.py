@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 32          # size of the big icons (trend, presence); the small ones are SMALL
 SMALL = 24
-LINK = 18                                                       # status icons in the top right corner
+LINK = 32                                                       # connection status icons, right middle of the display
 TTF_URL = "https://github.com/Templarian/MaterialDesign-Webfont/raw/master/fonts/materialdesignicons-webfont.ttf"
 ICONS = {   # file name: (mdi name, code point, size)
     "trend-up": ("arrow-top-right-bold-box-outline", 0xF196B, SIZE),
@@ -30,8 +30,9 @@ for name, (mdi, cp, size) in ICONS.items():
     d = ImageDraw.Draw(im)
     d.text((size / 2, size / 2), chr(cp), font=font, fill=255, anchor="mm")
     if name == "link-noha":                                  # cross out the Home Assistant logo: 4 px black gap + 2 px white slash
-        d.line((1, size - 2, size - 2, 1), fill=0, width=4)
-        d.line((1, size - 2, size - 2, 1), fill=255, width=2)
+        gap, w = max(4, size // 5), max(2, size // 10)
+        d.line((1, size - 2, size - 2, 1), fill=0, width=gap)
+        d.line((1, size - 2, size - 2, 1), fill=255, width=w)
     im = im.point(lambda v: 255 if v >= 128 else 0)          # hard 1-bit edges
     im.convert("RGB").save(os.path.join(here, name + ".png"))
     print("wrote", name + ".png", "(mdi:%s, %d px)" % (mdi, size))

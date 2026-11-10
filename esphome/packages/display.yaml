@@ -27,8 +27,8 @@ image:
   - {file: "icons/trend-down.png",   id: icon_trend_down,   type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline
   - {file: "icons/presence-yes.png", id: icon_present,      type: BINARY}    # mdi:motion-sensor
   - {file: "icons/presence-no.png",  id: icon_absent,       type: BINARY}    # mdi:account-off-outline
-  - {file: "icons/link-nowifi.png",   id: icon_nowifi,       type: BINARY}    # mdi:wifi-off (18 px, top right)
-  - {file: "icons/link-noha.png",     id: icon_noha,         type: BINARY}    # mdi:home-assistant with a slash (18 px, top right)
+  - {file: "icons/link-nowifi.png",   id: icon_nowifi,       type: BINARY}    # mdi:wifi-off (32 px, right middle)
+  - {file: "icons/link-noha.png",     id: icon_noha,         type: BINARY}    # mdi:home-assistant with a slash (32 px, right middle)
   - {file: "icons/temperature.png",   id: icon_temp,         type: BINARY}    # mdi:thermometer (24 px, in front of the temperature)
   - {file: "icons/humidity.png",      id: icon_hum,          type: BINARY}    # mdi:water (24 px, in front of the humidity)
 
@@ -293,13 +293,13 @@ display:
       bool t_al = id(temp_alert_on).state && id(temperature).has_state() && (id(temperature).state < id(temp_min).state || id(temperature).state > id(temp_max).state);
       bool h_al = id(hum_alert_on).state && id(humidity).has_state() && (id(humidity).state < id(hum_min).state || id(humidity).state > id(hum_max).state);
       it.printf(6, 1, id(font_small), "${room}");
-      if (link == 1) it.image(231, 0, id(icon_nowifi));      // connection symbols, top right (18 px)
-      else if (link == 2) it.image(231, 0, id(icon_noha));
+      if (link == 1) it.image(216, 52, id(icon_nowifi));     // connection symbols, right middle, above the presence icon (32 px)
+      else if (link == 2) it.image(216, 52, id(icon_noha));
       {                               // clock, top right, same height as the room name
         auto tm = id(ha_time).now();
         int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date (weekday + date), 3 time
         if (cm != 0 && tm.is_valid())
-          it.strftime(link == 0 ? 249 : 227, 1, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
+          it.strftime(249, 1, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
       }
       if (id(co2).has_state()) {
         int nd = id(co2).state >= 1000 ? 4 : (id(co2).state >= 100 ? 3 : (id(co2).state >= 10 ? 2 : 1));
@@ -323,7 +323,7 @@ display:
         it.image(84, 98, id(icon_hum), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
         it.printf(108, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
       }
-      it.image(214, 90, id(presence).state ? id(icon_present) : id(icon_absent));   // 32 x 32, bottom right
+      it.image(216, 90, id(presence).state ? id(icon_present) : id(icon_absent));   // 32 x 32, bottom right
 
 interval:
   - interval: 5s

@@ -145,6 +145,7 @@ Last updated: 2026-10-31
 52. **Round 52:** icons in front of the values: `mdi:thermometer` (temperature) and `mdi:water` (humidity), 24 px; cells moved right (temperature text x 26, humidity icon x 84, text x 108) and inverted cells widened; previews and housing renders regenerated.
 53. **Round 53:** documented the "no link" symbol (HA API down, top right, clock moves left; no separate Wi-Fi/MQTT symbol, no MQTT in use) and added a legend render of all display symbols (`display-icons.png`).
 54. **Round 54:** the crossed-circle "no link" symbol is replaced by two Material Design Icons: `mdi:wifi-off` (no Wi-Fi) and `mdi:home-assistant` + slash (Wi-Fi ok, Home Assistant not reachable), 18 px top right; link state (0/1/2) triggers a refresh; legend and two example renders (`display-nowifi-example.png`, `display-noha-example.png`).
+55. **Round 55:** connection symbols moved from the top right (18 px, beside the clock) to the right middle above the presence icon (32 px, x 216, y 52); the clock stays at the right edge; presence icon moved 2 px to x 216; previews and housing renders regenerated.
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
