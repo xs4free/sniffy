@@ -32,7 +32,7 @@ Full list with sourcing: [BOM.md](BOM.md) · Wiring: [docs/wiring.md](docs/wirin
 - Home Assistant **blueprint** to drive a WTW/HRV unit on CO₂ + presence ([docs](docs/home-assistant.md))
 - **Smart e-paper refresh:** redraws only when a value changes enough to matter (defaults 0.2 °C, 25 ppm CO₂, 1 % humidity), for the clock (default: the date, once a day; optionally time every N minutes), when presence or Wi-Fi status changes, or when a cell flips in or out of alert; partial refreshes with a full one every 20 updates
 - **Dark mode:** no refreshes below 1 lx (adjustable, can be switched off); redraws as soon as the lights come on
-- **Alerts:** a cell (CO₂, temperature, humidity) is inverted, white on black, when its value leaves the healthy range; all thresholds adjustable from Home Assistant
+- **Alerts:** a cell (CO₂, temperature, humidity) is inverted, white on black, when its value leaves the healthy range; each cell can be switched on/off and its range set from Home Assistant (temperature is off by default)
 - **Diagnostics:** total and daily display refresh counters
 - **Bluetooth proxy** (passive) for Home Assistant, e.g. for room-level tracking with the [Bermuda BLE Trilateration](https://github.com/agittins/bermuda) integration
 - No LEDs, no web server, no fallback AP, radar Bluetooth disabled

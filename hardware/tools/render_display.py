@@ -22,8 +22,8 @@ def icon(im, name, x, y, ink=0):
     im.paste(ink, (x, y), src.point(lambda v: 255 if v > 127 else 0))     # white PNG pixels = "on" = ink (black, or paper when inverted)
 
 
-def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, connected=True, clock="10-11 21:15",
-         co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70):
+def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, connected=True, clock="Mon 10-11",
+         co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70, temp_alert_on=False, hum_alert_on=True):
     """Same layout as the display lambda in esphome/packages/display.yaml, including the inverted alert cells."""
     big = load("pixelfont_3d_condensed_21x11_bold_x3")
     med = load("pixelfont_3d_extended_latin_13x7_semibold")
@@ -35,20 +35,20 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
         d.text((x, y), s, font=f, fill=fill)
 
     co2_al = co2 > co2_alert
-    t_al = temp < temp_min or temp > temp_max
-    h_al = hum < hum_min or hum > hum_max
-    text(6, 0, room, small)
+    t_al = temp_alert_on and (temp < temp_min or temp > temp_max)      # the temperature cell does not invert by default
+    h_al = hum_alert_on and (hum < hum_min or hum > hum_max)
+    text(6, 1, room, small)
     if not connected:
         d.ellipse((228, 5, 244, 21), outline=0)
         d.line((230, 19, 242, 7), fill=0)
     if clock:                                # date + time, right-aligned, same height as the room name
         right = 249 if connected else 222
-        text(right - int(d.textlength(clock, font=small)), 0, clock, small)
+        text(right - int(d.textlength(clock, font=small)), 1, clock, small)
     nd = len("%.0f" % co2)
     px = 6 + 42 * nd + 4
     fg = 1 if co2_al else 0                  # PIL 1-bit: 0 = black ink, 1 = paper
     if co2_al:
-        d.rectangle((0, 13, px + 35, 88), fill=0)
+        d.rectangle((0, 14, px + 35, 88), fill=0)
     text(6, 15, "%.0f" % co2, big, fg)
     text(px, 75, "ppm", small, fg)
     icon(im, "trend-up" if trend > 0 else ("trend-down" if trend < 0 else "trend-steady"), px, 37, 1 if co2_al else 0)

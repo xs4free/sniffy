@@ -59,6 +59,28 @@ switch:
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
+  # Which cells may invert (white on black) when their value leaves the healthy range. The ranges are the numbers below.
+  - platform: template
+    name: "CO2 alert on display"
+    id: co2_alert_on
+    icon: mdi:invert-colors
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  - platform: template
+    name: "Temperature alert on display"
+    id: temp_alert_on
+    icon: mdi:invert-colors
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  - platform: template
+    name: "Humidity alert on display"
+    id: hum_alert_on
+    icon: mdi:invert-colors
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
 
 number:
   - platform: template
@@ -263,10 +285,10 @@ display:
       // 250 x 122 px, landscape. A cell whose value left its healthy range is inverted (white on black).
       it.fill(COLOR_OFF);
       bool connected = api::global_api_server->is_connected();
-      bool co2_al = id(co2).has_state() && id(co2).state > id(co2_alert).state;
-      bool t_al = id(temperature).has_state() && (id(temperature).state < id(temp_min).state || id(temperature).state > id(temp_max).state);
-      bool h_al = id(humidity).has_state() && (id(humidity).state < id(hum_min).state || id(humidity).state > id(hum_max).state);
-      it.printf(6, 0, id(font_small), "${room}");
+      bool co2_al = id(co2_alert_on).state && id(co2).has_state() && id(co2).state > id(co2_alert).state;
+      bool t_al = id(temp_alert_on).state && id(temperature).has_state() && (id(temperature).state < id(temp_min).state || id(temperature).state > id(temp_max).state);
+      bool h_al = id(hum_alert_on).state && id(humidity).has_state() && (id(humidity).state < id(hum_min).state || id(humidity).state > id(hum_max).state);
+      it.printf(6, 1, id(font_small), "${room}");
       if (!connected) {               // "connection lost" symbol: crossed circle
         it.circle(236, 13, 8);
         it.line(230, 19, 242, 7);
@@ -275,13 +297,13 @@ display:
         auto tm = id(ha_time).now();
         int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date (weekday + date), 3 time
         if (cm != 0 && tm.is_valid())
-          it.strftime(connected ? 249 : 222, 0, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
+          it.strftime(connected ? 249 : 222, 1, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
       }
       if (id(co2).has_state()) {
         int nd = id(co2).state >= 1000 ? 4 : (id(co2).state >= 100 ? 3 : (id(co2).state >= 10 ? 2 : 1));
         int px = 6 + 42 * nd + 4;     // unit + trend icon follow the last digit
         Color fg = co2_al ? COLOR_OFF : COLOR_ON, bg = co2_al ? COLOR_ON : COLOR_OFF;
-        if (co2_al) it.filled_rectangle(0, 13, px + 36, 76);                // CO2 cell, inverted
+        if (co2_al) it.filled_rectangle(0, 14, px + 36, 75);                // CO2 cell, inverted
         it.printf(6, 15, id(font_big), fg, "%.0f", id(co2).state);          // 72 px digits (y 15..87), 42 px per digit
         it.printf(px, 75, id(font_small), fg, "ppm");
         int tr = id(last_trend);      // -1 falling, 0 steady, +1 rising (same value that triggered the refresh)
@@ -343,9 +365,9 @@ interval:
             if (isnan(cur) != isnan(prev)) return true;
             return !isnan(cur) && fabsf(cur - prev) >= delta;
           };
-          int alerts = ((have && id(co2).state > id(co2_alert).state) ? 1 : 0)
-              | ((!isnan(temp) && (temp < id(temp_min).state || temp > id(temp_max).state)) ? 2 : 0)
-              | ((!isnan(hum) && (hum < id(hum_min).state || hum > id(hum_max).state)) ? 4 : 0);
+          int alerts = ((id(co2_alert_on).state && have && id(co2).state > id(co2_alert).state) ? 1 : 0)
+              | ((id(temp_alert_on).state && !isnan(temp) && (temp < id(temp_min).state || temp > id(temp_max).state)) ? 2 : 0)
+              | ((id(hum_alert_on).state && !isnan(hum) && (hum < id(hum_min).state || hum > id(hum_max).state)) ? 4 : 0);
           bool changed = never || first_value || lights_on || tick || trend != id(last_trend)
               || (have && fabsf(id(co2).state - id(last_co2)) >= id(refresh_delta).state)
               || moved(temp, id(last_temp), id(temp_delta).state)
