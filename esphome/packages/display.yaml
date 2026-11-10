@@ -39,6 +39,8 @@ globals:
   - {id: last_alerts,    type: int,      initial_value: "0"}      # bit mask of the cells that were inverted in the last frame
   - {id: was_dark,       type: bool,     initial_value: "false"}
   - {id: last_minute,    type: int,      initial_value: "-1"}     # minute shown in the clock (epoch / 60) of the last frame
+  - {id: last_day,       type: int,      initial_value: "-1"}     # day shown in the date of the last frame
+  - {id: last_mode,      type: int,      initial_value: "-1"}     # clock mode of the last frame
   - {id: display_refreshes, type: int,   restore_value: yes, initial_value: "0"}   # total refreshes (survives reboots)
   - {id: refreshes_today,   type: int,   initial_value: "0"}
 
@@ -47,13 +49,6 @@ switch:
     name: "Display pause when room is empty"
     id: pause_when_empty
     icon: mdi:sleep
-    optimistic: true
-    restore_mode: RESTORE_DEFAULT_ON
-    entity_category: config
-  - platform: template
-    name: "Display clock"
-    id: show_clock
-    icon: mdi:clock-outline
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
@@ -200,6 +195,17 @@ number:
     optimistic: true
     entity_category: config
 
+select:
+  - platform: template
+    name: "Display clock"
+    id: clock_mode
+    icon: mdi:clock-outline
+    options: ["Off", "Date and time", "Date", "Time"]    # "Date" = weekday + date (e.g. Mon 10-11), "Date and time" = 10-11 21:15
+    initial_option: "Date"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
 binary_sensor:
   - platform: template
     name: "CO2 high"
@@ -265,8 +271,12 @@ display:
         it.circle(236, 13, 8);
         it.line(230, 19, 242, 7);
       }
-      if (id(show_clock).state && id(ha_time).now().is_valid())   // date + time, top right, same height as the room name
-        it.strftime(connected ? 249 : 222, 0, id(font_small), TextAlign::TOP_RIGHT, "%d-%m %H:%M", id(ha_time).now());
+      {                               // clock, top right, same height as the room name
+        auto tm = id(ha_time).now();
+        int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date (weekday + date), 3 time
+        if (cm != 0 && tm.is_valid())
+          it.strftime(connected ? 249 : 222, 0, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
+      }
       if (id(co2).has_state()) {
         int nd = id(co2).state >= 1000 ? 4 : (id(co2).state >= 100 ? 3 : (id(co2).state >= 10 ? 2 : 1));
         int px = 6 + 42 * nd + 4;     // unit + trend icon follow the last digit
@@ -301,12 +311,18 @@ interval:
           bool lights_on = id(was_dark) && !dark;
           id(was_dark) = dark;
           if (dark && !never) return;
-          // Clock: redraw every "Display clock interval" minutes on the clock (e.g. :00, :05, :10), or as soon as the time is known.
-          // Bypasses min_refresh_s, not the dark / empty-room pauses. Any other refresh also shows the current time.
+          // Clock: with a time shown, redraw every "Display clock interval" minutes on the clock (e.g. :00, :05, :10), or as soon as the time
+          // is known; with only the date, redraw when the day changes. A changed clock mode redraws too. Bypasses min_refresh_s, not the
+          // dark / empty-room pauses. Any other refresh also shows the exact time.
           auto tm = id(ha_time).now();
-          int mk = (id(show_clock).state && tm.is_valid()) ? (int) (tm.timestamp / 60) : -1;
+          int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date, 3 time
+          int mk = (cm != 0 && tm.is_valid()) ? (int) (tm.timestamp / 60) : -1;
+          int dk = (cm != 0 && tm.is_valid()) ? tm.year * 400 + tm.day_of_year : -1;
           int iv = (int) id(clock_interval).state;
-          bool tick = mk != -1 && mk != id(last_minute) && (id(last_minute) == -1 || (iv > 0 && (tm.hour * 60 + tm.minute) % iv == 0));
+          bool tick = false;
+          if (cm == 2) tick = dk != -1 && dk != id(last_day);
+          else if (cm != 0) tick = mk != -1 && mk != id(last_minute) && (id(last_minute) == -1 || (iv > 0 && (tm.hour * 60 + tm.minute) % iv == 0));
+          if (cm != id(last_mode)) tick = true;
           if (!have && !never) return;             // only the very first refresh may show "warming up..."
           bool first_value = have && isnan(id(last_co2));   // first real CO2 value after "warming up..."
           uint32_t now = millis();
@@ -346,6 +362,8 @@ interval:
             id(last_hum) = hum;
             id(last_alerts) = alerts;
             id(last_minute) = mk;
+            id(last_day) = dk;
+            id(last_mode) = cm;
             id(last_presence) = present;
             id(last_connected) = connected;
             id(last_refresh) = now == 0 ? 1 : now;
