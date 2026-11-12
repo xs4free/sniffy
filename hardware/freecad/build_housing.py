@@ -107,6 +107,11 @@ P = dict(
     snap_top_x=(1.0, 7.0), snap_bot_x=(-4.0, 4.0),                           # bump span of the top/bottom arms (top: gap in the vents, clear of all dupont stacks)
     disp_rim_up=3.5,                                                         # height of the display pocket's corner brackets above the PCB's back face (was 0.4); stays below the cable lanes at y = 9
     snap_preload=0.2,                                                        # the groove's back edge sits this much into the bump's release ramp: the cover is pulled in and clamped
+    # Sensor clips (round 65): the pressure blades on the back cover are gone. Every sensor board is held by a small printed fork clip that
+    # is pushed into its pocket AFTER the board is placed (and before/after the wires, it does not touch them): a bar with pads on bare spots
+    # of the board and two thin prongs whose hooks snap into notches in the pocket walls. Printed on its side (prongs bend IN the layer plane).
+    clip_w=2.8, clip_foot=1.6, clip_tb=1.8, clip_b=1.0, clip_Lp=7.0, clip_c=0.2, clip_bump=0.6, clip_pre=0.4,
+    clip_notch=0.7, clip_boss=0.9, clip_rim=11.0,
     rim_up=5.0,                                                              # height of the BH1750 / LD2410C pocket walls above the board's back face (was 2.5 / 3.0)
     blade_gap=0.5,                                                           # clearance between a pressure blade and the board (covers +-0.5 mm of header-tail tolerance)
     pry_w=10.0, pry_h=1.5, pry_d=1.0,                                        # coin notch at the bottom edge of the cover
@@ -265,7 +270,7 @@ ribs += [_b.cut(_div_clear) for _b in _cb]
 # BH1750 (header on the back, so no rails can slide over it): locating pocket, board pushed in from the back, held down by a
 # pressure blade on the back cover. Legs along the long edges + the left housing wall + a right stop wall (shared with the radar pocket).
 bl, br_ = bh_x - bh_w / 2 - 0.3, bh_x + bh_w / 2 + 0.3
-y_bh = bh_y1 + rim_up
+y_bh = bh_y1 + clip_rim
 for sz in (-1, 1):
     z_in = strip_zc + sz * (bh_h / 2 + brail_clear)
     za, zb = sorted((z_in, z_in + sz * brail_leg))
@@ -280,7 +285,7 @@ ribs.append(box(bh_x - bh_w / 2, bh_x - bh_w / 2 + ledge_w, t_front - 0.05, bh_y
 # LD2410C: NO lips (the photo shows a header body, a crystal and other parts within ~1 mm of the edges). Locating tray: legs along
 # the top/bottom edges + stop blocks at both ends; pushed in from the back and held by a pressure blade on the back cover.
 rl, rr = radar_x - radar_w / 2 - 0.3, radar_x + radar_w / 2 + 0.3
-y_tray = radar_y1 + rim_up
+y_tray = radar_y1 + clip_rim
 for sz in (-1, 1):
     z_in = strip_zc + sz * (radar_h / 2 + brail_clear)
     za, zb = sorted((z_in, z_in + sz * brail_leg))
@@ -343,6 +348,55 @@ ribs.append(box(sht_x1 + sht_clear - 0.05, sht_x1 + sht_clear + 1.2, t_front - 0
 # ledges under the end opposite the header (header tails lift the header end by pin_lift)
 ribs.append(box(scd_x1 - ledge_w, scd_x1, t_front - 0.05, scd_y0, scd_z0 + 0.8, scd_z0 + scd_h - 0.8))
 ribs.append(box(sht_x0, sht_x0 + ledge_w, t_front - 0.05, sht_y0, sht_z0 + 0.8, sht_z0 + sht_h - 0.8))
+# ----------------------------------------------------------------------------- SENSOR CLIPS
+def make_clip(x_c, y1, zl, zu, pads):
+    """fork clip between two opposite walls (inner faces at z = zl and z = zu), board back face at y1.
+    Profile in the (z, y) plane, extruded clip_w along X. Returns (clip, core without hooks, notch cuts for the shell)."""
+    xa, xb = x_c - clip_w / 2, x_c + clip_w / 2
+    bx = lambda y0, y1_, z0, z1: box(xa, xb, y0, y1_, z0, z1)
+    yb0 = y1 + clip_foot
+    ybt = yb0 + clip_tb
+    ytip = ybt + clip_Lp
+    zlo_o, zhi_o = zl + clip_c, zu - clip_c
+    zlo_i, zhi_i = zlo_o + clip_b, zhi_o - clip_b
+    zm = (zlo_o + zhi_o) / 2
+    core = [bx(yb0, ybt, zlo_o, zhi_o), bx(yb0, ytip, zlo_o, zlo_i), bx(yb0, ytip, zhi_i, zhi_o),                 # bar + 2 prongs
+            bx(ybt - 0.05, ytip - 0.8, zm - 0.8, zm + 0.8), bx(ytip - 0.8, ytip, zm - 3.0, zm + 3.0)]            # handle (to pull the clip out)
+    core += [bx(y1, yb0 + 0.05, zc_ - zs_ / 2, zc_ + zs_ / 2) for zc_, zs_ in pads]                                # pads on bare spots of the board
+    yh0 = ytip - 2.7
+    hooks = []
+    for zf, sg in ((zlo_o, -1), (zhi_o, +1)):
+        pts = [(zf - sg * 0.05, yh0), (zf + sg * clip_bump, yh0 + 1.4), (zf + sg * clip_bump, yh0 + 1.8), (zf - sg * 0.05, yh0 + 2.7)]
+        wire = Part.makePolygon([V(xa, y_, z_) for z_, y_ in pts] + [V(xa, pts[0][1], pts[0][0])])
+        hooks.append(Part.Face(wire).extrude(V(xb - xa, 0, 0)))
+    core_s = fuse_all(core[0], core[1:])
+    full = fuse_all(core_s, hooks)
+    # notches: front edge below the hook, back edge clip_pre INTO the hook's release ramp (the ramp meets the wall plane at yh0 + 2.4):
+    # the prongs then push the clip down onto the board
+    yn0, yn1 = yh0 + 0.2, yh0 + 2.4 - clip_pre
+    cuts_ = [box(xa - 0.6, xb + 0.6, yn0, yn1, zl - clip_notch, zl + 0.02), box(xa - 0.6, xb + 0.6, yn0, yn1, zu - 0.02, zu + clip_notch)]
+    return full, core_s, cuts_
+
+clips, clip_cores, clip_cuts, clip_x = {}, {}, [], {}
+def add_clip(name, x_c, y1, zl, zu, pads, legs):
+    """legs=True: the two walls are the pocket legs (thickened locally); legs=False: lower wall = shell floor, upper wall = pocket top leg (local tower)"""
+    full, core_s, cuts_ = make_clip(x_c, y1, zl, zu, pads)
+    clips[name], clip_cores[name] = full, core_s
+    clip_cuts.extend(cuts_)
+    clip_x[name] = (x_c - clip_w / 2, x_c + clip_w / 2)
+    ya, yt = t_front - 0.05, y1 + clip_rim
+    xa_, xb_ = x_c - clip_w / 2 - 1.2, x_c + clip_w / 2 + 1.2
+    ribs.append(box(xa_, xb_, ya, yt, zu + 1.15 if legs else zu, zu + 1.2 + clip_boss))                  # upper wall: boss on the leg / tower
+    if legs:
+        ribs.append(box(xa_, xb_, ya, yt, zl - 1.2 - clip_boss, zl - 1.15))                               # lower wall: boss on the leg
+
+add_clip("bh1750", bh_x, bh_y1, strip_zc - (bh_h / 2 + brail_clear), strip_zc + (bh_h / 2 + brail_clear),
+         [(strip_zc + bh_blade_dz, 2.0), (strip_zc - bh_blade_dz, 2.0)], True)
+add_clip("radar", radar_x - radar_w / 2 + 2.4, radar_y1, strip_zc - (radar_h / 2 + brail_clear), strip_zc + (radar_h / 2 + brail_clear),
+         [(strip_zc + 4.0, 2.0), (strip_zc - 4.0, 2.0)], True)                      # at the far end of the board, clear of the header and its wires
+add_clip("scd40", scd_x0 + scd_blade_u, scd_y1, wall, scd_z0 + scd_h + 0.2, [(scd_zc, 3.0)], False)
+add_clip("sht40", sht_x0 + sht_blade_u, sht_y1, wall, sht_z0 + sht_h + sht_clear, [(sht_zc + sht_blade_dz, 2.4)], False)
+
 # pivot bosses
 for s in (-1, 1):
     xi = s * inner_x
@@ -357,7 +411,7 @@ for s_ in (-1, 1):
     ribs.append(box(xa, xb, t_front - 0.05, Ds, div_z + div_t + div_fit, div_z + div_t + div_fit + rail_t))   # columns when printed
 shell = fuse_all(shell, ribs)
 
-cuts = []
+cuts = list(clip_cuts)
 # display window = the visible frame drawn on the e-paper (measured) minus win_inset, centred on the front
 win_hw, win_hh = frame_w / 2 - win_inset, frame_h / 2 - win_inset
 cuts.append(box(-win_hw, win_hw, -1, t_front + 0.6, frame_zc - win_hh, frame_zc + win_hh))
@@ -382,6 +436,7 @@ def slot_columns(x0, x1):
     return [x0 + i * slot_pitch for i in range(n)]
 top_cols = slot_columns(-40, 0) + slot_columns(10, 38)        # above the radar/BH1750 and above the ESP32 (hottest board); gap = top snap groove
 bot_cols = slot_columns(-38, -19) + slot_columns(19, 38)      # left/right of the SCD40 posts
+bot_cols = [c_ for c_ in bot_cols if not (c_ + slot > clip_x['sht40'][0] - 0.8 and c_ < clip_x['sht40'][1] + 0.8)]   # the SHT40 clip's floor notch sits here
 top_y0, top_y1, bot_y0, bot_y1 = 6.5, 24.0, 5.0, 24.0         # stay clear of the cover lips (y >= 25) and the rails (y <= 6)
 for xc in top_cols:
     cuts.append(box(xc, xc + slot, top_y0, top_y1, H - wall - 0.1, H + 0.1))
@@ -606,7 +661,7 @@ for u_ in dblade_u:                                    # photo view: u from the 
     bz = zv(dblade_v)
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, 9.0, Ds + 0.05, bz - 1.5, bz + 1.5))                       # stiff root
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, pcb_y1 + 0.2, 9.05, bz - dblade_t / 2, bz + dblade_t / 2))  # tip (foam on the end)
-cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + radar_blade + display_blades)
+cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + display_blades)     # (round 65: no pressure blades for the sensors any more, see the clips)
 ccuts = list(snap_slots)
 vent_spans = [(-36.0, part_x - part_t / 2 - 0.7), (part_x + part_t / 2 + 0.7, 36.0)]   # SHT40 compartment | SCD40 chamber (no vent across the partition)
 for z0 in (4.8, 8.4, 12.0):      # lower chambers: intake (rear, low; above the bottom snap tongue root)
@@ -637,7 +692,7 @@ sht_bx = sht_x0 + sht_blade_u
 _sht_root_y = max(sht_y1 + sht_chip_h + 0.7, y_sht + 0.4)         # the thick root must start behind the pocket's top leg (y_sht), or the cover cannot close
 sht_blade = [box(sht_bx - sht_blade_w / 2 - 0.5, sht_bx + sht_blade_w / 2 + 0.5, _sht_root_y, Ds + 0.05, sht_zc + sht_blade_dz - 3.0, sht_zc + sht_blade_dz + 3.0),
              box(sht_bx - sht_blade_w / 2, sht_bx + sht_blade_w / 2, sht_y1 + blade_gap, _sht_root_y + 0.05, sht_zc + sht_blade_dz - sht_blade_l / 2, sht_zc + sht_blade_dz + sht_blade_l / 2)]
-cover = fuse_all(cover, bh_blade + scd_blade + sht_blade).removeSplitter()
+cover = cover.removeSplitter()
 
 # ----------------------------------------------------------------------------- SCD40 CHAMBER DIVIDER (removable)
 # Plate that slides between the guide rails from the back (cover removed); the back cover holds it in place.
@@ -952,14 +1007,35 @@ for n_ in ("bh1750", "radar", "scd40", "sht40"):
     v_ = overlap(d_, shell)
     report.append("SEATED  %-8s %s (board plane %.1f mm off the wall)" % (n_, "rests on its ledge" if v_ > 0.05 else "NO LEDGE CONTACT <-- CHECK", pin_lift))
 
+# CLIP checks: no collision with shell / board / wire stacks / cover, pads touch the board, the clip can be inserted from the back
+for n_, cl in clips.items():
+    own = {"bh1750": "bh1750", "radar": "radar", "scd40": "scd40", "sht40": "sht40"}[n_]
+    v_shell = overlap(cl, shell)
+    v_board = overlap(cl, mock[own])
+    v_other = sum(overlap(cl, m_) for k_, m_ in mock.items() if k_ != own)
+    v_wire = sum(overlap(cl, h_) for _, (h_, _s) in wires.values())
+    v_cover = overlap(cl, cover)
+    touch = cl.copy(); touch.translate(V(0, -0.05, 0))
+    pads_ = overlap(touch, mock[own])
+    bad = []
+    for k_ in (16, 12, 8, 4, 2, 0):
+        c_ = clip_cores[n_].copy(); c_.translate(V(0, k_, 0))
+        if overlap(c_, shell) + overlap(c_, mock[own]) + sum(overlap(c_, h_) for _, (h_, _s) in wires.values()) > 0.3:
+            bad.append(k_)
+    report.append("CLIP %-7s shell %.2f (hook preload), board %.2f, other boards %.2f, wire stacks %.2f, cover %.2f mm3; pads touch the board: %s; insertion path from the back: %s %s"
+                  % (n_, v_shell, v_board, v_other, v_wire, v_cover, "yes" if pads_ > 0.001 else "NO <-- CHECK", "free" if not bad else "BLOCKED at %s <-- CHECK" % bad,
+                     "" if (v_shell < 1.0 and v_board < 0.05 and v_other < 0.05 and v_wire < 0.05 and v_cover < 0.05) else "<-- CHECK"))
+
 # RETAIN check (cover on, divider in): a board pulled backwards (+Y, away from the front wall; ESP32: -X, away from its wall)
 # by 0.8 mm must hit the cover blades, rail lips or lips; otherwise a pulled dupont wire could drag it out.
 hold = shell.fuse(cover).fuse(divider)
+for _cl in clips.values():
+    hold = hold.fuse(_cl)
 for n_, vec in (("dispcb", (0, 0.8, 0)), ("radar", (0, 0.8, 0)), ("bh1750", (0, 0.8, 0)), ("esp32c3", (-0.8, 0, 0)), ("scd40", (0, 0.8, 0)), ("sht40", (0, 0.8, 0))):
     d_ = mock[n_].copy()
     d_.translate(V(*vec))
     v_ = overlap(d_, hold)
-    report.append("RETAIN  %-8s %s" % (n_, "held (blocked by lips/blades/divider)" if v_ > 0.05 else "NOT HELD <-- CHECK"))
+    report.append("RETAIN  %-8s %s" % (n_, "held (blocked by lips/clips/blades/divider)" if v_ > 0.05 else "NOT HELD <-- CHECK"))
 
 # ESP32 six-direction check (cover on): a 0.5 mm move in each direction must be blocked
 esp_dirs = (("+X (towards its wall)", (0.5, 0, 0)), ("-X (away from the wall, dupont pull)", (-0.5, 0, 0)), ("+Y (towards the cover)", (0, 0.5, 0)),
@@ -1165,6 +1241,11 @@ export("sniffy_stand_yoke", yoke, -90, (0, 0, pivot_y + arm_w / 2))   # lying on
 export("sniffy_stand_base", base, 0, (0, 0, 5 + base_t))
 export("sniffy_wall_bracket", wall_bracket, 0, (0, 0, -(pivot_z - arm_w / 2)))          # lying on its bottom face
 export("sniffy_cable_clip", cable_clip, 0, (0, 0, 0))                                      # flat
+for _n, _cl in clips.items():                      # printed on their side: the extrusion axis (X) becomes the vertical axis, prongs bend in the layer plane
+    _c = _cl.copy()
+    _c.rotate(V(0, 0, 0), V(0, 1, 0), 90)
+    _b = _c.BoundBox
+    export("sniffy_clip_" + _n, _c, 0, (-_b.XMin, -_b.YMin, -_b.ZMin))
 pass
 _pin_up = pin_print.copy()                       # print upright, head down: axis +X -> +Z
 _pin_up.translate(V(-(W / 2 + 0.3 + arm_t + pin_head_t), -pivot_y, -pz))
@@ -1232,7 +1313,6 @@ if pv_dir:
     for i in range(4):
         zz = scd_zc - 1.5 * pn + i * pn
         groups.setdefault("dupont", []).append(box(scd_hx - 1.2, scd_hx + 1.2, scd_y1 + HDR, scd_y1 + L_CONN, zz - 1.2, zz + 1.2))
-    grp("scd_blade", (232, 232, 235), scd_blade)
     grp("sht_pcb", (200, 40, 60), box(sht_x0, sht_x1, sht_y0, sht_y1, sht_z0, sht_z0 + sht_h))
     grp("sht_chip", (200, 205, 210), box(sht_x0 + sht_chip_u - sht_chip / 2, sht_x0 + sht_chip_u + sht_chip / 2, sht_y1, sht_y1 + sht_chip_h,
                                          sht_zc + sht_chip_dz - sht_chip / 2, sht_zc + sht_chip_dz + sht_chip / 2))
@@ -1240,8 +1320,8 @@ if pv_dir:
     for i in range(4):
         zz = sht_zc - 1.5 * pn + i * pn
         groups.setdefault("dupont", []).append(box(sht_hx - 1.2, sht_hx + 1.2, sht_y1 + HDR, sht_y1 + L_CONN, zz - 1.2, zz + 1.2))
-    grp("sht_blade", (232, 232, 235), sht_blade)
-    grp("bh_blade", (232, 232, 235), bh_blade)
+    for _n, _cl in clips.items():
+        grp("clip_" + _n, (232, 232, 235), _cl)
     grp("esp_stick", (232, 232, 235), [stick_solid] + flex_bumps)
     # --- LD2410C radar (antenna side faces the front wall)
     grp("radar_pcb", (25, 60, 200, 0) if False else (20, 70, 150), box(radar_x - radar_w / 2, radar_x + radar_w / 2, radar_y0, radar_y1, strip_zc - radar_h / 2, strip_zc + radar_h / 2))
@@ -1250,7 +1330,6 @@ if pv_dir:
     for i in range(5):
         xx = radar_hx - 2 * pn + i * pn
         groups["dupont"].append(box(xx - 1.2, xx + 1.2, radar_y1 + HDR, radar_y1 + L_CONN, radar_hz - 1.2, radar_hz + 1.2))
-    grp("radar_blade", (232, 232, 235), radar_blade)
     # --- BH1750 (GY-302)
     grp("bh_pcb", (90, 50, 130), box(bh_x - bh_w / 2, bh_x + bh_w / 2, bh_y0, bh_y1, strip_zc - bh_h / 2, strip_zc + bh_h / 2))
     bx = bh_x + bh_w / 2 - 2.0
