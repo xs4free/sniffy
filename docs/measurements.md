@@ -30,7 +30,7 @@ edge that carries the pin header.
 ## HLK-LD2410C
 - Board 22.0 × 16.0 (photo 6 is jaw-limited on the 16.0 side).
 - 5-pin header along a long edge, pitch 2.54 mm, silkscreen order TX, RX, OUT, GND, VCC.
-- Antenna patches on the component side, MCU in the middle, passives along the edges (already modelled as `radar_part_list`).
+- Antenna patches on the component side, MCU in the middle, passives along the edges (modelled as `radar_part_list`, re-measured in round 68 from four photos; part heights estimated).
 
 ## SHT40 breakout (estimate from photos of both faces, no caliper)
 - Scale from the 4 header pads (2.54 mm pitch = 219 px on the front photo): board 13.0 × 10.0 mm (±0.3).

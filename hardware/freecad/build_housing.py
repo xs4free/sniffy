@@ -412,9 +412,10 @@ def add_clip(name, axis, c_w, y1, wl, wu, pads, mode, wdt=clip_w, foot=clip_foot
 
 add_clip("bh1750", "z", bh_x, bh_y1, strip_zc - (bh_h / 2 + brail_clear), strip_zc + (bh_h / 2 + brail_clear),
          [(strip_zc + bh_blade_dz, 2.0), (strip_zc - bh_blade_dz, 2.0)], "legs")
-# LD2410C: a HORIZONTAL bar along the board in the bare band at the bottom long edge (the header and the SMD parts sit on the other side), its
+# LD2410C: a HORIZONTAL bar along the board across the middle, 1.6 mm above the PCB (clears all parts, max 1.3 mm), three pads on bare spots (photo), its
 # prongs hook into the pocket's end walls: the left side wall of the shell and the BH1750 pocket's stop wall (a 0.8 mm tower closes the gap to it)
-add_clip("radar", "x", strip_zc - 6.8, radar_y1, -inner_x, rr, [(radar_x + radar_w / 2 - 4.0, 2.0), (radar_x - radar_w / 2 + 3.0, 2.0)], "towers",
+add_clip("radar", "x", strip_zc + radar_h / 2 - 9.4, radar_y1, -inner_x, rr,
+         [(radar_x + radar_w / 2 - xc_, sz_) for xc_, sz_ in ((7.6, 2.0), (12.9, 1.8), (16.2, 1.4))], "towers",
          wdt=2.2, foot=clip_foot, margin=0.7, tw=(1.2, 0.8))
 add_clip("scd40", "z", scd_x0 + scd_blade_u, scd_y1, wall, scd_z0 + scd_h + 0.2, [(scd_zc, 3.0)], "floor")
 add_clip("sht40", "z", sht_x0 + sht_blade_u, sht_y1, wall, sht_z0 + sht_h + sht_clear, [(sht_zc + sht_blade_dz, 2.4)], "floor")
@@ -838,8 +839,15 @@ cable_clip_on_yoke.translate(V(0, 0, clip_z))                                   
 def rp(xp0, xp1, yp0, yp1, h):
     return box(radar_x + radar_w / 2 - xp1, radar_x + radar_w / 2 - xp0, radar_y1, radar_y1 + h,
                strip_zc + radar_h / 2 - yp1, strip_zc + radar_h / 2 - yp0)
-radar_part_list = [(0.3, 4.9, 2.2, 5.2, 1.8), (5.1, 7.6, 2.0, 3.6, 1.3), (2.9, 6.5, 7.5, 10.7, 0.9), (6.0, 9.0, 11.3, 13.3, 1.3),
-                   (11.0, 14.9, 3.9, 5.7, 0.7), (14.4, 17.1, 10.0, 12.8, 2.0), (17.1, 19.3, 8.3, 10.6, 1.3), (13.7, 14.9, 7.9, 9.3, 0.7)]
+# (round 68: re-measured on four caliper photos of the component side, scale 19.3 px/mm, board 22 x 16)
+radar_part_list = [(0.1, 5.0, 1.5, 6.2, 1.8),      # SOT-223 regulator
+                   (5.4, 8.4, 2.0, 4.0, 0.9), (5.6, 8.0, 4.1, 5.4, 0.6), (6.8, 7.9, 5.7, 7.8, 0.7),          # passives next to it
+                   (2.2, 6.3, 8.5, 12.7, 0.9),     # QFN MCU
+                   (0.2, 1.8, 5.0, 10.3, 0.6), (2.4, 5.0, 12.9, 14.4, 0.6),                                   # passives along the left edge
+                   (5.6, 8.7, 12.9, 15.7, 1.3),    # white capacitor (bottom)
+                   (14.1, 17.2, 12.3, 15.8, 1.3),  # dark part (bottom right)
+                   (17.2, 20.1, 10.1, 13.5, 1.3),  # white capacitor (right)
+                   (11.5, 15.9, 6.0, 8.3, 0.7), (11.2, 14.3, 3.1, 5.2, 0.7), (14.1, 15.4, 9.8, 11.4, 0.5)]  # resistor networks
 radar_parts = [rp(*t) for t in radar_part_list]
 # WeAct 2.13 back side (owner's photo; u = mm from the photo's left edge = +X side, v = mm from the top edge, height above the PCB)
 def dp(u0, u1, v0, v1, h):
