@@ -1,102 +1,92 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
-  <style>
-    .pin { font-family: monospace; font-size: 12px; }
-    .pin-label { font-family: sans-serif; font-size: 11px; fill: #333; }
-    .gpio { fill: #0066cc; }
-    .power { fill: #cc0000; }
-    .ground { fill: #009900; }
-    .other { fill: #996600; }
-    .board { stroke: #333; stroke-width: 2; fill: #f5f5f5; }
-  </style>
-  <rect class="board" x="50" y="50" width="300" height="500" rx="10"/>
-  <text x="200" y="35" text-anchor="middle" font-size="18" font-weight="bold">ESP32-C3 SuperMini Pinout</text>
-  
-  <!-- Left side pins (top to bottom) -->
-  <g class="pin">
-    <line x1="50" y1="80" x2="30" y2="80" stroke="#333" stroke-width="1"/>
-    <text x="25" y="84" text-anchor="end" class="pin-label">GPIO20 / SDA</text>
-    <circle cx="50" cy="80" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="50" y1="110" x2="30" y2="110" stroke="#333" stroke-width="1"/>
-    <text x="25" y="114" text-anchor="end" class="pin-label">GPIO21 / SCL</text>
-    <circle cx="50" cy="110" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="50" y1="140" x2="30" y2="140" stroke="#333" stroke-width="1"/>
-    <text x="25" y="144" text-anchor="end" class="pin-label">GPIO6 / EPD_CLK</text>
-    <circle cx="50" cy="140" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="50" y1="170" x2="30" y2="170" stroke="#333" stroke-width="1"/>
-    <text x="25" y="174" text-anchor="end" class="pin-label">GPIO7 / EPD_MOSI</text>
-    <circle cx="50" cy="170" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="50" y1="200" x2="30" y2="200" stroke="#333" stroke-width="1"/>
-    <text x="25" y="204" text-anchor="end" class="pin-label">GPIO10 / EPD_CS</text>
-    <circle cx="50" cy="200" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="50" y1="230" x2="30" y2="230" stroke="#333" stroke-width="1"/>
-    <text x="25" y="234" text-anchor="end" class="pin-label">GPIO3 / EPD_DC</text>
-    <circle cx="50" cy="230" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="50" y1="260" x2="30" y2="260" stroke="#333" stroke-width="1"/>
-    <text x="25" y="264" text-anchor="end" class="pin-label">GPIO1 / EPD_RST</text>
-    <circle cx="50" cy="260" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="50" y1="290" x2="30" y2="290" stroke="#333" stroke-width="1"/>
-    <text x="25" y="294" text-anchor="end" class="pin-label">GPIO0 / EPD_BUSY</text>
-    <circle cx="50" cy="290" r="4" class="gpio"/>
-  </g>
-
-  <!-- Right side pins (top to bottom) -->
-  <g class="pin">
-    <line x1="350" y1="80" x2="370" y2="80" stroke="#333" stroke-width="1"/>
-    <text x="375" y="84" text-anchor="start" class="pin-label">3V3</text>
-    <circle cx="350" cy="80" r="4" class="power"/>
-  </g>
-  <g class="pin">
-    <line x1="350" y1="110" x2="370" y2="110" stroke="#333" stroke-width="1"/>
-    <text x="375" y="114" text-anchor="start" class="pin-label">GND</text>
-    <circle cx="350" cy="110" r="4" class="ground"/>
-  </g>
-  <g class="pin">
-    <line x1="350" y1="140" x2="370" y2="140" stroke="#333" stroke-width="1"/>
-    <text x="375" y="144" text-anchor="start" class="pin-label">5V / USB</text>
-    <circle cx="350" cy="140" r="4" class="power"/>
-  </g>
-  <g class="pin">
-    <line x1="350" y1="170" x2="370" y2="170" stroke="#333" stroke-width="1"/>
-    <text x="375" y="174" text-anchor="start" class="pin-label">GPIO21 / RADAR_TX</text>
-    <circle cx="350" cy="170" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="350" y1="200" x2="370" y2="200" stroke="#333" stroke-width="1"/>
-    <text x="375" y="204" text-anchor="start" class="pin-label">GPIO20 / RADAR_RX</text>
-    <circle cx="350" cy="200" r="4" class="gpio"/>
-  </g>
-  <g class="pin">
-    <line x1="350" y1="230" x2="370" y2="230" stroke="#333" stroke-width="1"/>
-    <text x="375" y="234" text-anchor="start" class="pin-label">GPIO8 / LED (strapping)</text>
-    <circle cx="350" cy="230" r="4" class="other"/>
-  </g>
-  <g class="pin">
-    <line x1="350" y1="260" x2="370" y2="260" stroke="#333" stroke-width="1"/>
-    <text x="375" y="264" text-anchor="start" class="pin-label">GPIO9 / BOOT (strapping)</text>
-    <circle cx="350" cy="260" r="4" class="other"/>
-  </g>
-  <g class="pin">
-    <line x1="350" y1="290" x2="370" y2="290" stroke="#333" stroke-width="1"/>
-    <text x="375" y="294" text-anchor="start" class="pin-label">RST</text>
-    <circle cx="350" cy="290" r="4" class="other"/>
-  </g>
-
-  <!-- Board label -->
-  <rect x="80" y="320" width="240" height="200" fill="none" stroke="#999" stroke-dasharray="4,4"/>
-  <text x="200" y="340" text-anchor="middle" font-size="14" fill="#666">ESP32-C3 SuperMini</text>
-  <text x="200" y="360" text-anchor="middle" font-size="11" fill="#999">USB-C at bottom</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 612" width="920" height="612">
+<title>ESP32-C3 SuperMini pinout as used by Sniffy v1</title>
+<style>.t { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; fill: #222; } .h { font-family: Helvetica, Arial, "DejaVu Sans", sans-serif; fill: #222; } .note { font-family: Helvetica, Arial, "DejaVu Sans", sans-serif; fill: #555; font-style: italic; }</style>
+<rect width="920" height="612" fill="#ffffff"/>
+<text x="460" y="34" font-size="22" text-anchor="middle" class="h" font-weight="bold">ESP32-C3 SuperMini — pins used by Sniffy v1</text>
+<text x="460" y="58" font-size="12" text-anchor="middle" class="h">Board order, USB-C at the top. Colours as in the wiring diagram; grey = not used.</text>
+<line x1="150" y1="84" x2="180" y2="84" stroke="#d50000" stroke-width="4" stroke-linecap="round"/>
+<text x="186" y="88" font-size="11" text-anchor="start" class="t">3V3</text>
+<line x1="229" y1="84" x2="259" y2="84" stroke="#ff6d00" stroke-width="4" stroke-linecap="round"/>
+<text x="265" y="88" font-size="11" text-anchor="start" class="t">5V</text>
+<line x1="301" y1="84" x2="331" y2="84" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+<text x="337" y="88" font-size="11" text-anchor="start" class="t">GND</text>
+<line x1="380" y1="84" x2="410" y2="84" stroke="#0057d9" stroke-width="4" stroke-linecap="round"/>
+<text x="416" y="88" font-size="11" text-anchor="start" class="t">I²C SDA</text>
+<line x1="487" y1="84" x2="517" y2="84" stroke="#00a040" stroke-width="4" stroke-linecap="round"/>
+<text x="523" y="88" font-size="11" text-anchor="start" class="t">I²C SCL</text>
+<line x1="594" y1="84" x2="624" y2="84" stroke="#00897b" stroke-width="4" stroke-linecap="round"/>
+<text x="630" y="88" font-size="11" text-anchor="start" class="t">UART</text>
+<line x1="680" y1="84" x2="710" y2="84" stroke="#8e24aa" stroke-width="4" stroke-linecap="round"/>
+<text x="716" y="88" font-size="11" text-anchor="start" class="t">SPI</text>
+<rect x="360" y="120" width="200" height="412" rx="12" fill="#eef3f8" stroke="#444" stroke-width="2"/>
+<rect x="428" y="114" width="64" height="20" rx="5" fill="#cfd8dc" stroke="#444" stroke-width="2"/>
+<text x="460" y="128" font-size="12" text-anchor="middle" class="t" font-weight="bold">USB-C</text>
+<text x="460" y="326" font-size="15" text-anchor="middle" class="t" font-weight="bold">ESP32-C3</text>
+<text x="460" y="346" font-size="13" text-anchor="middle" class="t">SuperMini</text>
+<line x1="360" y1="150" x2="336" y2="150" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="150" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="154" font-size="12" text-anchor="start" class="t" font-weight="bold">5V</text>
+<text x="322" y="154" font-size="12" text-anchor="end" class="t" fill="#222">5V (VBUS) → radar VCC</text>
+<line x1="360" y1="194" x2="336" y2="194" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="194" r="6" fill="#111111" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="198" font-size="12" text-anchor="start" class="t" font-weight="bold">GND</text>
+<text x="322" y="198" font-size="12" text-anchor="end" class="t" fill="#222">GND → GND splitter</text>
+<line x1="360" y1="238" x2="336" y2="238" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="238" r="6" fill="#d50000" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="242" font-size="12" text-anchor="start" class="t" font-weight="bold">3V3</text>
+<text x="322" y="242" font-size="12" text-anchor="end" class="t" fill="#222">3V3 → 3V3 splitter</text>
+<line x1="360" y1="282" x2="336" y2="282" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="282" r="6" fill="#0057d9" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="286" font-size="12" text-anchor="start" class="t" font-weight="bold">GPIO4</text>
+<text x="322" y="286" font-size="12" text-anchor="end" class="t" fill="#222">I²C SDA → SDA splitter</text>
+<line x1="360" y1="326" x2="336" y2="326" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="326" r="6" fill="#8e24aa" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="330" font-size="12" text-anchor="start" class="t" font-weight="bold">GPIO3</text>
+<text x="322" y="330" font-size="12" text-anchor="end" class="t" fill="#222">e-paper D/C</text>
+<line x1="360" y1="370" x2="336" y2="370" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="370" r="6" fill="#bdbdbd" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="374" font-size="12" text-anchor="start" class="t" font-weight="bold">GPIO2</text>
+<text x="322" y="374" font-size="12" text-anchor="end" class="t" fill="#888">unused (strapping pin)</text>
+<line x1="360" y1="414" x2="336" y2="414" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="414" r="6" fill="#8e24aa" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="418" font-size="12" text-anchor="start" class="t" font-weight="bold">GPIO1</text>
+<text x="322" y="418" font-size="12" text-anchor="end" class="t" fill="#222">e-paper RST</text>
+<line x1="360" y1="458" x2="336" y2="458" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="336" cy="458" r="6" fill="#8e24aa" stroke="#222" stroke-width="1.5"/>
+<text x="372" y="462" font-size="12" text-anchor="start" class="t" font-weight="bold">GPIO0</text>
+<text x="322" y="462" font-size="12" text-anchor="end" class="t" fill="#222">e-paper BUSY</text>
+<line x1="560" y1="150" x2="584" y2="150" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="150" r="6" fill="#00a040" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="154" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO5</text>
+<text x="598" y="154" font-size="12" text-anchor="start" class="t" fill="#222">I²C SCL → SCL splitter</text>
+<line x1="560" y1="194" x2="584" y2="194" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="194" r="6" fill="#8e24aa" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="198" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO6</text>
+<text x="598" y="198" font-size="12" text-anchor="start" class="t" fill="#222">e-paper CLK (SCL)</text>
+<line x1="560" y1="238" x2="584" y2="238" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="238" r="6" fill="#8e24aa" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="242" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO7</text>
+<text x="598" y="242" font-size="12" text-anchor="start" class="t" fill="#222">e-paper MOSI (SDA)</text>
+<line x1="560" y1="282" x2="584" y2="282" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="282" r="6" fill="#bdbdbd" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="286" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO8</text>
+<text x="598" y="286" font-size="12" text-anchor="start" class="t" fill="#888">unused (on-board LED, strapping)</text>
+<line x1="560" y1="326" x2="584" y2="326" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="326" r="6" fill="#bdbdbd" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="330" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO9</text>
+<text x="598" y="330" font-size="12" text-anchor="start" class="t" fill="#888">unused (BOOT button, strapping)</text>
+<line x1="560" y1="370" x2="584" y2="370" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="370" r="6" fill="#8e24aa" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="374" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO10</text>
+<text x="598" y="374" font-size="12" text-anchor="start" class="t" fill="#222">e-paper CS</text>
+<line x1="560" y1="414" x2="584" y2="414" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="414" r="6" fill="#00897b" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="418" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO20</text>
+<text x="598" y="418" font-size="12" text-anchor="start" class="t" fill="#222">UART RX ← radar TX</text>
+<line x1="560" y1="458" x2="584" y2="458" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+<circle cx="584" cy="458" r="6" fill="#00897b" stroke="#222" stroke-width="1.5"/>
+<text x="548" y="462" font-size="12" text-anchor="end" class="t" font-weight="bold">GPIO21</text>
+<text x="598" y="462" font-size="12" text-anchor="start" class="t" fill="#222">UART TX → radar RX</text>
+<text x="460" y="576" font-size="12" text-anchor="middle" class="note">Pin positions: verify against the silkscreen of your board before soldering (clones differ). RST pin: not used.</text>
+<text x="460" y="594" font-size="12" text-anchor="middle" class="note">Generated by hardware/tools/make_wiring_svg.py; pin functions come from esphome/packages/board_esp32c3_supermini.yaml.</text>
 </svg>
