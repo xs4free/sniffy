@@ -106,6 +106,7 @@ P = dict(
     arm_len_side=14.0, arm_len_tb=12.0, arm_len_bot=11.0, arm_post=3.0, arm_slot=1.2, arm_slot_out=0.8,
     snap_top_x=(1.0, 7.0), snap_bot_x=(-4.0, 4.0),                           # bump span of the top/bottom arms (top: gap in the vents, clear of all dupont stacks)
     disp_rim_up=3.5,                                                         # height of the display pocket's corner brackets above the PCB's back face (was 0.4); stays below the cable lanes at y = 9
+    snap_preload=0.2,                                                        # the groove's back edge sits this much into the bump's release ramp: the cover is pulled in and clamped
     rim_up=5.0,                                                              # height of the BH1750 / LD2410C pocket walls above the board's back face (was 2.5 / 3.0)
     blade_gap=0.5,                                                           # clearance between a pressure blade and the board (covers +-0.5 mm of header-tail tolerance)
     pry_w=10.0, pry_h=1.5, pry_d=1.0,                                        # coin notch at the bottom edge of the cover
@@ -387,7 +388,8 @@ for xc in top_cols:
 for xc in bot_cols:
     cuts.append(box(xc, xc + slot, bot_y0, bot_y1, -0.1, wall + 0.1))
 # snap grooves for the 4 cover tongues (blind pockets from the inside, the outside stays smooth)
-g_y0, g_y1 = Ds - tongue_len - 0.3, Ds - tongue_len + 3.0
+g_y0 = Ds - tongue_len - 0.3
+g_y1 = Ds - tongue_len + 1.8 + bump - 0.2 - snap_preload      # groove back edge: touches the bump's release ramp, so the arms push the cover shut (no float)
 for s_ in (-1, 1):                                                                   # left/right
     xi = s_ * inner_x
     xa, xb = sorted((xi - s_ * 0.05, xi + s_ * 0.9))
@@ -592,9 +594,8 @@ for _args in [("x", -1, _zc0 + arm_post, _zfree, _zfree - 6.0, _zfree),         
     snap_arms.append(_a); snap_posts.append(_p); snap_slots += _sl
 tongues = snap_arms
 tongue_parts = list(snap_arms) + list(snap_posts)
-esp_cover_lips = []
-for zz in (esp_z1 - 1.5, esp_z0):      # rear lips on the cover: block the board's rear end from lifting off the wall
-    esp_cover_lips.append(box(esp_xp - 1.0, esp_xp - esp_fit, esp_y1 - 0.8, Ds + 0.05, zz, zz + 1.5))
+esp_cover_lips = []     # round 63: the small rear lips next to the USB port are gone: with the real ESP (header body, dupont housings, solder)
+                        # they kept the cover ~1 mm open. The front lips + rails + arm still hold the board in every direction.
 rbx = radar_x + 0.75                                  # blade centre (x): bare strip under the silkscreen text, ~middle of the board
 rbz = strip_zc + radar_bar_dz
 radar_blade = [box(rbx - radar_bar_w / 2, rbx + radar_bar_w / 2, 9.0, Ds + 0.05, rbz - 1.5, rbz + 1.5),                       # stiff root
@@ -610,6 +611,8 @@ ccuts = list(snap_slots)
 vent_spans = [(-36.0, part_x - part_t / 2 - 0.7), (part_x + part_t / 2 + 0.7, 36.0)]   # SHT40 compartment | SCD40 chamber (no vent across the partition)
 for z0 in (4.8, 8.4, 12.0):      # lower chambers: intake (rear, low; above the bottom snap tongue root)
     for xa_, xb_ in vent_spans:
+        if z0 == 4.8 and xa_ > 0:                  # keep the cover's bottom edge strong around the coin notch and the bottom snap arm:
+            xa_ = 7.5                              # no vent slot of the lowest row between the partition and x = 7.5
         ccuts.append(box(xa_, xb_, Ds - 0.1, D + 0.1, z0, z0 + slot))
 for z0 in (17.0, 20.6, 24.2):    # lower chambers: outlet (rear, just below the divider)
     for xa_, xb_ in vent_spans:
@@ -805,7 +808,7 @@ for i in range(len(pairs)):
         if v > 0.5 and {pairs[i][0], pairs[j][0]} != {"panel", "dispcb"}:
             report.append("INTERFERENCE %s x %s = %.3f mm3 <-- CHECK" % (pairs[i][0], pairs[j][0], v))
 _cs = overlap(cover, shell)
-report.append("INTERFERENCE cover x shell = %.3f mm3 %s" % (_cs, "OK (the cover closes)" if _cs < 0.05 else "<-- CHECK: the cover cannot close"))
+report.append("INTERFERENCE cover x shell = %.3f mm3 %s" % (_cs, "OK (the cover closes; the snap bumps may touch the groove edge: intended preload)" if _cs < 1.0 else "<-- CHECK: the cover cannot close"))
 report.append("LOGO '%s': %.1f x %.1f mm at z %.1f..%.1f, engraved %.2f mm deep, wall left %.2f mm, reaches the inside: %s (volume into the cavity %.3f mm3)"
               % (logo_text, _lb.XLength, _lb.ZLength - 0.0, _lb.ZMin, _lb.ZMax, logo_depth, t_front - logo_depth, "NO" if _logo_in_cavity < 1e-6 else "YES <-- CHECK", _logo_in_cavity))
 for pn_, part in (("shell", shell), ("cover", cover)):
@@ -841,7 +844,7 @@ cols_sht = [c for c in bot_cols if c < part_x]
 cols_scd = [c for c in bot_cols if c > part_x]
 a_sht_in = len(cols_sht) * slot * (bot_y1 - bot_y0) + 3 * vw_sht * slot
 a_sht_out = 3 * vw_sht * slot + side_rows * (side_y1 - side_y0) * slot
-a_ch_in = len(cols_scd) * slot * (bot_y1 - bot_y0) + 3 * vw_scd * slot
+a_ch_in = len(cols_scd) * slot * (bot_y1 - bot_y0) + 3 * vw_scd * slot - (7.5 - vent_spans[1][0]) * slot
 a_ch_out = 3 * vw_scd * slot + side_rows * (side_y1 - side_y0) * slot
 a_side = total_side_rows * (side_y1 - side_y0) * slot
 
