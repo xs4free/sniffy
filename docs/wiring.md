@@ -1,38 +1,92 @@
-# Wiring (v1, dupont) – ESP32-C3 SuperMini
-
-⚠️ Pin numbers are a proposal – check your SuperMini's silkscreen. They live in `esphome/packages/board_esp32c3_supermini.yaml`.
-
-| Module | Module pin | ESP32-C3 SuperMini |
-|---|---|---|
-| SCD40 | VCC / GND | 3V3 / GND |
-| SCD40 | SDA / SCL | GPIO4 / GPIO5 |
-| SHT40 | VCC / GND | 3V3 / GND |
-| SHT40 | SDA / SCL | GPIO4 / GPIO5 (I2C 0x44) |
-| BH1750 | VCC / GND | 3V3 / GND |
-| BH1750 | SDA / SCL | GPIO4 / GPIO5 |
-| BH1750 | ADDR | not connected (module default 0x23, as the ESPHome config assumes; confirm in the I2C scan) |
-| HLK-LD2410C | 5V / GND | 5V (VBUS) / GND |
-| HLK-LD2410C | TX → | GPIO20 (RX) |
-| HLK-LD2410C | RX ← | GPIO21 (TX) |
-| WeAct 2.13″ | VCC / GND | 3V3 / GND |
-| WeAct 2.13″ | SCK / DIN(MOSI) | GPIO6 / GPIO7 |
-| WeAct 2.13″ | CS / D/C / RES / BUSY | GPIO10 / GPIO3 / GPIO1 / GPIO0 |
-
-Notes
-- **Shared nets (3V3, GND, SDA, SCL)**: one male pin takes one dupont connector, so use home-made splitters (male headers soldered together, D24): GND 1→5 (radar, SCD40, BH1750, display + ESP32), 3V3 1→3, SDA 1→2, SCL 1→2. Insulate them (heat-shrink) and park them in the open space behind the display module, away from the SCD40 chamber.
-- **ESP32-C3: solder 2×8 male headers to the board** (pins pointing away from the components), then plug dupont connectors on. The housing holds the board on its long edge with the pins facing the housing centre (see docs/enclosure.md).
-- BH1750 (GY-302) header order, seen from the label side: ADDR, SDA, SCL, GND, VCC. Only 4 dupont wires are needed.
-- LD2410C: 5 pins, 2.54 mm pitch → plain dupont. BH1750 and SCD40: dupont on their headers.
-- WeAct 2.13″ white connector (8 pins, ≈ 2.0 mm pitch, JST-PH-like) pin order from the board silkscreen: 1 BUSY, 2 RES, 3 D/C, 4 CS, 5 SCL (=SCK), 6 SDA (=MOSI), 7 GND, 8 VCC. The board accepts 3.3–5 V (solder bridges SB3/SB4/SB5), I/O is 3.3 V.
-- WeAct 2.13″: use the small white 8-pin connector with your cable (8 dupont ends); the 2×4 pin header stays unsoldered. Check the pin order on the module silkscreen/cable before connecting – the dupont ends go to the ESP32 pins listed above.
-- Keep wires ~15 cm, ≥6 mm bend radius, nothing in front of the SCD40 or the radar.
-- Many SCD40/BH1750 breakouts already have I2C pull-ups; do not add more than needed (combined ≳ 2 kΩ).
-- Add ~470 µF across 3V3 near the SCD40 and ~100–220 µF across 5 V near the LD2410.
-- Powered via a USB-A→C cable if your board lacks CC resistors.
-- LEDs: remove/mask the SuperMini power LED and user LED (GPIO8) and any LD2410 LED (Sniffy must be dark at night).
-- Keep the SCD40 physically away from the regulator, ESP32 and radar module.
+# Sniffy v1 — Wiring
 
 ## Pinout Diagram
 ![Pinout diagram](images/pinout.svg)
 
-The pin assignments are defined in `esphome/packages/board_esp32c3_supermini.yaml` and match the table above.
+The pin assignments are defined in `esphome/packages/board_esp32c3_supermini.yaml` and match the table below.
+
+## Wiring Overview
+![Wiring with splitters](images/wiring.svg)
+
+The diagram above shows the complete wiring including the four home-made splitters for shared nets.
+
+## Pin Assignments
+
+| Function | Module Pin | ESP32-C3 SuperMini | Wire Colour (suggested) |
+|----------|------------|-------------------|------------------------|
+| **I²C Bus** ||||
+| SDA | SDA (all sensors) | GPIO4 | Blue |
+| SCL | SCL (all sensors) | GPIO5 | Green |
+| **SCD40** ||||
+| VCC | VCC | 3V3 (via splitter) | Red |
+| GND | GND | GND (via splitter) | Black |
+| **SHT40** ||||
+| VCC | VCC | 3V3 (via splitter) | Red |
+| GND | GND | GND (via splitter) | Black |
+| **BH1750** ||||
+| VCC | VCC | 3V3 (via splitter) | Red |
+| GND | GND | GND (via splitter) | Black |
+| **LD2410C** ||||
+| VCC | VCC | 5V (direct from USB-C/ESP) | Red |
+| GND | GND | GND (via splitter) | Black |
+| TX | TX | GPIO20 (board RX) | Orange |
+| RX | RX | GPIO21 (board TX) | Orange |
+| **WeAct 2.13″ E-Paper** ||||
+| VCC | VCC | 3V3 (via splitter) | Red |
+| GND | GND | GND (via splitter) | Black |
+| CLK | SCLK | GPIO6 | Purple |
+| MOSI | SDA | GPIO7 | Purple |
+| CS | CS | GPIO10 | Purple |
+| DC | DC | GPIO3 | Purple |
+| RST | RST | GPIO1 | Purple |
+| BUSY | BUSY | GPIO0 | Purple |
+| **Power** ||||
+| USB-C 5V | USB-C | ESP32 USB-C port | Red |
+| 3V3 | ESP 3V3 pin | → splitters | Red |
+| GND | ESP GND pin | → splitters | Black |
+
+## Shared Nets & Home-Made Splitters
+
+Four shared nets fan out from the ESP32 to multiple sensors. Because the ESP32 has only one pin per net, we use **home-made splitters** made from male pin headers soldered together:
+
+| Net | ESP32 Pin | Splitter Type | Outputs (to) | Note |
+|-----|-----------|---------------|--------------|------|
+| 3V3 | ESP 3V3 pin | 1→4 male header block | SCD40, SHT40, BH1750, Display | Add 470 µF cap near SCD40 |
+| GND | ESP GND pin | 1→5 male header block | SCD40, SHT40, BH1750, Display, Radar | Star ground |
+| SDA | GPIO4 | 1→3 male header block | SCD40, SHT40, BH1750 | I²C pull-ups on one board only |
+| SCL | GPIO5 | 1→3 male header block | SCD40, SHT40, BH1750 | I²C pull-ups on one board only |
+
+**Splitter construction**: Take a 1×N male header strip, cut it, and solder all pins together on the bottom side (or use a small perfboard). The input pin connects to the ESP32; the output pins go to the sensors. Keep wires ≥ 15 cm, bend radius ≥ 6 mm, nothing in front of the SCD40 or radar.
+
+## Power Supply Notes
+
+- **USB-C 5 V** enters the ESP32-C3 SuperMini via its USB-C port.
+- The ESP32's on-board LDO generates 3.3 V for all 3.3 V sensors.
+- The LD2410C radar runs directly from 5 V (VBUS) — it draws ~80 mA typical, 100 mA peak.
+- **Bulk capacitors** (essential for 3.3 V rail stability during SCD40/EPD peaks):
+  - 470 µF electrolytic/tantalum across 3V3 near the SCD40
+  - 220 µF electrolytic across 5 V near the LD2410C
+- The ESP32's 3.3 V LDO (~500 mA) is marginal at coincident peaks (Wi-Fi TX + SCD40 + EPD). The bulk caps absorb the peaks.
+
+## I²C Pull-Ups
+
+Many breakout boards already have 4.7 kΩ or 10 kΩ pull-ups on SDA/SCL. **Do not add more than needed** — combined pull-up resistance should be ≳ 2 kΩ. If multiple boards have pull-ups, the effective resistance drops; remove extras if the bus becomes unreliable.
+
+## Cable Length & Routing
+
+- Keep wires ~15 cm from ESP to sensors.
+- Minimum bend radius 6 mm.
+- Route wires behind the sensor boards, not in front of the SCD40 membrane or the radar lens.
+- The display cable runs over the back of the module towards the left, then up/right to the ESP32.
+- The SCD40's 4 wires go straight up through the divider notch.
+- The radar's 5 wires exit towards the back cover.
+
+## Verification Checklist
+
+- [ ] All 3V3 pins measure 3.3 V under load
+- [ ] All GND pins measure 0 V to USB-C shield
+- [ ] I²C bus scans: 0x23 (BH1750), 0x44 (SHT40), 0x62 (SCD40)
+- [ ] UART to LD2410C: 256000 baud, 8N1
+- [ ] SPI to display: CLK/MOSI/CS/DC/RST/BUSY all toggle
+- [ ] No shorts between 3V3, 5V, GND
+- [ ] Pull-up resistance on SDA/SCL ≳ 2 kΩ
