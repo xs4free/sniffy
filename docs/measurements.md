@@ -50,5 +50,8 @@ edge that carries the pin header.
 - **Side photo with ruler (round 41), read at 25.65 px/mm:** PCB 1.0–1.05 mm; header body 2.9 mm (below the PCB); pins reach 5.1 mm below the body (8.0 mm below the PCB); tallest solder blob + tail 2.2 mm above the component face; the metal part at the end of the board (USB-C) reaches ≈ 3.3 mm above the PCB. → `esp_t` 1.05, `esp_blob` 2.2.
 - Estimate for every sensor board with soldered header: tail + blob stick out ≈ 1.5 mm beyond the PCB (`pin_lift`).
 
+### SHT40 caliper photos (round 62)
+Two photos with the board between the caliper jaws (ruler scale: 0.1 inch = 2.54 mm ticks): jaw gap along the long side ≈ 13.3 mm (13.8 mm counting ruler parallax), across the header edge ≈ 10.5–10.8 mm; the board does not quite touch the jaws. These are larger than the earlier pad-pitch estimate (13.0 × 10.0), which is why the first compartment was a little too small. The model now uses **13.6 × 10.7 mm** and a pocket clearance of **0.5 mm** (was 0.2); the chip (11.2 mm) and blade (6.5 mm) positions stay measured from the header edge. Photo-based values, ±0.3 mm: please measure the board once more with the caliper display on and tell me the exact numbers.
+
 ## How this is used
 `hardware/freecad/build_housing.py` reads these values as the `scd_*`, `bh_*` and `radar_*` parameters.

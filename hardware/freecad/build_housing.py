@@ -71,9 +71,10 @@ P = dict(
     # 0.5 mm tall) 11.2 mm from the header edge and 3.1 mm from the SDA-side edge, i.e. 1.8 mm from the far end and 1.9 mm off-centre
     # towards SDA; R1/R2/C1 (0.6 mm) sit 5-8 mm from the header edge; a 3.3 mm cut-out in the far corner on the VIN side.
     # Mounted chip facing the back, header towards +X, SDA at low Z.
-    sht_w=13.0, sht_h=10.0, sht_t=1.6, sht_chip=2.0, sht_chip_h=0.8, sht_chip_dz=-1.9,
-    sht_x0=-36.0, sht_hdr_u=1.2, sht_chip_u=1.8,                 # board x start, header row distance from the right end, chip centre from the left end
-    sht_blade_u=6.5, sht_blade_dz=3.2, sht_blade_w=2.5, sht_blade_l=4.0,   # pressure blade on the bare area beside C1 (6.5 mm from the header edge)
+    sht_w=13.6, sht_h=10.7, sht_t=1.6, sht_clear=0.5,   # board 13.6 x 10.7 (caliper photos, round 62: jaw gap 13.3-13.8 x 10.5-10.8), pocket clearance 0.5
+    sht_chip=2.0, sht_chip_h=0.8, sht_chip_dz=-1.9,
+    sht_x0=-36.0, sht_hdr_u=1.2, sht_chip_u=2.4,                 # board x start, header row distance from the right end, chip centre from the left end
+    sht_blade_u=7.1, sht_blade_dz=3.2, sht_blade_w=2.5, sht_blade_l=4.0,   # pressure blade on the bare area beside C1 (6.5 mm from the header edge)
     part_x=-12.0, part_t=1.6, part_floor_gap=0.4,                # partition wall (part of the divider) between SHT40 and SCD40 compartments
     # Soldered header pins stick out of the sensor boards on the side that faces the front wall (tail + solder blob): the board is lifted
     # by pin_lift on the edge opposite the header (ledge) so that it lies parallel to the wall. ESTIMATED by the owner at 1.5 mm (tail + blob beyond the PCB).
@@ -335,9 +336,9 @@ sht_zc = sht_z0 + sht_h / 2
 sht_x1 = sht_x0 + sht_w
 sht_hx = sht_x1 - sht_hdr_u
 y_sht = sht_y1 + 2.5
-ribs.append(box(sht_x0 - 0.2, sht_x1 + 0.2, t_front - 0.05, y_sht, sht_z0 + sht_h + 0.2, sht_z0 + sht_h + 0.2 + 1.2))
-ribs.append(box(sht_x0 - 0.2 - 1.2, sht_x0 - 0.2 + 0.05, t_front - 0.05, y_sht, wall - 0.05, sht_z0 + sht_h + 1.4))
-ribs.append(box(sht_x1 + 0.2 - 0.05, sht_x1 + 0.2 + 1.2, t_front - 0.05, y_sht, wall - 0.05, sht_z0 + sht_h + 1.4))
+ribs.append(box(sht_x0 - sht_clear, sht_x1 + sht_clear, t_front - 0.05, y_sht, sht_z0 + sht_h + sht_clear, sht_z0 + sht_h + sht_clear + 1.2))
+ribs.append(box(sht_x0 - sht_clear - 1.2, sht_x0 - sht_clear + 0.05, t_front - 0.05, y_sht, wall - 0.05, sht_z0 + sht_h + sht_clear + 1.2))
+ribs.append(box(sht_x1 + sht_clear - 0.05, sht_x1 + sht_clear + 1.2, t_front - 0.05, y_sht, wall - 0.05, sht_z0 + sht_h + sht_clear + 1.2))
 # ledges under the end opposite the header (header tails lift the header end by pin_lift)
 ribs.append(box(scd_x1 - ledge_w, scd_x1, t_front - 0.05, scd_y0, scd_z0 + 0.8, scd_z0 + scd_h - 0.8))
 ribs.append(box(sht_x0, sht_x0 + ledge_w, t_front - 0.05, sht_y0, sht_z0 + 0.8, sht_z0 + sht_h - 0.8))
