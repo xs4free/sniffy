@@ -31,3 +31,8 @@ Notes
 - Powered via a USB-A→C cable if your board lacks CC resistors.
 - LEDs: remove/mask the SuperMini power LED and user LED (GPIO8) and any LD2410 LED (Sniffy must be dark at night).
 - Keep the SCD40 physically away from the regulator, ESP32 and radar module.
+
+## Pinout Diagram
+![Pinout diagram](images/pinout.svg)
+
+The pin assignments are defined in `esphome/packages/board_esp32c3_supermini.yaml` and match the table above.

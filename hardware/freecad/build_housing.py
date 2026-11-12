@@ -52,7 +52,7 @@ P = dict(
     # the back into a locating pocket and held by a pressure blade on the back cover.
     bh_x=-10.5, bh_sensor_u=12.0, bh_w=18.4, bh_h=14.1, bh_t=1.6, bh_win_d=5.0,                       # BH1750 GY-302; light window = through hole
     bh_blade_w=4.0, bh_blade_t=1.2, bh_blade_dz=4.6,                                 # blade on a bare spot (parts sit on the centre line)
-    radar_x=-33.25, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=1.2,       # LD2410C (USER photo): 5-pin 2.54 header along the LONG edge
+    radar_x=-33.25, radar_w=22.0, radar_h=16.0, radar_t=1.0, radar_skin=0.8,       # LD2410C: radar window skin thickness (0.8 mm default, 1.2 mm was thicker)
     radar_hdr_from_left=3.6, radar_hdr_edge=0.5,                                  # header x-offset / distance to the top edge (photo, board seen from the component side)
     radar_bar_w=5.5, radar_bar_t=1.2, radar_bar_dz=0.4,                           # pressure blade on the back cover (bare strip under the silkscreen text)
     brail_leg=1.2, brail_clear=0.2,                                                   # board pocket legs (thickness, clearance)
@@ -95,6 +95,7 @@ P = dict(
     rail_d=2.0, rail_t=1.2,                           # guide rails on the inner wall (above + below the divider); the wall itself stays solid
     div_slot_x0=9.2, div_slot_x1=12.8, div_slot_y0=8.0,            # wire notch (open to the back edge)
     side_rows=5, side_z0=7.5, side_y0=19.5, side_y1=26.5,         # SCD40 chamber slots in the side walls (behind the stand arms)
+    scd_side_extra=0,                                                   # extra side slot rows for SCD40 chamber (0..3, each row adds 2 slots = 2*slot*(side_y1-side_y0) mm2)
     # snap fit
     # Snap arms (round 45): the old tongues were cantilevers along Y = the print's vertical axis, so they bent ACROSS the layers
     # (strain 1.9 %, they snapped off). The new arms are thin walls that run ALONG the cover plate (in the layer plane) and bend in
@@ -364,7 +365,9 @@ cuts.append(box(radar_x - 10, radar_x + 10, radar_skin, t_front + 0.6, strip_zc 
 bh_hole_x = bh_x + bh_w / 2 - bh_sensor_u                # the sensor chip sits bh_sensor_u mm from the header edge (caliper photo)
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
 # SCD40 chamber ventilation slots in the side walls (rear part only: the stand arms cover y = 2..18)
-for i in range(side_rows):
+# base rows + optional extra rows from scd_side_extra (each extra row adds 2 slots per side, spaced by slot_pitch)
+total_side_rows = side_rows + scd_side_extra
+for i in range(total_side_rows):
     z0 = side_z0 + i * slot_pitch
     for s in (-1, 1):
         xa, xb = sorted((s * (inner_x - 0.05), s * (W / 2 + 0.1)))
@@ -839,7 +842,8 @@ a_sht_in = len(cols_sht) * slot * (bot_y1 - bot_y0) + 3 * vw_sht * slot
 a_sht_out = 3 * vw_sht * slot + side_rows * (side_y1 - side_y0) * slot
 a_ch_in = len(cols_scd) * slot * (bot_y1 - bot_y0) + 3 * vw_scd * slot
 a_ch_out = 3 * vw_scd * slot + side_rows * (side_y1 - side_y0) * slot
-a_side = side_rows * (side_y1 - side_y0) * slot
+a_side = total_side_rows * (side_y1 - side_y0) * slot
+
 report.append("VENTS upper compartment: inlet (rear) %.0f mm2 -> outlet (top) %.0f mm2 (out/in %.2f)" % (a_up_in, a_top, a_top / a_up_in))
 report.append("VENTS SCD40 chamber: inlet (bottom + rear low) %.0f mm2 -> outlet (rear high) %.0f mm2 (out/in %.2f); side slots %.0f mm2 (count as in+out), wire notch %.0f mm2"
               % (a_ch_in, a_ch_out, a_ch_out / a_ch_in, a_side, (div_slot_x1 - div_slot_x0) * (Ds - 0.2 - div_slot_y0)))

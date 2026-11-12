@@ -1,12 +1,13 @@
 # ESP32-C3 SuperMini (Tenstar Robot): Wi-Fi 4 + BLE 5, RISC-V 160 MHz, 4 MB flash.
 # Avoids strapping pins GPIO2/8/9 (GPIO8 = on-board LED, GPIO9 = BOOT) and USB GPIO18/19.
 # ⚠️ Verify against your board's silkscreen.
+# Device info for Home Assistant device registry
 esp32:
   board: esp32-c3-devkitm-1
   variant: esp32c3
   framework:
     type: esp-idf
-
+    version: recommended
 logger:
   level: INFO
   hardware_uart: USB_SERIAL_JTAG   # keeps UART0 pins (GPIO20/21) free for the LD2410

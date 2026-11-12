@@ -31,6 +31,12 @@ image:
   - {file: "icons/link-noha.png",     id: icon_noha,         type: BINARY}    # mdi:home-assistant with a slash (32 px, right middle)
   - {file: "icons/temperature.png",   id: icon_temp,         type: BINARY}    # mdi:thermometer (24 px, in front of the temperature)
   - {file: "icons/humidity.png",      id: icon_hum,          type: BINARY}    # mdi:water (24 px, in front of the humidity)
+  - {file: "icons/trend-up.png",      id: icon_temp_up,      type: BINARY}    # mdi:arrow-top-right-bold-box-outline (temp trend)
+  - {file: "icons/trend-steady.png",  id: icon_temp_steady,  type: BINARY}    # mdi:arrow-right-bold-box-outline (temp trend)
+  - {file: "icons/trend-down.png",    id: icon_temp_down,    type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline (temp trend)
+  - {file: "icons/trend-up.png",      id: icon_hum_up,       type: BINARY}    # mdi:arrow-top-right-bold-box-outline (hum trend)
+  - {file: "icons/trend-steady.png",  id: icon_hum_steady,   type: BINARY}    # mdi:arrow-right-bold-box-outline (hum trend)
+  - {file: "icons/trend-down.png",    id: icon_hum_down,     type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline (hum trend)
 
 globals:
   - {id: last_co2,       type: float,    initial_value: "NAN"}
@@ -45,8 +51,14 @@ globals:
   - {id: last_minute,    type: int,      initial_value: "-1"}     # minute shown in the clock (epoch / 60) of the last frame
   - {id: last_day,       type: int,      initial_value: "-1"}     # day shown in the date of the last frame
   - {id: last_mode,      type: int,      initial_value: "-1"}     # clock mode of the last frame
+  - {id: last_temp_trend, type: int,     initial_value: "0"}      # -1 falling, 0 steady, +1 rising (temp)
+  - {id: last_hum_trend,  type: int,     initial_value: "0"}      # -1 falling, 0 steady, +1 rising (hum)
   - {id: display_refreshes, type: int,   restore_value: yes, initial_value: "0"}   # total refreshes (survives reboots)
   - {id: refreshes_today,   type: int,   initial_value: "0"}
+  - {id: display_off_deadline, type: uint32_t, initial_value: "0"}  # millis when display should turn off
+  - {id: last_temp_raw, type: float, initial_value: "NAN"}      # for temp trend calc
+  - {id: last_hum_raw, type: float, initial_value: "NAN"}       # for hum trend calc
+  - {id: show_clock, type: bool, initial_value: "true"}         # derived from clock_mode != Off
 
 switch:
   - platform: template
@@ -62,6 +74,13 @@ switch:
     icon: mdi:weather-night
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  - platform: template
+    name: "Display off when empty & dark"
+    id: display_off_timer
+    icon: mdi:power-sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
     entity_category: config
   # Which cells may invert (white on black) when their value leaves the healthy range. The ranges are the numbers below.
   - platform: template
@@ -87,6 +106,17 @@ switch:
     entity_category: config
 
 number:
+  - platform: template
+    name: "Display off delay"
+    id: display_off_delay
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 240
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    entity_category: config
   - platform: template
     name: "Display refresh CO2 delta"
     id: refresh_delta
@@ -220,6 +250,28 @@ number:
     restore_value: true
     optimistic: true
     entity_category: config
+  - platform: template
+    name: "Temperature trend threshold"
+    id: temp_trend_threshold
+    unit_of_measurement: "°C/10min"
+    min_value: 0.1
+    max_value: 5
+    step: 0.1
+    initial_value: 0.5
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Humidity trend threshold"
+    id: hum_trend_threshold
+    unit_of_measurement: "%/10min"
+    min_value: 1
+    max_value: 20
+    step: 1
+    initial_value: 3
+    restore_value: true
+    optimistic: true
+    entity_category: config
 
 select:
   - platform: template
@@ -228,6 +280,15 @@ select:
     icon: mdi:clock-outline
     options: ["Off", "Date and time", "Date", "Time"]    # "Date" = weekday + date (e.g. Mon 10-11), "Date and time" = 10-11 21:15
     initial_option: "Date"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    name: "Display language"
+    id: display_lang
+    icon: mdi:translate
+    options: ["EN", "DE", "NL", "FR", "ES", "IT"]        # weekday/month abbreviations
+    initial_option: "EN"
     optimistic: true
     restore_value: true
     entity_category: config
@@ -298,8 +359,30 @@ display:
       {                               // clock, top right, same height as the room name
         auto tm = id(ha_time).now();
         int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date (weekday + date), 3 time
-        if (cm != 0 && tm.is_valid())
-          it.strftime(249, 1, id(font_small), TextAlign::TOP_RIGHT, cm == 1 ? "%d-%m %H:%M" : (cm == 2 ? "%a %d-%m" : "%H:%M"), tm);
+        if (cm != 0 && tm.is_valid()) {
+          int lang = id(display_lang).active_index().value_or(0);  // 0 EN, 1 DE, 2 NL, 3 FR, 4 ES, 5 IT
+          const char* fmt;
+          if (cm == 1) { fmt = "%d-%m %H:%M"; }
+          else if (cm == 2) {
+            const char* wd[6][7] = { {"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}, {"Mo","Di","Mi","Do","Fr","Sa","So"},
+              {"Ma","Di","Wo","Do","Vr","Za","Zo"}, {"Lun","Mar","Mer","Jeu","Ven","Sam","Dim"},
+              {"Lun","Mar","Mié","Jue","Vie","Sáb","Dom"}, {"Lun","Mar","Mer","Gio","Ven","Sab","Dom"} };
+            const char* mn[6][12] = { {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"},
+              {"Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"},
+              {"Jan","Feb","Mrt","Apr","Mei","Jun","Jul","Aug","Sep","Okt","Nov","Dec"},
+              {"Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"},
+              {"Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"},
+              {"Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"} };
+            fmt = "";  // will build below
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%s %02d-%s", wd[lang][tm.day_of_week], tm.day_of_month, mn[lang][tm.month-1]);
+            it.printf(249, 1, id(font_small), TextAlign::TOP_RIGHT, buf);
+          }
+          else if (cm == 3) { fmt = "%H:%M"; }
+          else { fmt = "%d-%m %H:%M"; }
+          if (cm != 2)
+            it.strftime(249, 1, id(font_small), TextAlign::TOP_RIGHT, fmt, tm);
+        }
       }
       if (id(co2).has_state()) {
         int nd = id(co2).state >= 1000 ? 4 : (id(co2).state >= 100 ? 3 : (id(co2).state >= 10 ? 2 : 1));
@@ -313,15 +396,21 @@ display:
       } else {
         it.printf(6, 40, id(font_med), "warming up...");
       }
+      // Temperature with trend arrow
       if (id(temperature).has_state()) {
-        if (t_al) it.filled_rectangle(0, 94, 80, 28);                       // temperature cell
+        if (t_al) it.filled_rectangle(0, 94, 96, 28);                       // temperature cell (wider for trend icon)
         it.image(2, 98, id(icon_temp), t_al ? COLOR_OFF : COLOR_ON, t_al ? COLOR_ON : COLOR_OFF);
-        it.printf(26, 102, id(font_med), t_al ? COLOR_OFF : COLOR_ON, "%.1f°", id(temperature).state);
+        int temp_trend = id(last_temp_trend);
+        it.image(26, 98, temp_trend > 0 ? id(icon_temp_up) : (temp_trend < 0 ? id(icon_temp_down) : id(icon_temp_steady)), t_al ? COLOR_OFF : COLOR_ON, t_al ? COLOR_ON : COLOR_OFF);
+        it.printf(50, 102, id(font_med), t_al ? COLOR_OFF : COLOR_ON, "%.1f°", id(temperature).state);
       }
+      // Humidity with trend arrow
       if (id(humidity).has_state()) {
-        if (h_al) it.filled_rectangle(82, 94, 70, 28);                      // humidity cell
+        if (h_al) it.filled_rectangle(82, 94, 96, 28);                      // humidity cell
         it.image(84, 98, id(icon_hum), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
-        it.printf(108, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
+        int hum_trend = id(last_hum_trend);
+        it.image(108, 98, hum_trend > 0 ? id(icon_hum_up) : (hum_trend < 0 ? id(icon_hum_down) : id(icon_hum_steady)), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
+        it.printf(132, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
       }
       it.image(216, 90, id(presence).state ? id(icon_present) : id(icon_absent));   // 32 x 32, bottom right
 
@@ -363,30 +452,64 @@ interval:
             float t = id(co2_trend).state, thr = id(trend_threshold).state;
             trend = t >= thr ? 1 : (t <= -thr ? -1 : 0);
           }
+          // Temperature / humidity trend calculation (10-minute window, like CO2)
           float temp = id(temperature).has_state() ? id(temperature).state : NAN;
           float hum = id(humidity).has_state() ? id(humidity).state : NAN;
-          auto moved = [](float cur, float prev, float delta) {      // changed enough to matter (or appeared / vanished)
+          auto moved = [](float cur, float prev, float delta) {
             if (isnan(cur) != isnan(prev)) return true;
             return !isnan(cur) && fabsf(cur - prev) >= delta;
           };
+          int temp_trend = 0, hum_trend = 0;
+          if (id(temperature).has_state()) {
+            float dt = temp - id(last_temp);
+            float tthr = id(temp_trend_threshold).state;
+            temp_trend = dt >= tthr ? 1 : (dt <= -tthr ? -1 : 0);
+          }
+          if (id(humidity).has_state()) {
+            float dh = hum - id(last_hum);
+            float hthr = id(hum_trend_threshold).state;
+            hum_trend = dh >= hthr ? 1 : (dh <= -hthr ? -1 : 0);
+          }
+
           int alerts = ((id(co2_alert_on).state && have && id(co2).state > id(co2_alert).state) ? 1 : 0)
               | ((id(temp_alert_on).state && !isnan(temp) && (temp < id(temp_min).state || temp > id(temp_max).state)) ? 2 : 0)
               | ((id(hum_alert_on).state && !isnan(hum) && (hum < id(hum_min).state || hum > id(hum_max).state)) ? 4 : 0);
+
+          // Compute changed flags early (needed for display-off deadline check)
+          bool clock_sync = (link == 0 && id(last_link) != 0 && cm != 0 && tm.is_valid());
           bool changed = never || first_value || lights_on || tick || trend != id(last_trend)
               || (have && fabsf(id(co2).state - id(last_co2)) >= id(refresh_delta).state)
               || moved(temp, id(last_temp), id(temp_delta).state)
               || moved(hum, id(last_hum), id(hum_delta).state)
-              || alerts != id(last_alerts)             // a cell flips between normal and inverted
+              || temp_trend != id(last_temp_trend)
+              || hum_trend != id(last_hum_trend)
+              || alerts != id(last_alerts)
               || present != id(last_presence)
-              || link != id(last_link);
+              || link != id(last_link)
+              || clock_sync;
+
+          // Display-off timer: if empty + dark for N minutes, schedule display off (deadline in millis)
+          if (id(display_off_timer).state && !present && dark) {
+            if (id(display_off_deadline) == 0)
+              id(display_off_deadline) = now + (uint32_t) id(display_off_delay).state * 60000UL;
+          } else {
+            id(display_off_deadline) = 0;  // reset if occupied or lights on
+          }
+          // If deadline passed, force display off (skip refresh) unless a new trigger comes
+          if (id(display_off_deadline) != 0 && now >= id(display_off_deadline) && !lights_on && !changed && !tick && !never && !first_value)
+            return;
           bool overdue = since >= (uint32_t) (id(refresh_max).state * 60000.0f);
           if (changed || overdue) {
             id(last_trend) = trend;
+            id(last_temp_trend) = temp_trend;
+            id(last_hum_trend) = hum_trend;
             id(epd).update();
             id(last_co2) = have ? id(co2).state : NAN;
             id(last_temp) = temp;
             id(last_hum) = hum;
             id(last_alerts) = alerts;
+            id(last_temp_raw) = temp;
+            id(last_hum_raw) = hum;
             id(last_minute) = mk;
             id(last_day) = dk;
             id(last_mode) = cm;
@@ -395,4 +518,5 @@ interval:
             id(last_refresh) = now == 0 ? 1 : now;
             id(display_refreshes)++;
             id(refreshes_today)++;
+            // id(display_off_deadline) already updated above
           }
