@@ -611,7 +611,7 @@ ccuts = list(snap_slots)
 vent_spans = [(-36.0, part_x - part_t / 2 - 0.7), (part_x + part_t / 2 + 0.7, 36.0)]   # SHT40 compartment | SCD40 chamber (no vent across the partition)
 for z0 in (4.8, 8.4, 12.0):      # lower chambers: intake (rear, low; above the bottom snap tongue root)
     for xa_, xb_ in vent_spans:
-        if z0 == 4.8 and xa_ > 0:                  # keep the cover's bottom edge strong around the coin notch and the bottom snap arm:
+        if z0 == 4.8 and xa_ > part_x:             # keep the cover's bottom edge strong around the coin notch and the bottom snap arm:
             xa_ = 7.5                              # no vent slot of the lowest row between the partition and x = 7.5
         ccuts.append(box(xa_, xb_, Ds - 0.1, D + 0.1, z0, z0 + slot))
 for z0 in (17.0, 20.6, 24.2):    # lower chambers: outlet (rear, just below the divider)

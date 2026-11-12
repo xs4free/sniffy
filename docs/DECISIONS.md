@@ -150,6 +150,7 @@ Last updated: 2026-10-31
 57. **Round 61:** `wiring.svg` rebuilt from scratch by a generator (`hardware/tools/make_wiring_svg.py`): the old one was clipped, had overlapping lines and no display wires. All 28 wires, lines start/end at pin ends, own lanes, jump gaps at crossings, netlist checked against `wiring.md`. `pinout.svg` (labels clipped, SDA/SCL wrongly shown as GPIO20/21) regenerated in board order from the same script.
 58. **Round 62:** SHT40 compartment was slightly too small: caliper photos give 13.3–13.8 × 10.5–10.8 mm (earlier pad-pitch estimate 13.0 × 10.0). Model: 13.6 × 10.7 mm, pocket clearance 0.2 → 0.5 mm (`sht_clear`); chip and blade positions stay relative to the header edge.
 59. **Round 63:** (1) rear ESP32 lips on the cover removed (kept the cover open ~1 mm); (2) snap grooves shortened so the arms preload the cover (`snap_preload` 0.2 mm; the groove was 0.8 mm too long, giving the 1 mm float); (3) lowest intake slot row closed between the partition and x = 7.5 to strengthen the edge around the coin notch and bottom snap arm.
+60. **Round 64:** the lowest intake slot row of the cover is now really closed around the bottom snap pin / coin notch (x −13.5 … +7.5); the round-63 change had a condition that never applied (found by probing the exported STL).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
