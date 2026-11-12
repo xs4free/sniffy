@@ -111,7 +111,7 @@ P = dict(
     # is pushed into its pocket AFTER the board is placed (and before/after the wires, it does not touch them): a bar with pads on bare spots
     # of the board and two thin prongs whose hooks snap into notches in the pocket walls. Printed on its side (prongs bend IN the layer plane).
     clip_w=2.8, clip_foot=1.6, clip_tb=1.8, clip_b=1.0, clip_Lp=7.0, clip_c=0.2, clip_bump=0.6, clip_pre=0.4,
-    clip_notch=0.7, clip_boss=0.9, clip_rim=11.0,
+    clip_notch=0.7, clip_boss=0.9, clip_post=3.4, clip_rim=11.0,
     rim_up=5.0,                                                              # height of the BH1750 / LD2410C pocket walls above the board's back face (was 2.5 / 3.0)
     blade_gap=0.5,                                                           # clearance between a pressure blade and the board (covers +-0.5 mm of header-tail tolerance)
     pry_w=10.0, pry_h=1.5, pry_d=1.0,                                        # coin notch at the bottom edge of the cover
@@ -398,7 +398,7 @@ def add_clip(name, axis, c_w, y1, wl, wu, pads, mode, wdt=clip_w, foot=clip_foot
     clip_x[name] = (c_w - wdt / 2, c_w + wdt / 2) if axis == "z" else None
     ya, yt = t_front - 0.05, y1 + clip_rim
     a0, a1 = c_w - wdt / 2 - margin, c_w + wdt / 2 + margin
-    th = 1.2 + clip_boss
+    th = clip_post                                     # support thickness behind the notch = the root thickness of the ESP32 stick arm (stick_t_root)
     tl, tr = tw if tw else (th, th)                     # thickness of the end towers ('towers' mode)
     if axis == "z":
         if mode == "legs":
@@ -416,7 +416,7 @@ add_clip("bh1750", "z", bh_x, bh_y1, strip_zc - (bh_h / 2 + brail_clear), strip_
 # prongs hook into the pocket's end walls: the left side wall of the shell and the BH1750 pocket's stop wall (a 0.8 mm tower closes the gap to it)
 add_clip("radar", "x", strip_zc + radar_h / 2 - 9.4, radar_y1, -inner_x, rr,
          [(radar_x + radar_w / 2 - xc_, sz_) for xc_, sz_ in ((7.6, 2.0), (12.9, 1.8), (16.2, 1.4))], "towers",
-         wdt=2.2, foot=clip_foot, margin=0.7, tw=(1.2, 0.8))
+         wdt=2.2, foot=clip_foot, margin=0.7, tw=(1.2, 0.8))   # left: the 2.4 mm side wall itself; right: 0.8 mm, limited by the BH1750 pocket
 add_clip("scd40", "z", scd_x0 + scd_blade_u, scd_y1, wall, scd_z0 + scd_h + 0.2, [(scd_zc, 3.0)], "floor")
 add_clip("sht40", "z", sht_x0 + sht_blade_u, sht_y1, wall, sht_z0 + sht_h + sht_clear, [(sht_zc + sht_blade_dz, 2.4)], "floor")
 # e-paper module: two long bars along X in the bare bands near the top and the bottom edge of the PCB (the divider plate sits between them,
