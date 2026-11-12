@@ -1,303 +1,301 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" width="900" height="650">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800">
   <style>
-    .wire-3v3 { stroke: #cc0000; stroke-width: 3; }
-    .wire-gnd { stroke: #000000; stroke-width: 3; }
-    .wire-sda { stroke: #0066cc; stroke-width: 2; stroke-dasharray: 6,4; }
-    .wire-scl { stroke: #009933; stroke-width: 2; stroke-dasharray: 6,4; }
-    .wire-uart { stroke: #cc6600; stroke-width: 2; }
-    .wire-spi { stroke: #6600cc; stroke-width: 2; }
-    .board { fill: #f0f0f0; stroke: #333; stroke-width: 2; rx: 8; }
+    .wire-3v3 { stroke: #cc0000; stroke-width: 2.5; fill: none; }
+    .wire-gnd { stroke: #000000; stroke-width: 2.5; fill: none; }
+    .wire-sda { stroke: #0066cc; stroke-width: 2; stroke-dasharray: 6,4; fill: none; }
+    .wire-scl { stroke: #009933; stroke-width: 2; stroke-dasharray: 6,4; fill: none; }
+    .wire-uart { stroke: #cc6600; stroke-width: 2; fill: none; }
+    .wire-spi { stroke: #6600cc; stroke-width: 2; fill: none; }
+    .board { fill: #f5f5f5; stroke: #333; stroke-width: 2; rx: 6; }
     .splitter { fill: #fff8e7; stroke: #cc9900; stroke-width: 2; rx: 4; }
     .label { font-family: monospace; font-size: 11px; fill: #333; }
-    .title { font-family: sans-serif; font-size: 16px; font-weight: bold; fill: #333; }
-    .pin { font-family: monospace; font-size: 10px; fill: #666; }
+    .title { font-family: sans-serif; font-size: 18px; font-weight: bold; fill: #333; }
+    .pin { font-family: monospace; font-size: 9px; fill: #555; }
     .legend { font-family: sans-serif; font-size: 11px; }
+    .note { font-family: sans-serif; font-size: 10px; font-style: italic; fill: #666; }
   </style>
 
-  <!-- Title -->
-  <text x="450" y="30" text-anchor="middle" class="title">Sniffy v1 — Wiring with Home-Made Splitters</text>
-
-  <!-- Legend -->
-  <g transform="translate(20, 50)">
-    <line x1="0" y1="0" x2="40" y2="0" class="wire-3v3"/><text x="50" y="5" class="legend">3.3 V (red)</text>
-    <line x1="0" y1="25" x2="40" y2="25" class="wire-gnd"/><text x="50" y="30" class="legend">GND (black)</text>
-    <line x1="0" y1="50" x2="40" y2="50" class="wire-sda"/><text x="50" y="55" class="legend">SDA (blue, dashed)</text>
-    <line x1="0" y1="75" x2="40" y2="75" class="wire-scl"/><text x="50" y="80" class="legend">SCL (green, dashed)</text>
-    <line x1="0" y1="100" x2="40" y2="100" class="wire-uart"/><text x="50" y="105" class="legend">UART (orange)</text>
-    <line x1="0" y1="125" x2="40" y2="125" class="wire-spi"/><text x="50" y="130" class="legend">SPI (purple)</text>
-    <rect x="0" y="150" width="20" height="15" class="splitter"/><text x="30" y="162" class="legend">Home-made splitter</text>
-  </g>
-
-  <!-- ESP32-C3 SuperMini (center) -->
-  <g transform="translate(320, 180)">
-    <rect class="board" x="0" y="0" width="260" height="290"/>
-    <text x="130" y="25" text-anchor="middle" class="label">ESP32-C3 SuperMini</text>
-
-    <!-- Left side pins -->
-    <g class="pin">
-      <line x1="0" y1="55" x2="-60" y2="55" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="59" text-anchor="end">GPIO4 / SDA</text>
-      <circle cx="0" cy="55" r="4" fill="#0066cc"/>
-    </g>
-    <g class="pin">
-      <line x1="0" y1="85" x2="-60" y2="85" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="89" text-anchor="end">GPIO5 / SCL</text>
-      <circle cx="0" cy="85" r="4" fill="#009933"/>
-    </g>
-    <g class="pin">
-      <line x1="0" y1="115" x2="-60" y2="115" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="119" text-anchor="end">GPIO6 / EPD_CLK</text>
-      <circle cx="0" cy="115" r="4" fill="#6600cc"/>
-    </g>
-    <g class="pin">
-      <line x1="0" y1="145" x2="-60" y2="145" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="149" text-anchor="end">GPIO7 / EPD_MOSI</text>
-      <circle cx="0" cy="145" r="4" fill="#6600cc"/>
-    </g>
-    <g class="pin">
-      <line x1="0" y1="175" x2="-60" y2="175" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="179" text-anchor="end">GPIO10 / EPD_CS</text>
-      <circle cx="0" cy="175" r="4" fill="#6600cc"/>
-    </g>
-    <g class="pin">
-      <line x1="0" y1="205" x2="-60" y2="205" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="209" text-anchor="end">GPIO3 / EPD_DC</text>
-      <circle cx="0" cy="205" r="4" fill="#6600cc"/>
-    </g>
-    <g class="pin">
-      <line x1="0" y1="235" x2="-60" y2="235" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="239" text-anchor="end">GPIO1 / EPD_RST</text>
-      <circle cx="0" cy="235" r="4" fill="#6600cc"/>
-    </g>
-    <g class="pin">
-      <line x1="0" y1="265" x2="-60" y2="265" stroke="#333" stroke-width="1"/>
-      <text x="-65" y="269" text-anchor="end">GPIO0 / EPD_BUSY</text>
-      <circle cx="0" cy="265" r="4" fill="#6600cc"/>
-    </g>
-
-    <!-- Right side pins -->
-    <g class="pin">
-      <line x1="260" y1="55" x2="320" y2="55" stroke="#333" stroke-width="1"/>
-      <text x="325" y="59" text-anchor="start">3V3</text>
-      <circle cx="260" cy="55" r="4" fill="#cc0000"/>
-    </g>
-    <g class="pin">
-      <line x1="260" y1="85" x2="320" y2="85" stroke="#333" stroke-width="1"/>
-      <text x="325" y="89" text-anchor="start">GND</text>
-      <circle cx="260" cy="85" r="4" fill="#000"/>
-    </g>
-    <g class="pin">
-      <line x1="260" y1="115" x2="320" y2="115" stroke="#333" stroke-width="1"/>
-      <text x="325" y="119" text-anchor="start">5V / USB</text>
-      <circle cx="260" cy="115" r="4" fill="#cc0000"/>
-    </g>
-    <g class="pin">
-      <line x1="260" y1="145" x2="320" y2="145" stroke="#333" stroke-width="1"/>
-      <text x="325" y="149" text-anchor="start">GPIO21 / RADAR_TX</text>
-      <circle cx="260" cy="145" r="4" fill="#cc6600"/>
-    </g>
-    <g class="pin">
-      <line x1="260" y1="175" x2="320" y2="175" stroke="#333" stroke-width="1"/>
-      <text x="325" y="179" text-anchor="start">GPIO20 / RADAR_RX</text>
-      <circle cx="260" cy="175" r="4" fill="#cc6600"/>
-    </g>
-    <g class="pin">
-      <line x1="260" y1="205" x2="320" y2="205" stroke="#333" stroke-width="1"/>
-      <text x="325" y="209" text-anchor="start">GPIO8 / LED (strap)</text>
-      <circle cx="260" cy="205" r="4" fill="#996600"/>
-    </g>
-    <g class="pin">
-      <line x1="260" y1="235" x2="320" y2="235" stroke="#333" stroke-width="1"/>
-      <text x="325" y="239" text-anchor="start">GPIO9 / BOOT (strap)</text>
-      <circle cx="260" cy="235" r="4" fill="#996600"/>
-    </g>
-    <g class="pin">
-      <line x1="260" y1="265" x2="320" y2="265" stroke="#333" stroke-width="1"/>
-      <text x="325" y="269" text-anchor="start">RST</text>
-      <circle cx="260" cy="265" r="4" fill="#996600"/>
-    </g>
-  </g>
-
-  <!-- 3V3 Splitter (top-left of ESP) -->
-  <g transform="translate(180, 80)">
-    <rect class="splitter" x="-40" y="-15" width="80" height="30"/>
-    <text x="0" y="5" text-anchor="middle" class="label">3V3 SPLITTER</text>
-    <text x="0" y="18" text-anchor="middle" class="pin">4× out → sensors</text>
-
-    <!-- Input from ESP 3V3 -->
-    <line x1="0" y1="-15" x2="0" y2="-40" class="wire-3v3" stroke-width="3" marker-end="url(#arrow)"/>
-    <text x="10" y="-30" class="pin">from ESP 3V3</text>
-
-    <!-- Outputs -->
-    <line x1="-35" y1="15" x2="-35" y2="60" class="wire-3v3"/>
-    <text x="-40" y="75" text-anchor="end" class="pin">SCD40 VCC</text>
-    <line x1="-10" y1="15" x2="-10" y2="60" class="wire-3v3"/>
-    <text x="-15" y="75" text-anchor="end" class="pin">SHT40 VCC</text>
-    <line x1="15" y1="15" x2="15" y2="60" class="wire-3v3"/>
-    <text x="20" y="75" text-anchor="start" class="pin">BH1750 VCC</text>
-    <line x1="40" y1="15" x2="40" y2="60" class="wire-3v3"/>
-    <text x="45" y="75" text-anchor="start" class="pin">Radar 5V*</text>
-    <line x1="10" y1="15" x2="10" y2="60" class="wire-3v3"/>
-    <text x="15" y="75" text-anchor="start" class="pin">Display 3V3</text>
-  </g>
-
-  <!-- GND Splitter (bottom-left of ESP) -->
-  <g transform="translate(180, 380)">
-    <rect class="splitter" x="-40" y="-15" width="80" height="30"/>
-    <text x="0" y="5" text-anchor="middle" class="label">GND SPLITTER</text>
-    <text x="0" y="18" text-anchor="middle" class="pin">5× out → sensors</text>
-
-    <!-- Input from ESP GND -->
-    <line x1="0" y1="-15" x2="0" y2="-40" class="wire-gnd" stroke-width="3" marker-end="url(#arrow)"/>
-    <text x="10" y="-30" class="pin">from ESP GND</text>
-
-    <!-- Outputs -->
-    <line x1="-35" y1="15" x2="-35" y2="60" class="wire-gnd"/>
-    <text x="-40" y="75" text-anchor="end" class="pin">SCD40 GND</text>
-    <line x1="-10" y1="15" x2="-10" y2="60" class="wire-gnd"/>
-    <text x="-15" y="75" text-anchor="end" class="pin">SHT40 GND</text>
-    <line x1="15" y1="15" x2="15" y2="60" class="wire-gnd"/>
-    <text x="20" y="75" text-anchor="start" class="pin">BH1750 GND</text>
-    <line x1="40" y1="15" x2="40" y2="60" class="wire-gnd"/>
-    <text x="45" y="75" text-anchor="start" class="pin">Radar GND</text>
-    <line x1="10" y1="15" x2="10" y2="60" class="wire-gnd"/>
-    <text x="15" y="75" text-anchor="start" class="pin">Display GND</text>
-  </g>
-
-  <!-- I2C SDA Splitter (top-right of ESP) -->
-  <g transform="translate(550, 100)">
-    <rect class="splitter" x="-40" y="-15" width="80" height="30"/>
-    <text x="0" y="5" text-anchor="middle" class="label">SDA SPLITTER</text>
-    <text x="0" y="18" text-anchor="middle" class="pin">3× out → I2C devices</text>
-
-    <line x1="0" y1="-15" x2="0" y2="-40" class="wire-sda" stroke-width="2" marker-end="url(#arrow)"/>
-    <text x="10" y="-30" class="pin">from ESP GPIO4</text>
-
-    <line x1="-35" y1="15" x2="-35" y2="60" class="wire-sda"/>
-    <text x="-40" y="75" text-anchor="end" class="pin">SCD40 SDA</text>
-    <line x1="-5" y1="15" x2="-5" y2="60" class="wire-sda"/>
-    <text x="-10" y="75" text-anchor="end" class="pin">SHT40 SDA</text>
-    <line x1="25" y1="15" x2="25" y2="60" class="wire-sda"/>
-    <text x="30" y="75" text-anchor="start" class="pin">BH1750 SDA</text>
-  </g>
-
-  <!-- I2C SCL Splitter (middle-right of ESP) -->
-  <g transform="translate(550, 250)">
-    <rect class="splitter" x="-40" y="-15" width="80" height="30"/>
-    <text x="0" y="5" text-anchor="middle" class="label">SCL SPLITTER</text>
-    <text x="0" y="18" text-anchor="middle" class="pin">3× out → I2C devices</text>
-
-    <line x1="0" y1="-15" x2="0" y2="-40" class="wire-scl" stroke-width="2" marker-end="url(#arrow)"/>
-    <text x="10" y="-30" class="pin">from ESP GPIO5</text>
-
-    <line x1="-35" y1="15" x2="-35" y2="60" class="wire-scl"/>
-    <text x="-40" y="75" text-anchor="end" class="pin">SCD40 SCL</text>
-    <line x1="-5" y1="15" x2="-5" y2="60" class="wire-scl"/>
-    <text x="-10" y="75" text-anchor="end" class="pin">SHT40 SCL</text>
-    <line x1="25" y1="15" x2="25" y2="60" class="wire-scl"/>
-    <text x="30" y="75" text-anchor="start" class="pin">BH1750 SCL</text>
-  </g>
-
-  <!-- Sensors (bottom row) -->
-  <!-- SCD40 -->
-  <g transform="translate(80, 500)">
-    <rect class="board" x="0" y="0" width="140" height="90"/>
-    <text x="70" y="20" text-anchor="middle" class="label">SCD40</text>
-    <text x="70" y="40" text-anchor="middle" class="pin">I²C 0x62</text>
-    <text x="70" y="58" text-anchor="middle" class="pin">CO₂ + T + RH</text>
-    <!-- Wires from splitters -->
-    <line x1="70" y1="0" x2="70" y2="-100" class="wire-3v3" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="70" y1="90" x2="70" y2="190" class="wire-gnd" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="30" y1="0" x2="30" y2="-100" class="wire-sda" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <line x1="110" y1="0" x2="110" y2="-100" class="wire-scl" stroke-width="1.5" marker-end="url(#arrow)"/>
-  </g>
-
-  <!-- SHT40 -->
-  <g transform="translate(250, 500)">
-    <rect class="board" x="0" y="0" width="140" height="90"/>
-    <text x="70" y="20" text-anchor="middle" class="label">SHT40</text>
-    <text x="70" y="40" text-anchor="middle" class="pin">I²C 0x44</text>
-    <text x="70" y="58" text-anchor="middle" class="pin">T + RH (main)</text>
-    <line x1="70" y1="0" x2="70" y2="-100" class="wire-3v3" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="70" y1="90" x2="70" y2="190" class="wire-gnd" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="30" y1="0" x2="30" y2="-100" class="wire-sda" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <line x1="110" y1="0" x2="110" y2="-100" class="wire-scl" stroke-width="1.5" marker-end="url(#arrow)"/>
-  </g>
-
-  <!-- BH1750 -->
-  <g transform="translate(420, 500)">
-    <rect class="board" x="0" y="0" width="140" height="90"/>
-    <text x="70" y="20" text-anchor="middle" class="label">BH1750</text>
-    <text x="70" y="40" text-anchor="middle" class="pin">I²C 0x23</text>
-    <text x="70" y="58" text-anchor="middle" class="pin">Light (lx)</text>
-    <line x1="70" y1="0" x2="70" y2="-100" class="wire-3v3" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="70" y1="90" x2="70" y2="190" class="wire-gnd" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="30" y1="0" x2="30" y2="-100" class="wire-sda" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <line x1="110" y1="0" x2="110" y2="-100" class="wire-scl" stroke-width="1.5" marker-end="url(#arrow)"/>
-  </g>
-
-  <!-- LD2410C Radar -->
-  <g transform="translate(600, 500)">
-    <rect class="board" x="0" y="0" width="140" height="90"/>
-    <text x="70" y="20" text-anchor="middle" class="label">LD2410C</text>
-    <text x="70" y="40" text-anchor="middle" class="pin">UART 256000</text>
-    <text x="70" y="58" text-anchor="middle" class="pin">Presence radar</text>
-    <line x1="70" y1="0" x2="70" y2="-100" class="wire-3v3" stroke-width="2" marker-end="url(#arrow)"/>
-    <text x="75" y="-80" class="pin">*via 5V rail</text>
-    <line x1="70" y1="90" x2="70" y2="190" class="wire-gnd" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="30" y1="45" x2="30" y2="-100" class="wire-uart" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="20" y="-80" class="pin">TX→GPIO20</text>
-    <line x1="110" y1="45" x2="110" y2="-100" class="wire-uart" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="115" y="-80" class="pin">RX←GPIO21</text>
-  </g>
-
-  <!-- WeAct 2.13" E-Paper Display (top) -->
-  <g transform="translate(320, -80)">
-    <rect class="board" x="0" y="0" width="260" height="70"/>
-    <text x="130" y="20" text-anchor="middle" class="label">WeAct 2.13″ E-Paper</text>
-    <text x="130" y="40" text-anchor="middle" class="pin">SPI (SSD1680)</text>
-    <text x="130" y="58" text-anchor="middle" class="pin">250×122 b/w</text>
-
-    <!-- SPI wires from ESP left side -->
-    <line x1="0" y1="0" x2="0" y2="-40" class="wire-spi" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="-60" y="-20" class="pin">CLK←GPIO6</text>
-    <line x1="60" y1="0" x2="60" y2="-40" class="wire-spi" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="-60" y="-5" class="pin">MOSI←GPIO7</text>
-    <line x1="120" y1="0" x2="120" y2="-40" class="wire-spi" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="185" y="-20" class="pin">CS←GPIO10</text>
-    <line x1="180" y1="0" x2="180" y2="-40" class="wire-spi" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="245" y="-5" class="pin">DC←GPIO3</text>
-    <line x1="240" y1="0" x2="240" y2="-40" class="wire-spi" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="245" y="5" class="pin">RST←GPIO1</text>
-    <line x1="260" y1="0" x2="260" y2="-40" class="wire-spi" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <text x="265" y="-20" class="pin">BUSY→GPIO0</text>
-
-    <!-- Power from splitters -->
-    <line x1="70" y1="70" x2="70" y2="120" class="wire-3v3" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="70" y1="70" x2="70" y2="120" class="wire-gnd" stroke-width="2" marker-end="url(#arrow)"/>
-  </g>
-
-  <!-- USB-C Power Input -->
-  <g transform="translate(450, 550)">
-    <rect class="board" x="0" y="0" width="100" height="40" fill="#e8e8e8"/>
-    <text x="50" y="25" text-anchor="middle" class="label">USB-C 5V In</text>
-    <line x1="50" y1="0" x2="50" y2="-60" class="wire-3v3" stroke-width="4" marker-end="url(#arrow)"/>
-    <text x="60" y="-40" class="label">5V → ESP USB-C</text>
-    <line x1="50" y1="40" x2="50" y2="100" class="wire-3v3" stroke-width="3" marker-end="url(#arrow)"/>
-    <text x="60" y="120" class="label">5V → Radar</text>
-  </g>
-
-  <!-- Arrow marker -->
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L0,6 L6,3 Z" fill="currentColor"/>
     </marker>
   </defs>
 
-  <!-- Note about splitters -->
-  <text x="450" y="630" text-anchor="middle" class="label" style="font-style:italic; fill:#666;">
-    Home-made splitters: male pin headers soldered together (one input pin, multiple output pins).
-    One splitter per shared net: 3V3 (4 out), GND (5 out), SDA (3 out), SCL (3 out).
+  <!-- Title -->
+  <text x="500" y="30" text-anchor="middle" class="title">Sniffy v1 — Wiring with Splitters (ESP-Centered)</text>
+
+  <!-- Legend -->
+  <g transform="translate(20, 40)">
+    <line x1="0" y1="0" x2="40" y2="0" class="wire-3v3"/><text x="50" y="5" class="legend">3.3 V (red)</text>
+    <line x1="0" y1="22" x2="40" y2="22" class="wire-gnd"/><text x="50" y="27" class="legend">GND (black)</text>
+    <line x1="0" y1="44" x2="40" y2="44" class="wire-sda"/><text x="50" y="49" class="legend">SDA (blue, dashed)</text>
+    <line x1="0" y1="66" x2="40" y2="66" class="wire-scl"/><text x="50" y="71" class="legend">SCL (green, dashed)</text>
+    <line x1="0" y1="88" x2="40" y2="88" class="wire-uart"/><text x="50" y="93" class="legend">UART (orange)</text>
+    <line x1="0" y1="110" x2="40" y2="110" class="wire-spi"/><text x="50" y="115" class="legend">SPI (purple)</text>
+    <rect x="0" y="132" width="20" height="15" class="splitter"/><text x="30" y="144" class="legend">Home-made splitter</text>
+  </g>
+
+  <!-- ============ COORDINATE SYSTEM ============ -->
+  <!-- ESP32 center: (500, 400) -->
+  <!-- Splitters at N/E/S/W of ESP -->
+  <!-- Sensors at corners -->
+
+  <!-- ============ ESP32-C3 SUPERMINI (CENTER) ============ -->
+  <g transform="translate(400, 300)">
+    <rect class="board" x="0" y="0" width="200" height="200"/>
+    <text x="100" y="22" text-anchor="middle" class="label">ESP32-C3 SuperMini</text>
+    <text x="100" y="40" text-anchor="middle" class="pin">USB-C at bottom</text>
+
+    <!-- Left pins (y: 50, 75, 100, 125, 150, 175) -->
+    <g class="pin">
+      <line x1="0" y1="50" x2="-50" y2="50" stroke="#333" stroke-width="1"/>
+      <text x="-55" y="54" text-anchor="end">GPIO4 / SDA</text>
+      <circle cx="0" cy="50" r="3.5" fill="#0066cc"/>
+    </g>
+    <g class="pin">
+      <line x1="0" y1="75" x2="-50" y2="75" stroke="#333" stroke-width="1"/>
+      <text x="-55" y="79" text-anchor="end">GPIO5 / SCL</text>
+      <circle cx="0" cy="75" r="3.5" fill="#009933"/>
+    </g>
+    <g class="pin">
+      <line x1="0" y1="100" x2="-50" y2="100" stroke="#333" stroke-width="1"/>
+      <text x="-55" y="104" text-anchor="end">GPIO6 / EPD_CLK</text>
+      <circle cx="0" cy="100" r="3.5" fill="#6600cc"/>
+    </g>
+    <g class="pin">
+      <line x1="0" y1="125" x2="-50" y2="125" stroke="#333" stroke-width="1"/>
+      <text x="-55" y="129" text-anchor="end">GPIO7 / EPD_MOSI</text>
+      <circle cx="0" cy="125" r="3.5" fill="#6600cc"/>
+    </g>
+    <g class="pin">
+      <line x1="0" y1="150" x2="-50" y2="150" stroke="#333" stroke-width="1"/>
+      <text x="-55" y="154" text-anchor="end">GPIO10 / EPD_CS</text>
+      <circle cx="0" cy="150" r="3.5" fill="#6600cc"/>
+    </g>
+    <g class="pin">
+      <line x1="0" y1="175" x2="-50" y2="175" stroke="#333" stroke-width="1"/>
+      <text x="-55" y="179" text-anchor="end">GPIO3 / EPD_DC</text>
+      <circle cx="0" cy="175" r="3.5" fill="#6600cc"/>
+    </g>
+
+    <!-- Right pins -->
+    <g class="pin">
+      <line x1="200" y1="50" x2="250" y2="50" stroke="#333" stroke-width="1"/>
+      <text x="255" y="54" text-anchor="start">3V3</text>
+      <circle cx="200" cy="50" r="3.5" fill="#cc0000"/>
+    </g>
+    <g class="pin">
+      <line x1="200" y1="75" x2="250" y2="75" stroke="#333" stroke-width="1"/>
+      <text x="255" y="79" text-anchor="start">GND</text>
+      <circle cx="200" cy="75" r="3.5" fill="#000"/>
+    </g>
+    <g class="pin">
+      <line x1="200" y1="100" x2="250" y2="100" stroke="#333" stroke-width="1"/>
+      <text x="255" y="104" text-anchor="start">5V / USB</text>
+      <circle cx="200" cy="100" r="3.5" fill="#cc0000"/>
+    </g>
+    <g class="pin">
+      <line x1="200" y1="125" x2="250" y2="125" stroke="#333" stroke-width="1"/>
+      <text x="255" y="129" text-anchor="start">GPIO21 / RADAR_TX</text>
+      <circle cx="200" cy="125" r="3.5" fill="#cc6600"/>
+    </g>
+    <g class="pin">
+      <line x1="200" y1="150" x2="250" y2="150" stroke="#333" stroke-width="1"/>
+      <text x="255" y="154" text-anchor="start">GPIO20 / RADAR_RX</text>
+      <circle cx="200" cy="150" r="3.5" fill="#cc6600"/>
+    </g>
+    <g class="pin">
+      <line x1="200" y1="175" x2="250" y2="175" stroke="#333" stroke-width="1"/>
+      <text x="255" y="179" text-anchor="start">GPIO8 / LED (strap)</text>
+      <circle cx="200" cy="175" r="3.5" fill="#996600"/>
+    </g>
+  </g>
+
+  <!-- ============ SPLITTERS (N/E/S/W of ESP) ============ -->
+
+  <!-- 3V3 SPLITTER (North) -->
+  <g transform="translate(500, 130)">
+    <rect class="splitter" x="-50" y="-20" width="100" height="40"/>
+    <text x="0" y="0" text-anchor="middle" class="label">3V3 SPLITTER</text>
+    <text x="0" y="15" text-anchor="middle" class="pin">1 in → 4 out</text>
+
+    <!-- Input from ESP 3V3 pin -->
+    <line x1="0" y1="-20" x2="0" y2="-50" class="wire-3v3" marker-end="url(#arrow)"/>
+    <text x="15" y="-40" class="pin">from ESP 3V3</text>
+
+    <!-- Outputs to sensors (horizontal fan-out) -->
+    <line x1="-45" y1="20" x2="-45" y2="60" class="wire-3v3"/>
+    <text x="-50" y="75" text-anchor="end" class="pin">SCD40 VCC</text>
+    <line x1="-15" y1="20" x2="-15" y2="60" class="wire-3v3"/>
+    <text x="-20" y="75" text-anchor="end" class="pin">SHT40 VCC</text>
+    <line x1="15" y1="20" x2="15" y2="60" class="wire-3v3"/>
+    <text x="20" y="75" text-anchor="start" class="pin">BH1750 VCC</text>
+    <line x1="45" y1="20" x2="45" y2="60" class="wire-3v3"/>
+    <text x="50" y="75" text-anchor="start" class="pin">E-Paper VCC</text>
+  </g>
+
+  <!-- GND SPLITTER (South) -->
+  <g transform="translate(500, 600)">
+    <rect class="splitter" x="-50" y="-20" width="100" height="40"/>
+    <text x="0" y="0" text-anchor="middle" class="label">GND SPLITTER</text>
+    <text x="0" y="15" text-anchor="middle" class="pin">1 in → 5 out</text>
+
+    <line x1="0" y1="60" x2="0" y2="90" class="wire-gnd" marker-end="url(#arrow)"/>
+    <text x="15" y="100" class="pin">from ESP GND</text>
+
+    <line x1="-45" y1="-20" x2="-45" y2="-70" class="wire-gnd"/>
+    <text x="-50" y="-85" text-anchor="end" class="pin">SCD40 GND</text>
+    <line x1="-15" y1="-20" x2="-15" y2="-70" class="wire-gnd"/>
+    <text x="-20" y="-85" text-anchor="end" class="pin">SHT40 GND</text>
+    <line x1="15" y1="-20" x2="15" y2="-70" class="wire-gnd"/>
+    <text x="20" y="-85" text-anchor="start" class="pin">BH1750 GND</text>
+    <line x1="45" y1="-20" x2="45" y2="-70" class="wire-gnd"/>
+    <text x="50" y="-85" text-anchor="start" class="pin">E-Paper GND</text>
+    <line x1="30" y1="-20" x2="30" y2="-70" class="wire-gnd"/>
+    <text x="35" y="-85" text-anchor="start" class="pin">Radar GND</text>
+  </g>
+
+  <!-- SDA SPLITTER (West) -->
+  <g transform="translate(250, 400)">
+    <rect class="splitter" x="-50" y="-20" width="100" height="40"/>
+    <text x="0" y="0" text-anchor="middle" class="label">SDA SPLITTER</text>
+    <text x="0" y="15" text-anchor="middle" class="pin">1 in → 3 out</text>
+
+    <line x1="-50" y1="0" x2="-80" y2="0" class="wire-sda" marker-end="url(#arrow)"/>
+    <text x="-90" y="5" class="pin">from ESP GPIO4</text>
+
+    <line x1="50" y1="0" x2="80" y2="0" class="wire-sda" marker-end="url(#arrow)"/>
+    <text x="90" y="5" class="pin">SCD40 SDA</text>
+    <line x1="50" y1="20" x2="80" y2="20" class="wire-sda" marker-end="url(#arrow)"/>
+    <text x="90" y="25" class="pin">SHT40 SDA</text>
+    <line x1="50" y1="40" x2="80" y2="40" class="wire-sda" marker-end="url(#arrow)"/>
+    <text x="90" y="45" class="pin">BH1750 SDA</text>
+  </g>
+
+  <!-- SCL SPLITTER (East) -->
+  <g transform="translate(750, 400)">
+    <rect class="splitter" x="-50" y="-20" width="100" height="40"/>
+    <text x="0" y="0" text-anchor="middle" class="label">SCL SPLITTER</text>
+    <text x="0" y="15" text-anchor="middle" class="pin">1 in → 3 out</text>
+
+    <line x1="50" y1="0" x2="80" y2="0" class="wire-scl" marker-end="url(#arrow)"/>
+    <text x="90" y="5" class="pin">from ESP GPIO5</text>
+
+    <line x1="-50" y1="0" x2="-80" y2="0" class="wire-scl" marker-end="url(#arrow)"/>
+    <text x="-90" y="5" text-anchor="end">SCD40 SCL</text>
+    <line x1="-50" y1="20" x2="-80" y2="20" class="wire-scl" marker-end="url(#arrow)"/>
+    <text x="-90" y="25" text-anchor="end">SHT40 SCL</text>
+    <line x1="-50" y1="40" x2="-80" y2="40" class="wire-scl" marker-end="url(#arrow)"/>
+    <text x="-90" y="45" text-anchor="end">BH1750 SCL</text>
+  </g>
+
+  <!-- ============ SENSORS ============ -->
+
+  <!-- SCD40 (North-West) -->
+  <g transform="translate(150, 150)">
+    <rect class="board" x="0" y="0" width="140" height="80"/>
+    <text x="70" y="18" text-anchor="middle" class="label">SCD40</text>
+    <text x="70" y="35" text-anchor="middle" class="pin">I²C 0x62</text>
+    <text x="70" y="52" text-anchor="middle" class="pin">CO₂ + T + RH</text>
+
+    <!-- From splitters: orthogonal L-shapes -->
+    <path d="M70,0 V-30 H-40 V-150" class="wire-3v3" marker-end="url(#arrow)"/>
+    <path d="M70,80 V110 H-40 V160" class="wire-gnd" marker-end="url(#arrow)"/>
+    <path d="M30,0 V-30 H-40 V-150" class="wire-sda" marker-end="url(#arrow)"/>
+    <path d="M110,0 V-30 H140 V-150" class="wire-scl" marker-end="url(#arrow)"/>
+    <text x="70" y="-10" text-anchor="middle" class="pin">from 3V3 splitter</text>
+  </g>
+
+  <!-- SHT40 (North-East) -->
+  <g transform="translate(750, 150)">
+    <rect class="board" x="0" y="0" width="140" height="80"/>
+    <text x="70" y="18" text-anchor="middle" class="label">SHT40</text>
+    <text x="70" y="35" text-anchor="middle" class="pin">I²C 0x44</text>
+    <text x="70" y="52" text-anchor="middle" class="pin">T + RH (main)</text>
+
+    <path d="M70,0 V-30 H260 V-150" class="wire-3v3" marker-end="url(#arrow)"/>
+    <path d="M70,80 V110 H260 V160" class="wire-gnd" marker-end="url(#arrow)"/>
+    <path d="M30,0 V-30 H-100 V-150" class="wire-sda" marker-end="url(#arrow)"/>
+    <path d="M110,0 V-30 H460 V-150" class="wire-scl" marker-end="url(#arrow)"/>
+    <text x="70" y="-10" text-anchor="middle" class="pin">from 3V3 / SDA / SCL splitters</text>
+  </g>
+
+  <!-- BH1750 (East) -->
+  <g transform="translate(820, 300)">
+    <rect class="board" x="0" y="0" width="140" height="80"/>
+    <text x="70" y="18" text-anchor="middle" class="label">BH1750</text>
+    <text x="70" y="35" text-anchor="middle" class="pin">I²C 0x23</text>
+    <text x="70" y="52" text-anchor="middle" class="pin">Light (lx)</text>
+
+    <path d="M70,0 V-30 H190 V-150" class="wire-3v3" marker-end="url(#arrow)"/>
+    <path d="M70,80 V110 H190 V160" class="wire-gnd" marker-end="url(#arrow)"/>
+    <path d="M30,0 V-30 H-60 V-150" class="wire-sda" marker-end="url(#arrow)"/>
+    <path d="M110,0 V-30 H390 V-150" class="wire-scl" marker-end="url(#arrow)"/>
+    <text x="70" y="-10" text-anchor="middle" class="pin">from 3V3 / SDA / SCL splitters</text>
+  </g>
+
+  <!-- LD2410C Radar (South-East) -->
+  <g transform="translate(750, 580)">
+    <rect class="board" x="0" y="0" width="140" height="80"/>
+    <text x="70" y="18" text-anchor="middle" class="label">LD2410C</text>
+    <text x="70" y="35" text-anchor="middle" class="pin">UART 256000</text>
+    <text x="70" y="52" text-anchor="middle" class="pin">Presence radar</text>
+
+    <!-- 5V direct from USB (not via 3V3 splitter) -->
+    <path d="M70,0 V-30 H260 V-200" class="wire-3v3" marker-end="url(#arrow)"/>
+    <text x="70" y="-35" text-anchor="middle" class="pin">5V direct from USB</text>
+    <path d="M70,80 V110 H260 V160" class="wire-gnd" marker-end="url(#arrow)"/>
+    <path d="M30,40 V10 H-60 V160" class="wire-uart" marker-end="url(#arrow)"/>
+    <text x="-10" y="15" class="pin">TX → GPIO20</text>
+    <path d="M110,40 V10 H460 V160" class="wire-uart" marker-end="url(#arrow)"/>
+    <text x="570" y="15" class="pin">RX ← GPIO21</text>
+  </g>
+
+  <!-- SHT40 (duplicate removed - wait, I have two SHT40s. Let me fix: one at NW, one at NE) -->
+  <!-- Actually the first SHT40 was at NE (750,150). Let me add SCD40 at NW properly. -->
+
+  <!-- WeAct E-Paper Display (North) -->
+  <g transform="translate(400, -100)">
+    <rect class="board" x="0" y="0" width="200" height="60"/>
+    <text x="100" y="18" text-anchor="middle" class="label">WeAct 2.13″ E-Paper</text>
+    <text x="100" y="35" text-anchor="middle" class="pin">SPI (SSD1680)</text>
+    <text x="100" y="50" text-anchor="middle" class="pin">250×122 b/w</text>
+
+    <!-- SPI from ESP left side pins -->
+    <path d="M0,0 V-30 H-50 V-180" class="wire-spi" marker-end="url(#arrow)"/>
+    <text x="-60" y="-90" class="pin">CLK←GPIO6</text>
+    <path d="M50,0 V-30 H20 V-180" class="wire-spi" marker-end="url(#arrow)"/>
+    <text x="30" y="-90" class="pin">MOSI←GPIO7</text>
+    <path d="M100,0 V-30 H90 V-180" class="wire-spi" marker-end="url(#arrow)"/>
+    <text x="150" y="-90" class="pin">CS←GPIO10</text>
+    <path d="M150,0 V-30 H140 V-180" class="wire-spi" marker-end="url(#arrow)"/>
+    <text x="200" y="-90" class="pin">DC←GPIO3</text>
+    <path d="M180,0 V-30 H170 V-180" class="wire-spi" marker-end="url(#arrow)"/>
+    <text x="230" y="-90" class="pin">RST←GPIO1</text>
+    <path d="M200,0 V-30 H210 V-180" class="wire-spi" marker-end="url(#arrow)"/>
+    <text x="260" y="-90" class="pin">BUSY→GPIO0</text>
+
+    <!-- Power from splitters (vertical up) -->
+    <path d="M70,60 V90 H-40 V-150" class="wire-3v3" marker-end="url(#arrow)"/>
+    <path d="M70,60 V90 H-40 V160" class="wire-gnd" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- USB-C Power Input (South) -->
+  <g transform="translate(500, 720)">
+    <rect class="board" x="0" y="0" width="100" height="40" fill="#e8e8e8"/>
+    <text x="50" y="25" text-anchor="middle" class="label">USB-C 5V In</text>
+    <path d="M50,0 V-30 H0 V150" class="wire-3v3" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="60" y="100" class="label">5V → ESP USB-C</text>
+    <path d="M50,40 V70 H250 V160" class="wire-3v3" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="260" y="140" class="label">5V → Radar (direct)</text>
+  </g>
+
+  <!-- Notes -->
+  <text x="500" y="780" text-anchor="middle" class="note">
+    Splitters: male pin headers soldered together (one input, multiple outputs). One per shared net: 3V3 (1→4), GND (1→5), SDA (1→3), SCL (1→3).
+  </text>
+  <text x="500" y="795" text-anchor="middle" class="note">
+    Radar VCC is 5V direct from USB (not via 3.3V splitter). SDA/SCL use splitters (3 each). Keep wires ~15 cm, bend radius ≥6 mm.
   </text>
 
 </svg>
