@@ -389,7 +389,7 @@ def make_clip(axis, c_w, y1, wl, wu, pads, wdt, foot):
     return full, core_s, cuts_
 
 clips, clip_cores, clip_cuts, clip_x = {}, {}, [], {}
-def add_clip(name, axis, c_w, y1, wl, wu, pads, mode, wdt=clip_w, foot=clip_foot, margin=1.2):
+def add_clip(name, axis, c_w, y1, wl, wu, pads, mode, wdt=clip_w, foot=clip_foot, margin=1.2, tw=None):
     """mode 'legs': both walls are pocket legs (local bosses); 'floor': lower wall = shell floor, upper wall = pocket top leg (local tower);
     'towers': both walls get a local tower (display: the end walls of the pocket)"""
     full, core_s, cuts_ = make_clip(axis, c_w, y1, wl, wu, pads, wdt, foot)
@@ -399,6 +399,7 @@ def add_clip(name, axis, c_w, y1, wl, wu, pads, mode, wdt=clip_w, foot=clip_foot
     ya, yt = t_front - 0.05, y1 + clip_rim
     a0, a1 = c_w - wdt / 2 - margin, c_w + wdt / 2 + margin
     th = 1.2 + clip_boss
+    tl, tr = tw if tw else (th, th)                     # thickness of the end towers ('towers' mode)
     if axis == "z":
         if mode == "legs":
             ribs.append(box(a0, a1, ya, yt, wu + 1.15, wu + th))
@@ -406,13 +407,15 @@ def add_clip(name, axis, c_w, y1, wl, wu, pads, mode, wdt=clip_w, foot=clip_foot
         else:
             ribs.append(box(a0, a1, ya, yt, wu, wu + th))
     else:
-        ribs.append(box(wl - th, wl, ya, yt, a0, a1))
-        ribs.append(box(wu, wu + th, ya, yt, a0, a1))
+        ribs.append(box(wl - tl, wl, ya, yt, a0, a1))
+        ribs.append(box(wu, wu + tr, ya, yt, a0, a1))
 
 add_clip("bh1750", "z", bh_x, bh_y1, strip_zc - (bh_h / 2 + brail_clear), strip_zc + (bh_h / 2 + brail_clear),
          [(strip_zc + bh_blade_dz, 2.0), (strip_zc - bh_blade_dz, 2.0)], "legs")
-add_clip("radar", "z", radar_x - radar_w / 2 + 2.4, radar_y1, strip_zc - (radar_h / 2 + brail_clear), strip_zc + (radar_h / 2 + brail_clear),
-         [(strip_zc + 4.0, 2.0), (strip_zc - 4.0, 2.0)], "legs")                    # at the far end of the board, clear of the header and its wires
+# LD2410C: a HORIZONTAL bar along the board in the bare band at the bottom long edge (the header and the SMD parts sit on the other side), its
+# prongs hook into the pocket's end walls: the left side wall of the shell and the BH1750 pocket's stop wall (a 0.8 mm tower closes the gap to it)
+add_clip("radar", "x", strip_zc - 6.8, radar_y1, -inner_x, rr, [(radar_x + radar_w / 2 - 4.0, 2.0), (radar_x - radar_w / 2 + 3.0, 2.0)], "towers",
+         wdt=2.2, foot=clip_foot, margin=0.7, tw=(1.2, 0.8))
 add_clip("scd40", "z", scd_x0 + scd_blade_u, scd_y1, wall, scd_z0 + scd_h + 0.2, [(scd_zc, 3.0)], "floor")
 add_clip("sht40", "z", sht_x0 + sht_blade_u, sht_y1, wall, sht_z0 + sht_h + sht_clear, [(sht_zc + sht_blade_dz, 2.4)], "floor")
 # e-paper module: two long bars along X in the bare bands near the top and the bottom edge of the PCB (the divider plate sits between them,
@@ -1267,7 +1270,7 @@ export("sniffy_wall_bracket", wall_bracket, 0, (0, 0, -(pivot_z - arm_w / 2)))  
 export("sniffy_cable_clip", cable_clip, 0, (0, 0, 0))                                      # flat
 for _n, _cl in clips.items():                      # printed on their side: the extrusion axis (X) becomes the vertical axis, prongs bend in the layer plane
     _c = _cl.copy()
-    if not _n.startswith("disp"):
+    if clip_x[_n] is not None:                    # clips along Z-walls (extruded along X) are turned so that X becomes the vertical axis; the X-axis ones already print flat
         _c.rotate(V(0, 0, 0), V(0, 1, 0), 90)
     _b = _c.BoundBox
     export("sniffy_clip_" + _n, _c, 0, (-_b.XMin, -_b.YMin, -_b.ZMin))

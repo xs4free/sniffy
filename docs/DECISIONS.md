@@ -155,6 +155,7 @@ Last updated: 2026-10-31
 60. **Round 64:** the lowest intake slot row of the cover is now really closed around the bottom snap pin / coin notch (x −13.5 … +7.5); the round-63 change had a condition that never applied (found by probing the exported STL).
 61. **Round 65:** D52, sensor clips.
 62. **Round 66:** D53, display clips.
+63. **Round 67:** the LD2410C clip is now a horizontal bar along the board's bottom long edge (hooks in the shell side wall and the BH1750 stop wall) instead of the small vertical fork at the left end, on the owner's suggestion (more stable).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
