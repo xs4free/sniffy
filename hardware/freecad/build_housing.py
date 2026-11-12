@@ -349,53 +349,77 @@ ribs.append(box(sht_x1 + sht_clear - 0.05, sht_x1 + sht_clear + 1.2, t_front - 0
 ribs.append(box(scd_x1 - ledge_w, scd_x1, t_front - 0.05, scd_y0, scd_z0 + 0.8, scd_z0 + scd_h - 0.8))
 ribs.append(box(sht_x0, sht_x0 + ledge_w, t_front - 0.05, sht_y0, sht_z0 + 0.8, sht_z0 + sht_h - 0.8))
 # ----------------------------------------------------------------------------- SENSOR CLIPS
-def make_clip(x_c, y1, zl, zu, pads):
-    """fork clip between two opposite walls (inner faces at z = zl and z = zu), board back face at y1.
-    Profile in the (z, y) plane, extruded clip_w along X. Returns (clip, core without hooks, notch cuts for the shell)."""
-    xa, xb = x_c - clip_w / 2, x_c + clip_w / 2
-    bx = lambda y0, y1_, z0, z1: box(xa, xb, y0, y1_, z0, z1)
-    yb0 = y1 + clip_foot
+def make_clip(axis, c_w, y1, wl, wu, pads, wdt, foot):
+    """fork clip between two opposite walls (inner faces at wl and wu along the engagement axis), board back face at y1.
+    axis 'z': walls at z = wl / wu, the clip is extruded wdt along X around x = c_w. axis 'x': walls at x = wl / wu, extruded wdt along Z around z = c_w.
+    pads = [(position along the engagement axis, size)]. Returns (clip, core without hooks, notch cuts for the shell)."""
+    a0, a1 = c_w - wdt / 2, c_w + wdt / 2
+    if axis == "z":
+        bx = lambda y0, y1_, u0, u1: box(a0, a1, y0, y1_, u0, u1)
+    else:
+        bx = lambda y0, y1_, u0, u1: box(u0, u1, y0, y1_, a0, a1)
+    yb0 = y1 + foot
     ybt = yb0 + clip_tb
     ytip = ybt + clip_Lp
-    zlo_o, zhi_o = zl + clip_c, zu - clip_c
-    zlo_i, zhi_i = zlo_o + clip_b, zhi_o - clip_b
-    zm = (zlo_o + zhi_o) / 2
-    core = [bx(yb0, ybt, zlo_o, zhi_o), bx(yb0, ytip, zlo_o, zlo_i), bx(yb0, ytip, zhi_i, zhi_o),                 # bar + 2 prongs
-            bx(ybt - 0.05, ytip - 0.8, zm - 0.8, zm + 0.8), bx(ytip - 0.8, ytip, zm - 3.0, zm + 3.0)]            # handle (to pull the clip out)
-    core += [bx(y1, yb0 + 0.05, zc_ - zs_ / 2, zc_ + zs_ / 2) for zc_, zs_ in pads]                                # pads on bare spots of the board
+    lo_o, hi_o = wl + clip_c, wu - clip_c
+    lo_i, hi_i = lo_o + clip_b, hi_o - clip_b
+    um = (lo_o + hi_o) / 2
+    core = [bx(yb0, ybt, lo_o, hi_o), bx(yb0, ytip, lo_o, lo_i), bx(yb0, ytip, hi_i, hi_o),                       # bar + 2 prongs
+            bx(ybt - 0.05, ytip - 0.8, um - 0.8, um + 0.8), bx(ytip - 0.8, ytip, um - 3.0, um + 3.0)]            # handle (to pull the clip out)
+    core += [bx(y1, yb0 + 0.05, uc_ - us_ / 2, uc_ + us_ / 2) for uc_, us_ in pads]                                # pads on bare spots of the board
     yh0 = ytip - 2.7
     hooks = []
-    for zf, sg in ((zlo_o, -1), (zhi_o, +1)):
-        pts = [(zf - sg * 0.05, yh0), (zf + sg * clip_bump, yh0 + 1.4), (zf + sg * clip_bump, yh0 + 1.8), (zf - sg * 0.05, yh0 + 2.7)]
-        wire = Part.makePolygon([V(xa, y_, z_) for z_, y_ in pts] + [V(xa, pts[0][1], pts[0][0])])
-        hooks.append(Part.Face(wire).extrude(V(xb - xa, 0, 0)))
+    for uf, sg in ((lo_o, -1), (hi_o, +1)):
+        pts = [(uf - sg * 0.05, yh0), (uf + sg * clip_bump, yh0 + 1.4), (uf + sg * clip_bump, yh0 + 1.8), (uf - sg * 0.05, yh0 + 2.7)]
+        if axis == "z":
+            wire = Part.makePolygon([V(a0, y_, u_) for u_, y_ in pts] + [V(a0, pts[0][1], pts[0][0])])
+            hooks.append(Part.Face(wire).extrude(V(wdt, 0, 0)))
+        else:
+            wire = Part.makePolygon([V(u_, y_, a0) for u_, y_ in pts] + [V(pts[0][0], pts[0][1], a0)])
+            hooks.append(Part.Face(wire).extrude(V(0, 0, wdt)))
     core_s = fuse_all(core[0], core[1:])
     full = fuse_all(core_s, hooks)
     # notches: front edge below the hook, back edge clip_pre INTO the hook's release ramp (the ramp meets the wall plane at yh0 + 2.4):
     # the prongs then push the clip down onto the board
     yn0, yn1 = yh0 + 0.2, yh0 + 2.4 - clip_pre
-    cuts_ = [box(xa - 0.6, xb + 0.6, yn0, yn1, zl - clip_notch, zl + 0.02), box(xa - 0.6, xb + 0.6, yn0, yn1, zu - 0.02, zu + clip_notch)]
+    if axis == "z":
+        cuts_ = [box(a0 - 0.6, a1 + 0.6, yn0, yn1, wl - clip_notch, wl + 0.02), box(a0 - 0.6, a1 + 0.6, yn0, yn1, wu - 0.02, wu + clip_notch)]
+    else:
+        cuts_ = [box(wl - clip_notch, wl + 0.02, yn0, yn1, a0 - 0.6, a1 + 0.6), box(wu - 0.02, wu + clip_notch, yn0, yn1, a0 - 0.6, a1 + 0.6)]
     return full, core_s, cuts_
 
 clips, clip_cores, clip_cuts, clip_x = {}, {}, [], {}
-def add_clip(name, x_c, y1, zl, zu, pads, legs):
-    """legs=True: the two walls are the pocket legs (thickened locally); legs=False: lower wall = shell floor, upper wall = pocket top leg (local tower)"""
-    full, core_s, cuts_ = make_clip(x_c, y1, zl, zu, pads)
+def add_clip(name, axis, c_w, y1, wl, wu, pads, mode, wdt=clip_w, foot=clip_foot, margin=1.2):
+    """mode 'legs': both walls are pocket legs (local bosses); 'floor': lower wall = shell floor, upper wall = pocket top leg (local tower);
+    'towers': both walls get a local tower (display: the end walls of the pocket)"""
+    full, core_s, cuts_ = make_clip(axis, c_w, y1, wl, wu, pads, wdt, foot)
     clips[name], clip_cores[name] = full, core_s
     clip_cuts.extend(cuts_)
-    clip_x[name] = (x_c - clip_w / 2, x_c + clip_w / 2)
+    clip_x[name] = (c_w - wdt / 2, c_w + wdt / 2) if axis == "z" else None
     ya, yt = t_front - 0.05, y1 + clip_rim
-    xa_, xb_ = x_c - clip_w / 2 - 1.2, x_c + clip_w / 2 + 1.2
-    ribs.append(box(xa_, xb_, ya, yt, zu + 1.15 if legs else zu, zu + 1.2 + clip_boss))                  # upper wall: boss on the leg / tower
-    if legs:
-        ribs.append(box(xa_, xb_, ya, yt, zl - 1.2 - clip_boss, zl - 1.15))                               # lower wall: boss on the leg
+    a0, a1 = c_w - wdt / 2 - margin, c_w + wdt / 2 + margin
+    th = 1.2 + clip_boss
+    if axis == "z":
+        if mode == "legs":
+            ribs.append(box(a0, a1, ya, yt, wu + 1.15, wu + th))
+            ribs.append(box(a0, a1, ya, yt, wl - th, wl - 1.15))
+        else:
+            ribs.append(box(a0, a1, ya, yt, wu, wu + th))
+    else:
+        ribs.append(box(wl - th, wl, ya, yt, a0, a1))
+        ribs.append(box(wu, wu + th, ya, yt, a0, a1))
 
-add_clip("bh1750", bh_x, bh_y1, strip_zc - (bh_h / 2 + brail_clear), strip_zc + (bh_h / 2 + brail_clear),
-         [(strip_zc + bh_blade_dz, 2.0), (strip_zc - bh_blade_dz, 2.0)], True)
-add_clip("radar", radar_x - radar_w / 2 + 2.4, radar_y1, strip_zc - (radar_h / 2 + brail_clear), strip_zc + (radar_h / 2 + brail_clear),
-         [(strip_zc + 4.0, 2.0), (strip_zc - 4.0, 2.0)], True)                      # at the far end of the board, clear of the header and its wires
-add_clip("scd40", scd_x0 + scd_blade_u, scd_y1, wall, scd_z0 + scd_h + 0.2, [(scd_zc, 3.0)], False)
-add_clip("sht40", sht_x0 + sht_blade_u, sht_y1, wall, sht_z0 + sht_h + sht_clear, [(sht_zc + sht_blade_dz, 2.4)], False)
+add_clip("bh1750", "z", bh_x, bh_y1, strip_zc - (bh_h / 2 + brail_clear), strip_zc + (bh_h / 2 + brail_clear),
+         [(strip_zc + bh_blade_dz, 2.0), (strip_zc - bh_blade_dz, 2.0)], "legs")
+add_clip("radar", "z", radar_x - radar_w / 2 + 2.4, radar_y1, strip_zc - (radar_h / 2 + brail_clear), strip_zc + (radar_h / 2 + brail_clear),
+         [(strip_zc + 4.0, 2.0), (strip_zc - 4.0, 2.0)], "legs")                    # at the far end of the board, clear of the header and its wires
+add_clip("scd40", "z", scd_x0 + scd_blade_u, scd_y1, wall, scd_z0 + scd_h + 0.2, [(scd_zc, 3.0)], "floor")
+add_clip("sht40", "z", sht_x0 + sht_blade_u, sht_y1, wall, sht_z0 + sht_h + sht_clear, [(sht_zc + sht_blade_dz, 2.4)], "floor")
+# e-paper module: two long bars along X in the bare bands near the top and the bottom edge of the PCB (the divider plate sits between them,
+# so the bottom bar stays below z = 25), their prongs hook into the end walls of the pocket (the vertical legs of the corner brackets)
+_exl, _exr = module_x - pocket_w / 2, module_x + pocket_w / 2
+add_clip("disp_top", "x", zv(26.5), pcb_y1, _exl, _exr, [(xu(12), 2.0), (xu(45), 2.0)], "towers", wdt=3.0, foot=1.0, margin=1.2)
+add_clip("disp_bot", "x", disp_zc - pocket_h / 2 + 2.0, pcb_y1, _exl, _exr, [(xu(12), 2.0), (xu(45), 2.0)], "towers", wdt=3.0, foot=1.0, margin=0.7)
 
 # pivot bosses
 for s in (-1, 1):
@@ -661,7 +685,7 @@ for u_ in dblade_u:                                    # photo view: u from the 
     bz = zv(dblade_v)
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, 9.0, Ds + 0.05, bz - 1.5, bz + 1.5))                       # stiff root
     display_blades.append(box(bx - dblade_w / 2, bx + dblade_w / 2, pcb_y1 + 0.2, 9.05, bz - dblade_t / 2, bz + dblade_t / 2))  # tip (foam on the end)
-cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips + display_blades)     # (round 65: no pressure blades for the sensors any more, see the clips)
+cover = fuse_all(cover, lips + tongue_parts + esp_cover_lips)     # (round 65/66: no pressure blades any more: the sensors and the display are held by clips)
 ccuts = list(snap_slots)
 vent_spans = [(-36.0, part_x - part_t / 2 - 0.7), (part_x + part_t / 2 + 0.7, 36.0)]   # SHT40 compartment | SCD40 chamber (no vent across the partition)
 for z0 in (4.8, 8.4, 12.0):      # lower chambers: intake (rear, low; above the bottom snap tongue root)
@@ -1009,7 +1033,7 @@ for n_ in ("bh1750", "radar", "scd40", "sht40"):
 
 # CLIP checks: no collision with shell / board / wire stacks / cover, pads touch the board, the clip can be inserted from the back
 for n_, cl in clips.items():
-    own = {"bh1750": "bh1750", "radar": "radar", "scd40": "scd40", "sht40": "sht40"}[n_]
+    own = {"bh1750": "bh1750", "radar": "radar", "scd40": "scd40", "sht40": "sht40", "disp_top": "dispcb", "disp_bot": "dispcb"}[n_]
     v_shell = overlap(cl, shell)
     v_board = overlap(cl, mock[own])
     v_other = sum(overlap(cl, m_) for k_, m_ in mock.items() if k_ != own)
@@ -1243,7 +1267,8 @@ export("sniffy_wall_bracket", wall_bracket, 0, (0, 0, -(pivot_z - arm_w / 2)))  
 export("sniffy_cable_clip", cable_clip, 0, (0, 0, 0))                                      # flat
 for _n, _cl in clips.items():                      # printed on their side: the extrusion axis (X) becomes the vertical axis, prongs bend in the layer plane
     _c = _cl.copy()
-    _c.rotate(V(0, 0, 0), V(0, 1, 0), 90)
+    if not _n.startswith("disp"):
+        _c.rotate(V(0, 0, 0), V(0, 1, 0), 90)
     _b = _c.BoundBox
     export("sniffy_clip_" + _n, _c, 0, (-_b.XMin, -_b.YMin, -_b.ZMin))
 pass
@@ -1285,7 +1310,6 @@ if pv_dir:
     grp("disp_panel", (235, 235, 230), mock["panel"])
     grp("disp_parts", (70, 70, 78), [dp(*t) for t in disp_part_list + disp_fpc_parts[:1]])
     grp("disp_flex", (230, 160, 40), dp(*disp_fpc_parts[1]))
-    grp("disp_blades", (232, 232, 235), display_blades)
     _ca, _cb = sorted((xu(disp_conn_edge - disp_conn_depth), xu(disp_conn_edge)))
     _pa, _pb = sorted((xu(disp_conn_edge), xu(disp_conn_edge) + d_out * disp_plug_len))
     grp("disp_conn", (245, 245, 240), [box(_ca, _cb, pcb_y1, pcb_y1 + disp_conn_h, disp_zc - disp_conn_l / 2, disp_zc + disp_conn_l / 2),
