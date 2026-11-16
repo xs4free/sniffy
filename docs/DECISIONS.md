@@ -158,6 +158,7 @@ Last updated: 2026-10-31
 63. **Round 67:** the LD2410C clip is now a horizontal bar along the board's bottom long edge (hooks in the shell side wall and the BH1750 stop wall) instead of the small vertical fork at the left end, on the owner's suggestion (more stable).
 64. **Round 68:** LD2410C component layout re-measured from four photos (model and renders updated); the radar clip bar now runs across the middle, 1.6 mm above the PCB, with three pads on bare spots, because parts also sit along the bottom edge.
 65. **Round 69:** clip posts (towers/bosses with the notches) 2.1 -> 3.4 mm (`clip_post`, = ESP32 stick root thickness), on the owner's request.
+70. **Round 70:** `esphome/packages/display.yaml` split into focused packages included from it: `display_fonts` (fonts + icons), `display_globals`, `display_switches`, `display_numbers`, `display_selects`, `display_lambda` (SPI + panel + drawing), `display_refresh` (time, refresh counters, smart-refresh interval). Behaviour unchanged; duplicate `clock_sync`/`changed` declarations removed; unused `display_main.yaml` dropped. Compiles (flash 76.5 %).
 
 ## How this file is maintained
 Every owner decision or correction is added here in the same commit as the change it causes. Risks live in `PROJECT_PLAN.md`, hardware details in `enclosure.md`.
