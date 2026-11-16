@@ -18,7 +18,7 @@ jobs:
       newer: ${{ steps.cmp.outputs.newer }}
       latest: ${{ steps.cmp.outputs.latest }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: cmp
         run: |
           pinned="$(tr -d '[:space:]' < hardware/freecad/freecad-version.txt)"
@@ -50,7 +50,7 @@ jobs:
       V: ${{ needs.check.outputs.latest }}
       RESULT: ${{ needs.try.result }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Open a pull request (build passed) or an issue (build failed)
         run: |
           branch="chore/freecad-$V"

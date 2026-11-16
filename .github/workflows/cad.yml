@@ -24,7 +24,7 @@ jobs:
       run:
         shell: bash -el {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # FreeCAD from conda-forge, pinned in hardware/freecad/freecad-version.txt (a workflow input overrides it for the version check)
       - name: Pick the FreeCAD version
@@ -33,7 +33,7 @@ jobs:
           [ -n "$v" ] || v="$(tr -d '[:space:]' < hardware/freecad/freecad-version.txt)"
           echo "FREECAD_VERSION=$v" >> "$GITHUB_ENV"
           echo "FreeCAD $v"
-      - uses: mamba-org/setup-micromamba@v2
+      - uses: mamba-org/setup-micromamba@v3
         with:
           environment-name: cad
           create-args: >-
@@ -62,7 +62,7 @@ jobs:
       - name: Support-free printability check (layer by layer)
         run: python hardware/tools/check_printability.py
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sniffy-stl
           path: |
@@ -78,7 +78,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sniffy-stl
           path: dist
