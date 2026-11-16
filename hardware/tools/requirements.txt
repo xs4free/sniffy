@@ -1,11 +1,11 @@
 # Python packages for hardware/tools (printability check + doc renders). Install: pip install -r hardware/tools/requirements.txt
 # Pinned for Python 3.11 (the FreeCAD conda environment in CI); Dependabot (.github/dependabot.yml) proposes updates and CI
 # builds and checks the model with them. Resolved with `uv pip install` on Python 3.11.
-numpy==2.4.6
+numpy==2.5.4
 trimesh==5.2.1
 shapely==2.2.0
-scipy==1.17.1
-networkx==3.6.1
+scipy==1.18.1
+networkx==3.7
 rtree==1.4.1
 mapbox-earcut==2.1.0
 manifold3d==3.5.5
