@@ -20,3 +20,8 @@ updates:
     labels: [dependencies, hardware]
     groups:
       cad-tools: { patterns: ["*"] }
+    # The CAD CI runs Python 3.11 (FreeCAD's conda environment): skip releases that need Python 3.12 or newer
+    ignore:
+      - { dependency-name: numpy, versions: [">=2.5"] }
+      - { dependency-name: scipy, versions: [">=1.18"] }
+      - { dependency-name: networkx, versions: [">=3.7"] }
