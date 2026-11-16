@@ -1,0 +1,45 @@
+# Switches for display configuration
+switch:
+  - platform: template
+    name: "Display pause when room is empty"
+    id: pause_when_empty
+    icon: mdi:sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  - platform: template
+    name: "Display sleep in the dark"
+    id: dark_sleep
+    icon: mdi:weather-night
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  - platform: template
+    name: "Display off when empty & dark"
+    id: display_off_timer
+    icon: mdi:power-sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  # Which cells may invert (white on black) when their value leaves the healthy range. The ranges are the numbers below.
+  - platform: template
+    name: "CO2 alert on display"
+    id: co2_alert_on
+    icon: mdi:invert-colors
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  - platform: template
+    name: "Temperature alert on display"
+    id: temp_alert_on
+    icon: mdi:invert-colors
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  - platform: template
+    name: "Humidity alert on display"
+    id: hum_alert_on
+    icon: mdi:invert-colors
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config

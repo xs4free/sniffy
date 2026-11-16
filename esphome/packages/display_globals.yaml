@@ -1,0 +1,22 @@
+# Global variables for display logic
+globals:
+  - {id: last_co2,       type: float,    initial_value: "NAN"}
+  - {id: last_refresh,   type: uint32_t, initial_value: "0"}
+  - {id: last_presence,  type: bool,     initial_value: "false"}
+  - {id: last_link,      type: int,      initial_value: "0"}      # 0 all connected, 1 no Wi-Fi, 2 Wi-Fi but no Home Assistant
+  - {id: last_trend,     type: int,      initial_value: "0"}
+  - {id: last_temp,      type: float,    initial_value: "NAN"}
+  - {id: last_hum,       type: float,    initial_value: "NAN"}
+  - {id: last_alerts,    type: int,      initial_value: "0"}      # bit mask of the cells that were inverted in the last frame
+  - {id: was_dark,       type: bool,     initial_value: "false"}
+  - {id: last_minute,    type: int,      initial_value: "-1"}     # minute shown in the clock (epoch / 60) of the last frame
+  - {id: last_day,       type: int,      initial_value: "-1"}     # day shown in the date of the last frame
+  - {id: last_mode,      type: int,      initial_value: "-1"}     # clock mode of the last frame
+  - {id: last_temp_trend, type: int,     initial_value: "0"}      # -1 falling, 0 steady, +1 rising (temp)
+  - {id: last_hum_trend,  type: int,     initial_value: "0"}      # -1 falling, 0 steady, +1 rising (hum)
+  - {id: display_refreshes, type: int,   restore_value: yes, initial_value: "0"}   # total refreshes (survives reboots)
+  - {id: refreshes_today,   type: int,   initial_value: "0"}
+  - {id: display_off_deadline, type: uint32_t, initial_value: "0"}  # millis when display should turn off
+  - {id: last_temp_raw, type: float, initial_value: "NAN"}      # for temp trend calc
+  - {id: last_hum_raw, type: float, initial_value: "NAN"}       # for hum trend calc
+  - {id: show_clock, type: bool, initial_value: "true"}         # derived from clock_mode != Off

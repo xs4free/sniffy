@@ -1,0 +1,168 @@
+# Number inputs for display configuration
+number:
+  - platform: template
+    name: "Display off delay"
+    id: display_off_delay
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 240
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Display refresh CO2 delta"
+    id: refresh_delta
+    unit_of_measurement: "ppm"
+    min_value: 5
+    max_value: 500
+    step: 5
+    initial_value: 25
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Display clock interval"
+    id: clock_interval
+    icon: mdi:clock-time-five-outline
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 5
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Display refresh temperature delta"
+    id: temp_delta
+    unit_of_measurement: "°C"
+    min_value: 0.1
+    max_value: 2
+    step: 0.1
+    initial_value: 0.2
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Display refresh humidity delta"
+    id: hum_delta
+    unit_of_measurement: "%"
+    min_value: 1
+    max_value: 10
+    step: 1
+    initial_value: 1
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Display dark threshold"
+    id: dark_lux
+    unit_of_measurement: "lx"
+    min_value: 0
+    max_value: 50
+    step: 0.5
+    initial_value: 1
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Temperature alert minimum"
+    id: temp_min
+    unit_of_measurement: "°C"
+    min_value: 5
+    max_value: 25
+    step: 0.5
+    initial_value: 18
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Temperature alert maximum"
+    id: temp_max
+    unit_of_measurement: "°C"
+    min_value: 20
+    max_value: 40
+    step: 0.5
+    initial_value: 26
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Humidity alert minimum"
+    id: hum_min
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 50
+    step: 1
+    initial_value: 30
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Humidity alert maximum"
+    id: hum_max
+    unit_of_measurement: "%"
+    min_value: 50
+    max_value: 90
+    step: 1
+    initial_value: 70
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Display max refresh interval"
+    id: refresh_max
+    unit_of_measurement: "min"
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "CO2 ventilate alert level"
+    id: co2_alert
+    unit_of_measurement: "ppm"
+    min_value: 600
+    max_value: 3000
+    step: 50
+    initial_value: ${co2_alert_default}
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "CO2 trend arrow threshold"
+    id: trend_threshold
+    unit_of_measurement: "ppm/10min"
+    min_value: 10
+    max_value: 300
+    step: 10
+    initial_value: 50
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Temperature trend threshold"
+    id: temp_trend_threshold
+    unit_of_measurement: "°C/10min"
+    min_value: 0.1
+    max_value: 5
+    step: 0.1
+    initial_value: 0.5
+    restore_value: true
+    optimistic: true
+    entity_category: config
+  - platform: template
+    name: "Humidity trend threshold"
+    id: hum_trend_threshold
+    unit_of_measurement: "%/10min"
+    min_value: 1
+    max_value: 20
+    step: 1
+    initial_value: 3
+    restore_value: true
+    optimistic: true
+    entity_category: config

@@ -1,0 +1,20 @@
+# Select inputs for display configuration
+select:
+  - platform: template
+    name: "Display clock"
+    id: clock_mode
+    icon: mdi:clock-outline
+    options: ["Off", "Date and time", "Date", "Time"]    # "Date" = weekday + date (e.g. Mon 10-11), "Date and time" = 10-11 21:15
+    initial_option: "Date"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    name: "Display language"
+    id: display_lang
+    icon: mdi:translate
+    options: ["EN", "DE", "NL", "FR", "ES", "IT"]        # weekday/month abbreviations
+    initial_option: "EN"
+    optimistic: true
+    restore_value: true
+    entity_category: config

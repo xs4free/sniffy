@@ -1,0 +1,33 @@
+# Fonts for Sniffy e-paper display
+# 3D pixel fonts "PixelFonts" by mcer12 (MIT, esphome/fonts/LICENSE-PixelFonts.txt): outlined letters with a drop shadow, crisp on
+# the e-paper at their native size. The big CO2 digits are the condensed 3D 21 px bold font scaled 3x (fonts/scale_bdf.py):
+# 72 px tall, 42 px per digit. The BDF fonts have no arrows or symbols: those are the MDI icons below.
+font:
+  - file: "fonts/pixelfont_3d_condensed_21x11_bold_x3.bdf"
+    id: font_big
+    glyphs: "0123456789"
+  - file: "fonts/pixelfont_3d_extended_latin_13x7_semibold.bdf"
+    id: font_med
+    glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyzáàâäçéèêëíîïñóôöúùûüß"
+  - file: "fonts/pixelfont_3d_extended_latin_9x5_thin.bdf"
+    id: font_small
+    glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyzáàâäçéèêëíîïñóôöúùûüß"
+
+# Icons: Material Design Icons (Pictogrammers) as 1-bit PNGs, made by icons/make_icons.py (committed, no network needed to build).
+# BINARY images draw the white pixels of the PNG in the "on" colour (black on the e-paper).
+image:
+  - {file: "icons/trend-up.png",     id: icon_trend_up,     type: BINARY}    # mdi:arrow-top-right-bold-box-outline
+  - {file: "icons/trend-steady.png", id: icon_trend_steady, type: BINARY}    # mdi:arrow-right-bold-box-outline
+  - {file: "icons/trend-down.png",   id: icon_trend_down,   type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline
+  - {file: "icons/presence-yes.png", id: icon_present,      type: BINARY}    # mdi:motion-sensor
+  - {file: "icons/presence-no.png",  id: icon_absent,       type: BINARY}    # mdi:account-off-outline
+  - {file: "icons/link-nowifi.png",   id: icon_nowifi,       type: BINARY}    # mdi:wifi-off (32 px, right middle)
+  - {file: "icons/link-noha.png",     id: icon_noha,         type: BINARY}    # mdi:home-assistant with a slash (32 px, right middle)
+  - {file: "icons/temperature.png",   id: icon_temp,         type: BINARY}    # mdi:thermometer (24 px, in front of the temperature)
+  - {file: "icons/humidity.png",      id: icon_hum,          type: BINARY}    # mdi:water (24 px, in front of the humidity)
+  - {file: "icons/trend-up.png",      id: icon_temp_up,      type: BINARY}    # mdi:arrow-top-right-bold-box-outline (temp trend)
+  - {file: "icons/trend-steady.png",  id: icon_temp_steady,  type: BINARY}    # mdi:arrow-right-bold-box-outline (temp trend)
+  - {file: "icons/trend-down.png",    id: icon_temp_down,    type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline (temp trend)
+  - {file: "icons/trend-up.png",      id: icon_hum_up,       type: BINARY}    # mdi:arrow-top-right-bold-box-outline (hum trend)
+  - {file: "icons/trend-steady.png",  id: icon_hum_steady,   type: BINARY}    # mdi:arrow-right-bold-box-outline (hum trend)
+  - {file: "icons/trend-down.png",    id: icon_hum_down,     type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline (hum trend)
