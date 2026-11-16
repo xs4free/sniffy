@@ -8,12 +8,14 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install esphome
+      - name: Install the pinned ESPHome (esphome/requirements.txt)
+        run: pip install -r esphome/requirements.txt
+      - run: esphome version
       - name: Create dummy (non-secret) CI secrets
         working-directory: esphome
         run: |

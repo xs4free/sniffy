@@ -1,0 +1,22 @@
+# GitHub's own dependency updater. Opens pull requests (CI runs on each) when newer versions exist.
+# Not covered by Dependabot: the conda-forge FreeCAD pin, see .github/workflows/freecad-version-check.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: "ci" }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: pip
+    directory: /esphome
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: "esphome" }
+    labels: [dependencies, esphome]
+  - package-ecosystem: pip
+    directory: /hardware/tools
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: "tools" }
+    labels: [dependencies, hardware]
+    groups:
+      cad-tools: { patterns: ["*"] }

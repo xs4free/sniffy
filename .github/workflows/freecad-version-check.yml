@@ -1,0 +1,70 @@
+name: FreeCAD version check
+# Dependabot cannot watch conda packages, so this workflow does it: weekly it looks up the newest STABLE FreeCAD on conda-forge,
+# builds and checks the housing with it (reusing cad.yml) and then opens a pull request that bumps
+# hardware/freecad/freecad-version.txt (build passed) or an issue (build failed).
+# Repository setting needed: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      newer: ${{ steps.cmp.outputs.newer }}
+      latest: ${{ steps.cmp.outputs.latest }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cmp
+        run: |
+          pinned="$(tr -d '[:space:]' < hardware/freecad/freecad-version.txt)"
+          # stable releases only: X.Y.Z (conda-forge also carries release candidates and date-stamped development builds)
+          latest="$(curl -fsS https://api.anaconda.org/package/conda-forge/freecad \
+            | python3 -c "import json,re,sys; v=[x for x in json.load(sys.stdin)['versions'] if re.fullmatch(r'\d+\.\d+\.\d+',x) and int(x.split('.')[0])<100]; v.sort(key=lambda s: tuple(map(int,s.split('.')))); print(v[-1])")"
+          echo "pinned=$pinned latest=$latest"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          newest="$(printf '%s\n%s\n' "$pinned" "$latest" | sort -V | tail -1)"
+          if [ "$latest" != "$pinned" ] && [ "$newest" = "$latest" ]; then echo "newer=true" >> "$GITHUB_OUTPUT"; else echo "newer=false" >> "$GITHUB_OUTPUT"; fi
+
+  try:
+    needs: check
+    if: needs.check.outputs.newer == 'true'
+    uses: ./.github/workflows/cad.yml
+    with:
+      freecad_version: ${{ needs.check.outputs.latest }}
+
+  report:
+    needs: [check, try]
+    if: always() && needs.check.outputs.newer == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: ${{ needs.check.outputs.latest }}
+      RESULT: ${{ needs.try.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open a pull request (build passed) or an issue (build failed)
+        run: |
+          branch="chore/freecad-$V"
+          if [ "$RESULT" = "success" ]; then
+            if gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then echo "PR already open"; exit 0; fi
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -c "$branch"
+            echo "$V" > hardware/freecad/freecad-version.txt
+            git commit -am "chore: FreeCAD $V (conda-forge)"
+            git push origin "$branch"
+            gh pr create --head "$branch" --title "chore: FreeCAD $V (conda-forge)" \
+              --body "A newer stable FreeCAD is on conda-forge. The housing build, all model checks and the printability check **passed** with $V in the version-check run. Merge to pin it."
+          else
+            title="FreeCAD $V: housing build fails"
+            if gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then echo "issue already open"; exit 0; fi
+            gh issue create --title "$title" --body "The weekly version check built the housing with FreeCAD $V (conda-forge) and a build or model check failed (result: $RESULT). See the run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. The pin stays at $(cat hardware/freecad/freecad-version.txt)."
+          fi
