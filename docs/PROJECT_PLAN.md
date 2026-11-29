@@ -2,6 +2,8 @@
 
 Status: **planning / pre-v1**. Items marked ⚠️ are risks or unverified assumptions that need bring-up testing.
 
+> **TODO before ordering the v2 PCB: the paper test** (owner + assistant, planned together): print `hardware/pcb/sniffy-carrier/fab/sniffy-carrier-paper-test.pdf` at 100 % and check every module's pin order and orientation against it, then measure a real socket + module stack. See `docs/DECISIONS.md` O6 and `hardware/pcb/README.md`.
+
 ## 1. Goal
 An open-source, DIY-friendly, USB-C-powered room sensor (bedroom, living room, office) built on ESPHome.
 Primary use case: **decide if a room needs ventilation and automate a heat-recovery ventilation unit (WTW/HRV) via Home Assistant.**
