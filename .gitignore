@@ -15,3 +15,9 @@ hardware/pcb/**/*.lck
 hardware/pcb/**/fp-info-cache
 hardware/pcb/**/*.kicad_prl
 hardware/freecad/raw.log
+hardware/pcb/sniffy-carrier/route*.dsn
+hardware/pcb/sniffy-carrier/route*.ses
+hardware/pcb/sniffy-carrier/route-unrouted.kicad_pcb
+hardware/pcb/sniffy-carrier/drc.json
+hardware/freecad/raw_v2.log
+hardware/freecad/build_v2.log

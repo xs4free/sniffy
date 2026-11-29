@@ -59,6 +59,19 @@ jobs:
             echo "::error::a model check failed (see the lines above)"; exit 1
           fi
 
+      - name: Build the v2 housing around the carrier PCB and run its model checks (collisions, slide-in, plug and tilt, gaps)
+        working-directory: hardware/freecad
+        run: |
+          set -o pipefail
+          freecadcmd build_housing_v2.py > raw_v2.log 2>&1 || true
+          parts=$(tr '\r' '\n' < raw_v2.log | grep -o 'valid=True' | wc -l)
+          tr '\r' '\n' < raw_v2.log | sed -E 's/^.*\([0-9]+ %\)[[:space:]]*//' | grep -v -E '^\s*$' | tee build_v2.log
+          echo "valid parts: $parts"
+          if [ "$parts" -lt 2 ]; then echo "::error::expected 2 valid v2 parts, got $parts"; exit 1; fi
+          if grep -E 'valid=False|CHECK|BLOCKED|HITS|Traceback|Exception' build_v2.log; then
+            echo "::error::a v2 model check failed (see the lines above)"; exit 1
+          fi
+
       - name: Support-free printability check (layer by layer)
         run: python hardware/tools/check_printability.py
 
@@ -68,7 +81,9 @@ jobs:
           path: |
             hardware/stl/*.stl
             hardware/freecad/sniffy_housing.FCStd
+            hardware/freecad/sniffy_housing_v2.FCStd
             hardware/freecad/build.log
+            hardware/freecad/build_v2.log
           if-no-files-found: error
 
   release:

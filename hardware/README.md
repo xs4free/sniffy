@@ -6,6 +6,9 @@
 | `freecad/sniffy_housing.FCStd` | Generated FreeCAD document: assembled view + component mock-ups (`MOCK_*`) + `Parameters` sheet |
 | `stl/` | Generated print files, already in print orientation |
 
+| `freecad/build_housing_v2.py` | **Housing v2** around the carrier PCB (no dupont wires). Reads `pcb/sniffy-carrier/board_geometry.json`; reuses the v0.2 stand. See [`../docs/enclosure-v2.md`](../docs/enclosure-v2.md) |
+| `pcb/` | Carrier PCB (KiCad 10): schematic, layout, Freerouting, DRC, Gerber export. See [`pcb/README.md`](pcb/README.md) |
+
 ## Rebuild
 ```bash
 cd hardware/freecad
@@ -17,6 +20,14 @@ Edit the `P = dict(...)` block (e.g. after measuring your parts), re-run, re-pri
 
 > The `.FCStd` contains plain `Part::Feature` solids, not a feature tree. Change dimensions in the script, not in the GUI.
 > The `Parameters` sheet only documents the values used.
+
+### Housing v2 (around the carrier PCB)
+```bash
+cd hardware/freecad
+/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_housing_v2.py     # needs ../pcb/sniffy-carrier/board_geometry.json (run pcb/gen_pcb.py first if the PCB changed)
+```
+It writes `stl/sniffy2_front_shell.stl` and `stl/sniffy2_back_cover.stl` and prints the checks (interference, slide-in, plug/tilt, gaps). The stand, pivot pins, wall bracket and
+cable clip are the v0.2 ones (run `build_housing.py` once to create them). Images: `SNIFFY_PREVIEW_DIR=/tmp/prev2 freecadcmd build_housing_v2.py`, then `python3 tools/render_docs_v2.py /tmp/prev2`.
 
 ## Parts (v0.2, not printed yet) – all support-free
 | STL | Print orientation | Material | Notes |
