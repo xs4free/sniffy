@@ -19,3 +19,18 @@ Prices intentionally omitted. Links are search links – check current listings/
 | 1 | 5 V USB charger (e.g. IKEA Sjöss) | ≥1 A | | IKEA |
 | – | Filament ≈ 135 g: white PLA/PETG for shell/cover/divider, **PETG** for yoke, base and pins | | | |
 | – | Thin black barrier (tape/paper) behind module LEDs; foam tape for the cover blade tips; 4 felt feet | | | |
+
+## Carrier PCB version (v2, `hardware/pcb/`): bare board, everything through-hole
+Order the bare PCB (Gerbers only, no assembly). Parts to buy yourself, in addition to the modules above (SCD40, SHT40, BH1750, LD2410C, WeAct e-paper, ESP32-C3 SuperMini):
+| Qty | Part | Notes |
+|---|---|---|
+| 1 | 470 µF 10 V radial electrolytic, Ø6.3 mm, pitch 2.5 mm, ≤ 12 mm tall | C1, 3V3 bulk, **mind the polarity** (+ on the square pad) |
+| 1 | 220 µF 10 V radial electrolytic, Ø6.3 mm, pitch 2.5 mm, ≤ 12 mm tall | C2, 5 V bulk |
+| 3 | 100 nF 50 V ceramic, radial, pitch 2.5 mm (body ≈ 4 × 3 mm) | C3, C5, C6 |
+| 2 | 1×8 female header 2.54 mm, 8.5 mm tall | ESP32-C3 (J1, J2) |
+| 4 | female header 2.54 mm: 2 × 1×4 and 2 × 1×5 | SCD40 (J3), SHT40 (J9), BH1750 (J4), LD2410C (J5) |
+| 1 | 2×4 female header 2.54 mm | e-paper (J6) |
+| 1 | 1×4 male header 2.54 mm | J7, optional I²C expansion |
+| – | Male pin headers on the modules (ESP32: **component side**, plastic on the USB-C side) | all other modules as in v1 |
+| 1 | USB-A→C cable with a straight plug (≈ 12 × 6.5 mm overmould) | goes into the ESP32 through the side wall |
+Not fitted: R1, R2 (4.7 kΩ pull-ups, the breakouts have their own).

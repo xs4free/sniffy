@@ -36,29 +36,34 @@ PARTS = {
     # HLK-LD2410C. ASSUMED order TX, RX, OUT, GND, VCC(5 V): verify on the module/datasheet.
     "J5": ("Connector_Generic:Conn_01x05", "HLK-LD2410C", "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical",
            {1: "LD_TX", 2: "LD_RX", 3: None, 4: "GND", 5: "+5V"}, False, "ASSUMED order TX, RX, OUT, GND, VCC 5 V", ""),
-    # WeAct 2.13" e-paper: VERIFIED from the board silkscreen: BUSY, RES, D/C, CS, SCL(SCK), SDA(MOSI), GND, VCC.
-    "J6": ("Connector_Generic:Conn_01x08", "WeAct 2.13 e-paper (cable)", "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+    # WeAct 2.13" e-paper, plugged in with its own 2x4 header (pads 1..8, labelled on the board). VERIFIED from the owner's photo (round 72):
+    # pad number = pin of the white connector: 1 BUSY, 2 RES, 3 D/C, 4 CS, 5 SCL(SCK), 6 SDA(MOSI), 7 GND, 8 VCC.
+    # Odd pads form the row nearest the module's end edge (1 at the right, seen from the back); even pads the row behind it.
+    "J6": ("Connector_Generic:Conn_02x04_Odd_Even", "WeAct 2.13 e-paper (2x4 header)", "sniffy:PinSocket_2x04_P2.54mm_WeAct_EPD",
            {1: "EPD_BUSY", 2: "EPD_RST", 3: "EPD_DC", 4: "EPD_CS", 5: "EPD_SCK", 6: "EPD_MOSI", 7: "GND", 8: "+3V3"}, False,
-           "verified order BUSY, RES, D/C, CS, SCL, SDA, GND, VCC", ""),
+           "verified: pads 1..8 = BUSY, RES, D/C, CS, SCL, SDA, GND, VCC; mirrored on the carrier, see README", ""),
+    # SHT40 breakout (main temperature/humidity sensor, I2C 0x44). Silkscreen order from the owner's photo (docs/measurements.md): SDA, SCL, GND, VIN.
+    "J9": ("Connector_Generic:Conn_01x04", "SHT40 breakout", "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical",
+           {1: "SDA", 2: "SCL", 3: "GND", 4: "+3V3"}, False, "silkscreen order SDA, SCL, GND, VIN (3V3); on a thermally isolated strip", ""),
     # I2C expansion (Qwiic order) for an optional SHT40 / SGP41 later
     "J7": ("Connector_Generic:Conn_01x04", "I2C expansion", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
            {1: "GND", 2: "+3V3", 3: "SDA", 4: "SCL"}, False, "Qwiic order GND, 3V3, SDA, SCL", ""),
-    # SMD passives, assembled by JLCPCB (LCSC numbers checked against the JLCPCB parts index, high-stock parts).
-    # MLCC instead of electrolytics: X5R loses capacity under DC bias, hence 2 x 100 uF on 3V3.
-    "C1": ("Device:C", "100uF 6.3V X5R", "Capacitor_SMD:C_1206_3216Metric", {1: "+3V3", 2: "GND"}, False, "3V3 bulk (SCD40/e-paper/Wi-Fi peaks)", "C15008"),
-    "C4": ("Device:C", "100uF 6.3V X5R", "Capacitor_SMD:C_1206_3216Metric", {1: "+3V3", 2: "GND"}, False, "3V3 bulk, second", "C15008"),
-    "C2": ("Device:C", "22uF 25V X5R", "Capacitor_SMD:C_0805_2012Metric", {1: "+5V", 2: "GND"}, False, "5 V bulk at the radar", "C45783"),
-    "C3": ("Device:C", "100nF 50V X7R", "Capacitor_SMD:C_0603_1608Metric", {1: "+3V3", 2: "GND"}, False, "decoupling at the SCD40 (strip)", "C14663"),
-    "C5": ("Device:C", "100nF 50V X7R", "Capacitor_SMD:C_0603_1608Metric", {1: "+3V3", 2: "GND"}, False, "decoupling at the BH1750", "C14663"),
-    "C6": ("Device:C", "100nF 50V X7R", "Capacitor_SMD:C_0603_1608Metric", {1: "+3V3", 2: "GND"}, False, "decoupling at the display header", "C14663"),
-    "R1": ("Device:R", "4k7 1%", "Resistor_SMD:R_0603_1608Metric", {1: "+3V3", 2: "SDA"}, True,
-           "I2C pull-up, DNP (breakouts have their own)", "C23162"),
-    "R2": ("Device:R", "4k7 1%", "Resistor_SMD:R_0603_1608Metric", {1: "+3V3", 2: "SCL"}, True,
-           "I2C pull-up, DNP (breakouts have their own)", "C23162"),
+    # No SMD parts at all (round 75): the board is ordered bare and everything is hand-soldered, so PCBWay needs no assembly.
+    # Power comes in through the ESP32-C3 SuperMini's own USB-C (the cable leaves through the side wall): its 5V pin feeds +5V (LD2410C).
+    # Bulk caps: radial electrolytics standing on the FRONT face in free spots (like v1's 470 uF / 100-220 uF), soldered from the back.
+    "C1": ("Device:C_Polarized", "470uF 10V electrolytic", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "3V3 bulk (SCD40 / e-paper / Wi-Fi peaks), radial D6.3, + on the square pad", ""),
+    "C2": ("Device:C_Polarized", "220uF 10V electrolytic", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", {1: "+5V", 2: "GND"}, False, "5 V bulk for the radar, radial D6.3, + on the square pad", ""),
+    "C3": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the SCD40 (tongue)", ""),
+    "C5": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the BH1750", ""),
+    "C6": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the display header", ""),
+    "R1": ("Device:R", "4k7 axial (vertical)", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical", {1: "+3V3", 2: "SDA"}, True,
+           "I2C pull-up, DNP (breakouts have their own)", ""),
+    "R2": ("Device:R", "4k7 axial (vertical)", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical", {1: "+3V3", 2: "SCL"}, True,
+           "I2C pull-up, DNP (breakouts have their own)", ""),
 }
 # schematic position of every part (mm, on a 2.54 mm grid)
 POS = {"J1": (50.8, 60.96), "J2": (50.8, 106.68), "J3": (139.7, 40.64), "J4": (139.7, 76.2), "J5": (139.7, 111.76),
-       "J6": (139.7, 152.4), "J7": (215.9, 40.64), "C1": (193.04, 93.98), "C4": (223.52, 93.98), "C2": (254.0, 93.98),
+       "J6": (139.7, 152.4), "J9": (215.9, 76.2), "J7": (215.9, 40.64), "C1": (193.04, 93.98), "C2": (254.0, 93.98),
        "C3": (193.04, 124.46), "C5": (223.52, 124.46), "C6": (254.0, 124.46), "R1": (193.04, 152.4), "R2": (223.52, 152.4)}
 
 
@@ -156,7 +161,8 @@ def main():
             libs[lib_id] = lib_symbol(lib_id)
         sx, sy = POS[ref]
         pins = pins_of(libs[lib_id])
-        assert set(map(str, pinnets)) == set(pins), (ref, sorted(pins))
+        pinnets = {str(k): v for k, v in pinnets.items()}
+        assert set(pinnets) == set(pins), (ref, sorted(pins))
         is_conn = lib_id.startswith("Connector")
         body.append(
             '(symbol (lib_id "%s") (at %.2f %.2f 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp %s) (uuid "%s")\n'
@@ -172,11 +178,11 @@ def main():
                ref, sx + (0 if is_conn else 3.81), sy - (12.7 if is_conn else 1.27), eff(justify=None if is_conn else "left"),
                value, sx + (0 if is_conn else 3.81), sy + (13.97 if is_conn else 1.27), eff(justify=None if is_conn else "left"),
                fp, sx, sy, eff(hide=True), sx, sy, eff(hide=True), note.replace('"', "'"), sx, sy, eff(hide=True), lcsc, sx, sy, eff(hide=True),
-               "".join('  (pin "%s" (uuid "%s"))\n' % (n, U()) for n in sorted(pins, key=int)),
+               "".join('  (pin "%s" (uuid "%s"))\n' % (n, U()) for n in sorted(pins)),
                PROJ, root, ref))
         for num, (px, py, pa) in pins.items():
             ax, ay = round(sx + px, 2), round(sy - py, 2)              # symbol y-up -> schematic y-down
-            net = pinnets[int(num)]
+            net = pinnets[num]
             if net is None:
                 body.append('(no_connect (at %.2f %.2f) (uuid "%s"))' % (ax, ay, U()))
                 continue
@@ -192,9 +198,9 @@ def main():
 
     notes = ("Sniffy v2 carrier board - replaces the v1 dupont wiring and splitters.\\n"
              "ASSUMED pin orders (verify before ordering a PCB): ESP32-C3 SuperMini rows, SCD40 breakout, LD2410C header.\\n"
-             "VERIFIED from photos: BH1750 GY-302 (ADDR SDA SCL GND VCC), WeAct 2.13 e-paper (BUSY RES D/C CS SCL SDA GND VCC).\\n"
-             "Power: USB-C on the SuperMini; 5V -> LD2410C, 3V3 (SuperMini LDO) -> everything else. R1/R2 not fitted.\\n"
-             "SMD parts (C, R) assembled by JLCPCB (LCSC field); sockets/headers hand-soldered. J3 (SCD40) sits on a thermally isolated board strip.")
+             "VERIFIED from photos: BH1750 GY-302 (ADDR SDA SCL GND VCC), WeAct 2.13 e-paper 2x4 header (pads 1-8 = BUSY RES D/C CS SCL SDA GND VCC), SHT40 silkscreen (SDA SCL GND VIN).\\n"
+             "Power: the SuperMini's own USB-C; its 5V pin -> +5V (LD2410C); 3V3 (SuperMini LDO) -> everything else. R1/R2 not fitted.\\n"
+             "No SMD parts: order the bare board, solder everything by hand. J3 (SCD40) and J9 (SHT40) sit on thermally isolated board tongues.")
     body.append('(text "%s" (exclude_from_sim no) (at 25.4 177.8 0) %s (uuid "%s"))' % (notes, eff(justify="left bottom"), U()))
 
     sch = ('(kicad_sch (version 20250114) (generator "sniffy_gen_schematic") (generator_version "1.0") (uuid "%s") (paper "A4")\n'
@@ -203,7 +209,10 @@ def main():
            % (root, "\n".join(libs.values()), "\n".join(body)))
     open(os.path.join(OUT, PROJ + ".kicad_sch"), "w").write(sch)
     pro = {"meta": {"filename": PROJ + ".kicad_pro", "version": 3}, "schematic": {"legacy_lib_dir": "", "legacy_lib_list": []},
-           "sheets": [[root, "Root"]], "boards": [], "text_variables": {}}
+           "sheets": [[root, "Root"]], "boards": [], "text_variables": {},
+           "board": {"design_settings": {"rules": {"min_clearance": 0.2, "min_copper_edge_clearance": 0.3, "min_track_width": 0.2,
+                                                   "min_via_diameter": 0.6, "min_through_hole_diameter": 0.3, "min_via_annular_width": 0.13,
+                                                   "min_hole_to_hole": 0.25, "min_resolved_spokes": 1, "min_text_height": 0.8, "min_text_thickness": 0.12}}}}
     json.dump(pro, open(os.path.join(OUT, PROJ + ".kicad_pro"), "w"), indent=2)
     # intended connectivity for the checker
     intended = {ref: {str(k): v for k, v in p[3].items()} for ref, p in PARTS.items()}
