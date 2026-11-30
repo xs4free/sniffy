@@ -45,7 +45,7 @@ SLOT = 1.0
 # ESP32-C3 SuperMini, long edge horizontal, USB-C towards +x (the right wall), component side towards the PCB (its USB-C stays inside the case and the cable goes through the side wall)
 ESP_P1X, ESP_ZTOP, ESP_ZBOT = 41.2, 71.22, 55.98                    # pin 1 (USB end) x; z of the two header rows (15.24 apart)
 ANTENNA = (21.0, 58.0, 28.0, 69.0)                                  # copper keep-out under the SuperMini's PCB antenna (x0, z0, x1, z1)
-HOLES = [(-40.5, 8.0), (-6.0, 18.0), (42.5, 12.0), (42.0, 45.0)]   # 4 posts: lower left, lower middle, lower right, right middle                  # M2 mounting holes (free of every module outline)
+HOLES = [(-40.5, 8.0), (-6.0, 18.0), (42.5, 12.0), (42.0, 45.0)]   # 4 posts: lower left, lower middle, lower right, right middle
 
 # modules as housed (front view outlines, for the silkscreen): name -> (x0, z0, x1, z1)
 MODULES = {
@@ -54,12 +54,16 @@ MODULES = {
     "ESP32-C3 SuperMini": (21.04, 54.6, 43.56, 72.6),
 }
 
+# LD2410C header: the measurement is "pads 3.6 mm from the LEFT corner", so the first pin CENTRE is 3.6 + 1.27 mm in from the module's left edge
+RADAR_X0 = MODULES["LD2410C"][0]
+RADAR_P1X = RADAR_X0 + 3.6 + 1.27
+
 # socket positions: ref -> (x, z of pin 1, direction the pins continue: 'down' (-z), 'left' (-x))
 SOCKETS = {
     "J1": (ESP_P1X, ESP_ZTOP, "left"), "J2": (ESP_P1X, ESP_ZBOT, "left"),      # power row on TOP, GPIO row below; both read leftwards from the USB end (owner, round 77)
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
     "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
-    "J5": (-40.65, 69.8, "right"),        # LD2410C: header along the top edge, 3.6 mm from the LEFT corner (component side = this view); TX at the left end (order to verify)
+    "J5": (RADAR_P1X, 69.8, "right"),     # LD2410C: header along the top edge; pad edge 3.6 mm from the LEFT corner -> the TX pin centre is 4.87 mm in
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
     "J9": (-23.6, 12.8, "down"),          # SHT40
 }
