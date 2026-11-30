@@ -12,8 +12,8 @@ own header (J6); an I²C expansion header in Qwiic order (J7); bulk and decoupli
 
 | Ref | Part (all through-hole, standing on the front face, soldered from the back) | Why |
 |---|---|---|
-| C1 | 470 µF 10 V radial electrolytic, Ø8–10 (pitch 3.5), ≤ 12 mm tall, **+ on the square pad** | 3V3 bulk (a Ø16 × 17 mm cap does not fit) |
-| C2 | 220 µF 10 V radial electrolytic, Ø8–10 (pitch 3.5), ≤ 12 mm tall, + on the square pad | 5 V bulk at the radar (a Ø17 body does not fit next to C1) |
+| C1 | 470 µF 10 V radial electrolytic, Ø8 (pitch 3.5), ≤ 12 mm tall (Panasonic), **+ on the square pad** | 3V3 bulk (a Ø16 × 17 mm cap does not fit) |
+| C2 | 220 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), ≤ 12 mm tall (Panasonic), + on the square pad | 5 V bulk at the radar (a Ø17 body does not fit next to C1) |
 | C3, C5, C6 | 100 nF 50 V ceramic, radial, pitch 2.5 (Ø3.8 × 2.6 footprint, check the body of the one you buy) | decoupling at the SCD40 tongue, the BH1750 and the display socket |
 | R1, R2 | 4.7 kΩ axial, mounted vertically, **not fitted** | I²C pull-ups (the breakouts have their own) |
 | J1…J7, J9 | female 2.54 mm sockets (8.5 mm) as before; J7 is a male header | modules and expansion |
@@ -67,12 +67,12 @@ bottom; the SHT40 VIN, GND, SCL, SDA; the SCD40 SDA, SCL, VCC, GND; the ESP32's 
 both reading leftwards from the USB end. All socket pin orders in the schematic are now exactly that reading order, so the paper test and the silkscreen agree.
 If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOCKETS`.
 
-**Sockets and capacitors (round 77):**
-- The sockets are **9 mm** (you measured 9 mm; the KiCad footprint is the standard 8.5 mm one). The housing assumes 9 mm: with the 2.9 mm header the module PCB sits 11.9 mm in
-  front of the carrier. Any 8.5–9 mm socket works; the modules then sit 0.5 mm further or closer to the wall.
-- C1/C2 are **Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall** (footprint CP_Radial_D8.0mm_P3.50mm). **Your 470 µF (Ø16 × 17 mm) does not fit**: only 16 mm of depth is available in front of the
-  carrier, and the cap would stick through the front wall. Buy a Ø8–10 mm 470 µF (10 V, 3.5 or 5 mm pitch) or use a second 220 µF. Your 220 µF (Ø17 × 12.5 mm) fits in height but its
-  Ø17 body does not fit next to the other cap in the 21 mm gap, so a Ø8–10 mm body is needed there too.
+**Sockets and capacitors (rounds 77–78):**
+- Sockets: **8.5 mm** (spec sheet; the model uses 8.5 + 2.9 mm header → the module PCB sits 11.4 mm in front of the carrier). Any 8.5–9 mm socket works; a taller one only moves that module 0.5 mm closer to the wall.
+- C1 = **470 µF, Ø8 mm, pitch 3.5 mm, 11.5 mm tall** (CP_Radial_D8.0mm_P3.50mm), C2 = **220 µF, Ø6.3 mm, pitch 2.5 mm, 11.2 mm tall** (CP_Radial_D6.3mm_P2.50mm). Both are Panasonic-style radial caps and **fit**: 15.5 mm is available in front of the carrier, their tops end ≈ 4–4.5 mm behind the wall's inner face.
+  Bigger bodies do not fit: a Ø16 mm 470 µF is 17 mm tall and would poke through the front wall; a Ø17 mm 220 µF does not fit next to C1.
+- Headers to buy (all 2.54 mm, female unless stated): **2 × 1×8** (ESP32 J1/J2), **2 × 1×5** (BH1750 J4, LD2410C J5), **2 × 1×4 female** (SCD40 J3, SHT40 J9), **1 × 2×4** (e-paper J6) and **1 × 1×4 male** for the optional I²C expansion (J7). Nothing is "2 per sensor": the ESP32 needs two rows, every sensor one.
+  Separately, every module needs its own **male** header soldered on (they usually come with the breakout; the e-paper needs a 2×4 male, the ESP32 two 1×8 male).
 
 ## Direct-mount sensors instead of sockets? (decision pending, round 74; note: since round 75 the board has NO assembly at all, so this would bring it back)
 Question: which sensors could PCBWay solder onto the board instead of plugging in the breakouts? Short answer: **three of the four sensor chips can be placed by machine,

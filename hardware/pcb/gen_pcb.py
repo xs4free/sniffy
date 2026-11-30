@@ -45,7 +45,7 @@ SLOT = 1.0
 # ESP32-C3 SuperMini, long edge horizontal, USB-C towards +x (the right wall), component side towards the PCB (its USB-C stays inside the case and the cable goes through the side wall)
 ESP_P1X, ESP_ZTOP, ESP_ZBOT = 41.2, 71.22, 55.98                    # pin 1 (USB end) x; z of the two header rows (15.24 apart)
 ANTENNA = (21.0, 58.0, 28.0, 69.0)                                  # copper keep-out under the SuperMini's PCB antenna (x0, z0, x1, z1)
-HOLES = [(-40.5, 8.0), (42.5, 12.0), (42.0, 45.0)]   # wide triangle: lower-left, lower-right, and just above the display window                  # M2 mounting holes (free of every module outline)
+HOLES = [(-40.5, 8.0), (-6.0, 18.0), (42.5, 12.0), (42.0, 45.0)]   # 4 posts: lower left, lower middle, lower right, right middle                  # M2 mounting holes (free of every module outline)
 
 # modules as housed (front view outlines, for the silkscreen): name -> (x0, z0, x1, z1)
 MODULES = {
@@ -72,7 +72,7 @@ EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GN
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
 # THT parts, standing on the FRONT face in free spots, soldered from the back: ref -> (x, z of the pad midpoint, body diameter, height above the PCB)
 THT = {
-    "C1": (4.4, 66.0, 8.0, 11.5), "C2": (14.2, 66.0, 8.0, 11.5),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
+    "C1": (4.4, 66.0, 8.0, 11.5), "C2": (14.2, 66.0, 6.3, 11.2),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
     "C3": (10.2, 18.0, 5.0, 6.5), "C5": (-38.9, 26.0, 5.0, 6.5), "C6": (-38.9, 34.0, 5.0, 6.5),   # 100 nF radial ceramic (common D5 bodies at 2.5 mm pitch), C5/C6 in the left strip, clear of the pivot gusset (z 34.5..43.5)
     "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),                         # DNP I2C pull-ups
 }
@@ -335,7 +335,7 @@ def build():
             board.Add(c)
     text(pcbnew.Dwgs_User, "+ on square pad (C1, C2)", 0.0, 60.0, 0.9)
     text(pcbnew.B_SilkS, "Sniffy carrier v0.1 (Apache-2.0)", 20.0, 40.0, 1.2, 0, True)
-    text(pcbnew.B_SilkS, "Power: ESP32 USB-C", -6.0, 19.0, 1.0, 0, True)
+    text(pcbnew.B_SilkS, "Power: ESP32 USB-C", 28.0, 22.0, 0.9, 0, True)
 
     ls_cu = pcbnew.LSET()
     ls_cu.AddLayer(pcbnew.F_Cu)

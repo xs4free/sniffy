@@ -26,10 +26,10 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 | Item | y (mm) | Note |
 |---|---|---|
 | inner face of the front wall | 2.0 | wall 2.0 mm |
-| module PCB back face (fully seated) | 6.1 | = PCB front face − (socket **9.0** + male header body 2.9) |
-| PCB front face | 18.0 | `stack_d` 16.0 mm behind the wall |
-| PCB back face | 19.6 | 1.6 mm board |
-| cover posts end | 19.8 | 0.2 mm gap: the board floats 0.2 mm between shoulders and cover |
+| module PCB back face (fully seated) | 6.1 | = PCB front face − (socket **8.5** + male header body 2.9) |
+| PCB front face | 17.5 | `stack_d` 15.5 mm behind the wall |
+| PCB back face | 19.1 | 1.6 mm board |
+| cover posts end | 19.3 | 0.2 mm gap: the board floats 0.2 mm between shoulders and cover |
 | USB-C plug (11 × 7 mm, owner's cables) | 5.35 … 12.35 | centred on the SuperMini's USB-C (3.4 mm tall) on its component face |
 | USB-C notch in the right wall | 15 mm wide, from y 3.85 to the back edge | plug 11 + 2 × 2 mm margin, 1.5 mm in front of the plug |
 | cover inner face | 28.0 | cover plate 28 … 30 |
@@ -43,15 +43,22 @@ The script prints these as `GAP` lines. Wall-side surface of every module, with 
 | ESP32-C3 SuperMini | header tails and solder blobs 0.85 mm | fitted component side down: the flat side faces the wall, its USB-C is between the module and the PCB |
 | SCD40, SHT40 | PCB 2.5 mm | chips face the PCB, in the air that comes up through the bottom slits |
 
-**Socket height is the knob.** The model uses the **9 mm** sockets you measured (8.5 mm is the standard KiCad footprint). A taller socket moves that module *closer* to the wall
-(11 mm: −2 mm); `SOCK_OVERRIDE = {"LD2410C": 11.0}` re-computes the brackets and all checks. The radar profits most, the display must not go above ≈ 9.2 mm (glass would touch the wall).
+**Socket height is the knob.** The model uses **8.5 mm** sockets (the spec of the ones being ordered). A taller socket moves that module *closer* to the wall (11 mm: −2.5 mm);
+`SOCK_OVERRIDE = {"LD2410C": 11.0}` re-computes the brackets and all checks. The radar profits most; the display must not go above ≈ 9.2 mm (glass would touch the wall).
 `stack_d` can be reduced further as long as the ESP32's header tails keep ≥ 0.3 mm from the wall.
+
+**Radar distance to the front wall.** The module's antenna patches face the wall and sit **3.1 mm** behind it (4.3 mm to the outside through the 0.8 mm skin). At 24 GHz the wavelength is
+12.5 mm, so a few millimetres of air barely matter: the plastic must be thin, flat, uniform and metal-free, which it is. Moving the module closer (a 11 mm socket → 2.3 mm air) gains
+nothing measurable and risks a strong reflection right at the aperture plus a blind spot in the near field; more distance (10 mm) starts to cost range. So leave it.
+**The display is mounted "upside down"** (header end at −X) because that is how it was built; the firmware's `display_rotation` handles it in the driver, so it costs exactly nothing:
+the same number of pixels/bytes is sent per refresh, no extra RAM or CPU, and the e-paper's partial refresh behaves identically.
 
 **Bulk capacitors:** C1/C2 are through-hole Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall, in the forehead gap; their tops end 4.5 mm behind the wall's inner face. A 17 mm tall 470 µF would
 poke through the front wall (16 mm is all there is) – see `hardware/pcb/README.md` for what to buy.
 
-**Three mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole, at (−40.5, 8.0), (42.5, 12.0) and (42.0, 45.0)) carry the PCB. Three points define a plane, so the board cannot
-rock; they sit far apart (two on the right edge, one lower left). The cover's three posts clamp the board from behind with a 0.2 mm gap – that is what really holds it (no screws).
+**Four mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole, at (−40.5, 8.0), (−6.0, 18.0), (42.5, 12.0) and (42.0, 45.0)) carry the PCB. Three points already define a plane;
+the fourth (lower middle) stops the long bottom edge from flexing and keeps the clamp even. The cover's four posts clamp the board from behind with a 0.2 mm gap – that is what really
+holds it (no screws). The posts that are free of displays and modules are the only ones possible: the forehead strip and the display area are covered by modules.
 
 **Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
 the module, presses on the module's PCB back face and has two Ø2 pegs that go into the module's **two holes at its right end**. It is trapped between board and module and located by
@@ -70,7 +77,7 @@ Only the two left corner brackets of the ESP32 exist: the right ones would be in
 |---|---|---|---|
 | `sniffy2_front_shell` | front face down | white PLA/PETG | 39 g |
 | `sniffy2_back_cover` | outer face down | white PLA/PETG | 18 g |
-| `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g |
+| `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 
 Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 49 m).

@@ -52,7 +52,7 @@ PARTS = {
     # Power comes in through the ESP32-C3 SuperMini's own USB-C (the cable leaves through the side wall): its 5V pin feeds +5V (LD2410C).
     # Bulk caps: radial electrolytics standing on the FRONT face in free spots (like v1's 470 uF / 100-220 uF), soldered from the back.
     "C1": ("Device:C_Polarized", "470uF radial D8 P3.5", "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", {1: "+3V3", 2: "GND"}, False, "3V3 bulk (SCD40 / e-paper / Wi-Fi peaks), radial D8 (3.5 mm pitch), + on the square pad", ""),
-    "C2": ("Device:C_Polarized", "220uF radial D8 P3.5", "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", {1: "+5V", 2: "GND"}, False, "5 V bulk for the radar, radial D8 (3.5 mm pitch), + on the square pad", ""),
+    "C2": ("Device:C_Polarized", "220uF radial D6.3 P2.5", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", {1: "+5V", 2: "GND"}, False, "5 V bulk for the radar, radial D8 (3.5 mm pitch), + on the square pad", ""),
     "C3": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the SCD40 (tongue)", ""),
     "C5": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the BH1750", ""),
     "C6": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the display header", ""),

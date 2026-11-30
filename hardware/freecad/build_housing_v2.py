@@ -35,8 +35,8 @@ P = dict(
     # housing (outer size, walls, pivot and detents are identical to v0.2: the v0.2 stand fits)
     W=94.0, H=76.0, D=30.0, Ds=28.0, wall=2.4, t_front=2.0, t_back=2.0, R=6.0, edge_ch=1.0,
     # carrier PCB
-    stack_d=16.0,          # inner face of the front wall -> front face of the PCB (smaller = display, light sensor and radar closer to the wall)
-    socket_h=9.0, hdr_body=2.9,     # female socket body (owner measured 9 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
+    stack_d=15.5,          # inner face of the front wall -> front face of the PCB (smaller = display, light sensor and radar closer to the wall)
+    socket_h=8.5, hdr_body=2.9,     # female socket body (spec sheet: 8.5 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
     carrier_t=1.6,
     post_r=3.0, post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
