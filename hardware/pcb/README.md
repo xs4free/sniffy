@@ -50,10 +50,26 @@ download the `.dmg` from the release page, copy `freerouting.app` to `~/tools/fr
 Result: **DRC 0 violations, 0 unconnected; 78 pads match the pin map.** Positions of all modules come from `hardware/freecad/build_housing.py` (front view, x right, z up).
 
 ### Paper test (do this before ordering)
-Print `sniffy-carrier/fab/sniffy-carrier-paper-test.pdf` at **100 % / actual size** (A4). Every socket has its pin names next to it, pin 1 is the square pad.
-Hold each real module over its drawing, **header pins into the holes, pins pointing at the paper**, oriented as it will be fitted:
-The header must land on the holes with the module's own pin names matching the labels, and the module outline must fall in its drawn rectangle.
-Directions of the 1×N sockets (J3, J4, J5, J9: which end is pin 1) and the SuperMini's pin rows (J1/J2) are **not verified yet**; if one is wrong, flip it in `SOCKETS` / `PARTS` and re-run.
+Print `sniffy-carrier/fab/sniffy-carrier-paper-test.pdf` at **100 % / actual size** (A4). The drawing is the **FRONT side** of the board, and every part lives on that side
+(the back has only copper and solder joints), so there is nothing to flip. Lay a module over its drawing with its **pins pointing DOWN into the holes**; which face is up depends
+on the module (table below). Pin 1 of every socket is the square pad; every pad is labelled with its number and the module's pin name.
+
+| Module | Which face is up (towards you) |
+|---|---|
+| LD2410C, BH1750, e-paper | component side up (antenna / sensor chip / glass towards you) |
+| ESP32, SCD40, SHT40 | **plain side up** (component side towards the paper) |
+
+The header pins must land in the holes AND the module's pin names must match the labels. If a label does not match your module, tell me which one: the orders are parameters
+(`PARTS` / `SOCKETS`), one line to flip.
+
+**Round 76 fixes (from your photo):**
+- The LD2410C header was mirrored: I had put it 3.6 mm from the right corner; from the component side it is 3.6 mm from the **left** corner (TX at the left end of the row).
+  It now sits at x −40.7…−30.5, which also gives the BH1750 room next to it. **Verify on your module:** TX is the leftmost pin of its 5-pin row.
+- The bulk capacitors are now drawn with **Ø8 mm** bodies (footprint CP_Radial_D8.0 at 2.5 mm pitch), the ceramics with **Ø5 mm**. If your capacitors differ, give me the body
+  diameter AND the lead pitch (2.5 or 3.5 mm) and I will change the footprints.
+- The third mounting post moved to the lower-right corner (42.5, 12.0): it was blocking the two bulk caps.
+- **If the ESP32 pins still do not line up:** check that the printed board is exactly 88.4 mm wide (printer scaling), and measure on the module (a) pin 1 → pin 8 of one row,
+  centre to centre, and (b) the row-to-row distance. The design uses 17.78 mm and 15.24 mm (checked against a published SuperMini footprint). Tell me your two numbers.
 
 ## Direct-mount sensors instead of sockets? (decision pending, round 74; note: since round 75 the board has NO assembly at all, so this would bring it back)
 Question: which sensors could PCBWay solder onto the board instead of plugging in the breakouts? Short answer: **three of the four sensor chips can be placed by machine,
