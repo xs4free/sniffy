@@ -39,7 +39,7 @@ The script prints these as `GAP` lines. Wall-side surface of every module, with 
 |---|---|---|
 | **WeAct e-paper** | glass 1.0 mm behind the wall | window has a **45° bevel on the outside** (1.0 mm), so the 3 mm tunnel does not hide the edges when seen from the side |
 | **BH1750** | chip 1.6 mm | light tunnel = 2.0 wall + 1.6 = 3.6 mm to the Ø5 hole; the chip sees up to about ±48° |
-| **LD2410C** | antenna 3.1 mm | air gap to the 0.8 mm radar skin: **4.3 mm** (assumed to be fine, see "Verify") |
+| **LD2410C** | antenna 3.1 mm | air gap to the 0.8 mm radar skin: **4.3 mm**. The module sits fully on the PCB (left edge x = −43.3, board edge −43.7) with **1.3 mm** to the inner side wall, so its 22.0–22.6 mm width always fits |
 | ESP32-C3 SuperMini | header tails and solder blobs 0.85 mm | fitted component side down: the flat side faces the wall, its USB-C is between the module and the PCB |
 | SCD40, SHT40 | PCB 2.5 mm | chips face the PCB, in the air that comes up through the bottom slits |
 

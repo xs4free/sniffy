@@ -580,6 +580,9 @@ _bad = [a_ for a_, ok_ in _free if not ok_]
 report.append("TILT USB plug vs stand arm, angles -40..40: %s" % ("clear at every angle" if not _bad else "HITS the arm at %s deg <-- CHECK (the plug would limit the tilt)" % _bad))
 report.append("CLAMP carrier: shoulders at y=%.1f, cover posts end at y=%.2f (gap %.1f mm), pins reach y=%.1f (cover hole to %.1f)" % (carrier_y0, carrier_y1 + cover_post_gap, cover_post_gap, y_tip, y_tip + 1.0))
 # gaps between the module's wall-side surface and the front wall (inner face t_front)
+_BOARD_XL = GEO["limits"]["xl"]
+report.append("RADAR left clearance: module x=%.2f -> %.2f mm to the inner side wall (module is 22.0-22.6 wide); %s the board (edge x=%.1f)"
+              % (rd[0], rd[0] + inner_x, "on" if rd[0] > _BOARD_XL else "OVERHANGING", _BOARD_XL))
 _front = {"LD2410C": yb["LD2410C"] - radar_t, "BH1750": yb["BH1750"] - bh_t - bh_chip_h, "WeAct 2.13 e-paper": yb["WeAct 2.13 e-paper"] - disp_pcb_t - panel_t,
           "ESP32-C3 SuperMini": yb["ESP32-C3 SuperMini"] - esp_t - esp_blob, "SCD40": yb["SCD40"] - scd_t, "SHT40": yb["SHT40"] - sht_t}
 for n_, y_ in _front.items():

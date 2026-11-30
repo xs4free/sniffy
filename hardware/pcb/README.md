@@ -62,7 +62,7 @@ on the module (table below). Pin 1 of every socket is the square pad; every pad 
 The header pins must land in the holes AND the module's pin names must match the labels. If a label does not match your module, tell me which one: the orders are parameters
 (`PARTS` / `SOCKETS`), one line to flip.
 
-**Checked on your modules (rounds 76–77):** the LD2410C header is 3.6 mm from the LEFT corner measured to the **pad edge** (TX left) – confirmed, so the TX pin centre is 4.87 mm from the module's left edge (x = −39.38); the BH1750 reads VCC, GND, SCL, SDA, ADDR top to
+**Checked on your modules (rounds 76–77):** the LD2410C header is 3.6 mm from the LEFT corner measured to the **pad edge** (TX left) – confirmed, so the TX pin centre is 4.87 mm from the module's left edge (x = −38.43, because the whole module moved 0.95 mm right so it no longer overhangs the board); the BH1750 reads VCC, GND, SCL, SDA, ADDR top to
 bottom; the SHT40 VIN, GND, SCL, SDA; the SCD40 SDA, SCL, VCC, GND; the ESP32's power row (5V, GND, 3V3, 4, 3, 2, 1, 0) is the TOP row and the GPIO row (5…21) the bottom one,
 both reading leftwards from the USB end. All socket pin orders in the schematic are now exactly that reading order, so the paper test and the silkscreen agree.
 If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOCKETS`.
