@@ -45,7 +45,7 @@ SLOT = 1.0
 # ESP32-C3 SuperMini, long edge horizontal, USB-C towards +x (the right wall), component side towards the PCB (its USB-C stays inside the case and the cable goes through the side wall)
 ESP_P1X, ESP_ZTOP, ESP_ZBOT = 41.2, 71.22, 55.98                    # pin 1 (USB end) x; z of the two header rows (15.24 apart)
 ANTENNA = (21.0, 58.0, 28.0, 69.0)                                  # copper keep-out under the SuperMini's PCB antenna (x0, z0, x1, z1)
-HOLES = [(42.5, 12.0), (-40.5, 8.0), (41.2, 19.0)]   # third post in the free lower-right corner (clear of the display module and the forehead gap)                  # M2 mounting holes (free of every module outline)
+HOLES = [(-40.5, 8.0), (42.5, 12.0), (42.0, 45.0)]   # wide triangle: lower-left, lower-right, and just above the display window                  # M2 mounting holes (free of every module outline)
 
 # modules as housed (front view outlines, for the silkscreen): name -> (x0, z0, x1, z1)
 MODULES = {
@@ -56,7 +56,7 @@ MODULES = {
 
 # socket positions: ref -> (x, z of pin 1, direction the pins continue: 'down' (-z), 'left' (-x))
 SOCKETS = {
-    "J1": (ESP_P1X, ESP_ZBOT, "left"), "J2": (ESP_P1X, ESP_ZTOP, "left"),      # SuperMini fitted component side DOWN (towards the PCB): seen from the front J1 is the bottom row
+    "J1": (ESP_P1X, ESP_ZTOP, "left"), "J2": (ESP_P1X, ESP_ZBOT, "left"),      # power row on TOP, GPIO row below; both read leftwards from the USB end (owner, round 77)
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
     "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
     "J5": (-40.65, 69.8, "right"),        # LD2410C: header along the top edge, 3.6 mm from the LEFT corner (component side = this view); TX at the left end (order to verify)
@@ -65,14 +65,14 @@ SOCKETS = {
 }
 PIN_LABELS = {                            # the modules' own pin names (documentation layer only: for the 1:1 paper test)
     "J1": ["5V", "GND", "3V3", "4", "3", "2", "1", "0"], "J2": ["5", "6", "7", "8", "9", "10", "20", "21"],
-    "J3": ["VCC", "GND", "SCL", "SDA"], "J4": ["ADDR", "SDA", "SCL", "GND", "VCC"], "J5": ["TX", "RX", "OUT", "GND", "VCC"],
-    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["SDA", "SCL", "GND", "VIN"],
+    "J3": ["SDA", "SCL", "VCC", "GND"], "J4": ["VCC", "GND", "SCL", "SDA", "ADDR"], "J5": ["TX", "RX", "OUT", "GND", "VCC"],
+    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"],
 }
 EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GND", 8: "VCC"}   # by the module's pad number
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
 # THT parts, standing on the FRONT face in free spots, soldered from the back: ref -> (x, z of the pad midpoint, body diameter, height above the PCB)
 THT = {
-    "C1": (4.7, 66.0, 8.0, 12.0), "C2": (15.3, 66.0, 8.0, 12.0),   # in the forehead gap between BH1750 and ESP32                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
+    "C1": (4.4, 66.0, 8.0, 11.5), "C2": (14.2, 66.0, 8.0, 11.5),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
     "C3": (10.2, 18.0, 5.0, 6.5), "C5": (-38.9, 26.0, 5.0, 6.5), "C6": (-38.9, 34.0, 5.0, 6.5),   # 100 nF radial ceramic (common D5 bodies at 2.5 mm pitch), C5/C6 in the left strip, clear of the pivot gusset (z 34.5..43.5)
     "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),                         # DNP I2C pull-ups
 }
@@ -307,7 +307,7 @@ def build():
         for i, nm in enumerate(names):
             if d == "down":
                 label("%d %s" % (i + 1, nm), x + 2.0, z - 2.54 * i)
-            elif d == "left":                               # row towards -x, labels between the two ESP rows / below the radar row
+            elif d == "left":                               # row towards -x, labels in the gap between the two ESP rows
                 dz = -3.2 if ref == "J2" else 3.2
                 label("%d %s" % (i + 1, nm), x - 2.54 * i, z + dz, 90, "C")
             else:                                           # row towards +x: labels above the row (J5, clear of the module)
@@ -366,6 +366,17 @@ def build():
     keepout(XL - 1, ZT - e, XR + 1, ZT + 1, True)
     keepout(XL - 1, ZB - 1, XR + 1, ZB + e, True)
     return board
+
+
+def widen(board, min_w=0.2):
+    """Freerouting may squeeze a track below the board's minimum width to get through a gap: bring it back up (DRC verifies the clearance)."""
+    n = 0
+    for t in board.GetTracks():
+        if t.GetClass() != "PCB_VIA" and t.GetWidth() < mm(min_w) - 1:
+            t.SetWidth(mm(min_w))
+            n += 1
+    if n:
+        print("  widened %d track(s) to %.2f mm" % (n, min_w))
 
 
 def add_gnd(board):
@@ -468,6 +479,7 @@ def main():
     board = build()
     pcb = os.path.join(OUT, PROJ + ".kicad_pcb")
     route(board, os.path.join(OUT, "route"))
+    widen(board)
     add_gnd(board)
     fill(board)
     pcbnew.SaveBoard(pcb, board)

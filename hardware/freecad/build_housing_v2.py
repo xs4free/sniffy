@@ -35,8 +35,8 @@ P = dict(
     # housing (outer size, walls, pivot and detents are identical to v0.2: the v0.2 stand fits)
     W=94.0, H=76.0, D=30.0, Ds=28.0, wall=2.4, t_front=2.0, t_back=2.0, R=6.0, edge_ch=1.0,
     # carrier PCB
-    stack_d=15.5,          # inner face of the front wall -> front face of the PCB (smaller = display, light sensor and radar closer to the wall)
-    socket_h=8.5, hdr_body=2.9,     # female socket body, male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
+    stack_d=16.0,          # inner face of the front wall -> front face of the PCB (smaller = display, light sensor and radar closer to the wall)
+    socket_h=9.0, hdr_body=2.9,     # female socket body (owner measured 9 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
     carrier_t=1.6,
     post_r=3.0, post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
@@ -48,7 +48,10 @@ P = dict(
     scd_t=1.6, scd_chip=10.1, scd_chip_h=6.5, scd_chip_u=15.6, sht_t=1.6,
     brk_clear=0.25, brk_leg=4.0, brk_t=1.0, brk_over=1.0,        # corner brackets around every module (they only locate in x/z)
     # the cable plugs into the SuperMini's own USB-C (right end of the board) and leaves through the side wall
-    plug_w=12.4, plug_t=6.5, plug_len=25.0, plug_clear=0.3,    # plug overmould (ASSUMED, typical 12 x 6.5)
+    # USB-C plug overmould: 11 mm wide and 7 mm thick (owner measured two cables: 11 x 6 and 11 x 7). The notch gets a generous margin so
+    # any of them fits without touching the wall.
+    plug_w=11.0, plug_t=7.0, plug_len=25.0,
+    notch_w_margin=2.0, notch_front_margin=1.5,     # notch: plug width + 2 x 2 mm in z, front edge 1.5 mm in front of the plug's front face
     # engraved name + peeking dog (identical to v0.2)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,
     logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=12.0,
@@ -182,8 +185,10 @@ bh_hole_x = bh[2] - bh_sensor_u                    # the light sensor chip sits 
 frame_zc = (dp[1] + dp[3]) / 2
 win_hw, win_hh = frame_w / 2 - win_inset, frame_h / 2 - win_inset
 jz, jx = GEO["esp_usb"]["z"], GEO["esp_usb"]["x_mouth"]   # the SuperMini's USB-C: centre height and mouth position
-plug_y0 = y_back("ESP32-C3 SuperMini") + esp_top / 2 - plug_t / 2      # the connector is centred esp_top/2 above the board's component face (which faces the PCB)
-plug_y1 = plug_y0 + plug_t
+# the SuperMini's USB-C stands on its component face (which faces the PCB): the connector is esp_top tall, so the plug is centred esp_t + esp_top/2 behind the module PCB's back face
+plug_c = y_back("ESP32-C3 SuperMini") + esp_t + esp_top / 2
+plug_y0 = plug_c - plug_t / 2
+plug_y1 = plug_c + plug_t / 2
 snap_top_x, snap_bot_x = tuple(snap_top_x), tuple(snap_bot_x)
 DET_ANGLES = [a_ for a_ in range(-int(det_range), int(det_range) + 1, int(det_step))]
 
@@ -229,7 +234,7 @@ cuts.append(box(radar_x - radar_recess_w / 2, radar_x + radar_recess_w / 2, rada
 # light window: a real through hole over the BH1750 chip
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
 # USB-C plug opening in the right side wall, open to the back edge (no roof to bridge). The plug sits ABOVE the stand's pivot, so it never meets the stand arm; it passes behind the front wall (y > 4)
-cuts.append(box(inner_x - 4.0, W / 2 + 0.1, plug_y0 - plug_clear, Ds + 0.1, jz - plug_w / 2 - plug_clear, jz + plug_w / 2 + plug_clear))   # also takes the rounded cavity corner out of the plug's way
+cuts.append(box(inner_x - 4.0, W / 2 + 0.1, plug_y0 - notch_front_margin, Ds + 0.1, jz - plug_w / 2 - notch_w_margin, jz + plug_w / 2 + notch_w_margin))   # also takes the rounded cavity corner out of the plug's way
 # vents (front-to-back slits). Front cavity (between the front wall and the PCB): intake at the bottom, outlet at the top.
 def slot_columns(x0, x1):
     n = int((x1 - x0 + (slot_pitch - slot)) / slot_pitch)
@@ -469,6 +474,18 @@ cover = fuse_all(cover, cover_posts)
 
 
 
+# ----------------------------------------------------------------------------- DISPLAY SUPPORT (separate printed part)
+# The e-paper hangs on its 2x4 socket at one end only; pressing the other end would flex it. A small printed wall stands on the carrier PCB and
+# pegs into the two mounting holes at the module's right end (assumed O3 holes, 66 x 24 mm apart, so u = 69 mm from the header end -> x = 35.8).
+_sup_x = 35.8                     # x of the module's right-end holes (from board_geometry: module x 0 + 69 mm)
+_sup_z = [24.75, 48.75]           # z of those holes (v = 3 and v = 27 mm from the module's top edge)
+_ymod = y_back("WeAct 2.13 e-paper")            # module PCB back face (the support presses on it)
+_sup_t, _sup_peg_l = 2.5, 1.6                   # wall thickness in x, peg length into the module
+disp_support = box(_sup_x - _sup_t / 2, _sup_x + _sup_t / 2, _ymod, carrier_y0,
+                   min(_sup_z) - 1.75, max(_sup_z) + 1.25)      # stays between the display pocket's corner brackets
+for _z in _sup_z:                               # pegs into the module's two right-end holes (locate it in x and z)
+    disp_support = disp_support.fuse(cyl_y(_sup_x, _z, 1.0, _ymod - _sup_peg_l, _ymod + 0.1))
+
 # ----------------------------------------------------------------------------- MOCK-UPS (fit checks; simplified stand-ins)
 def dedupe(pts):
     out = []
@@ -524,6 +541,7 @@ _tht = []
 for t_ in GEO["tht"]:
     _tht.append(cyl_y(t_["x"], t_["z"], t_["d"] / 2, carrier_y0 - t_["h"], carrier_y0))
 mock["tht_parts"] = Part.makeCompound(_tht)
+mock["disp_support"] = disp_support
 plug = box(jx, jx + plug_len, plug_y0, plug_y1, jz - plug_w / 2, jz + plug_w / 2)
 assembly = Part.makeCompound([v_ for k_, v_ in mock.items()])
 
@@ -543,7 +561,11 @@ report.append("INTERFERENCE USB-C plug (%.1f x %.1f, %.0f mm out of the PCB edge
 _rmin = math.hypot(plug_y0 - pivot_y, (jz - plug_w / 2) - pivot_z)
 report.append("PLUG nearest point is %.1f mm from the pivot axis (the stand arm's round end has r=%.0f, its strap lies below the pivot, the plug above it): %s" % (_rmin, arm_w / 2,
               "OK" if _rmin > arm_w / 2 + 1.0 and (jz - plug_w / 2) > pivot_z else "<-- CHECK"))
+report.append("DISPLAY SUPPORT: wall %.1f x %.1f x %.1f mm at x %.1f, pegs into the module holes at z %s (assumed O3, from the module's u=69/v=3 and v=27), pins into the carrier"
+              % (_sup_t, carrier_y0 - _ymod, max(_sup_z) - min(_sup_z) + 8.0, _sup_x, _sup_z))
 report.append("PLUG y %.2f .. %.2f at z %.1f (centred on the SuperMini's USB-C, behind the front wall)" % (plug_y0, plug_y1, jz))
+report.append("USB-C NOTCH in the right wall: %.1f mm wide (plug %.0f + 2 x %.1f), from y %.2f to the back edge (plug front face at y %.2f); %.2f mm of side wall stays at the front"
+              % (plug_w + 2 * notch_w_margin, plug_w, notch_w_margin, plug_y0 - notch_front_margin, plug_y0, plug_y0 - notch_front_margin))
 # tilt: the plug turns with the body about the pivot and must not hit the (v0.2) stand arm. Body frame -> stand frame: z + 5 (gap_bottom); arm: y 2..18 at x 46..49.2
 _gap_b, _arm_in, _arm_t = 5.0, W / 2 - arm_preload, 3.2
 _pz = _gap_b + pivot_z
@@ -618,9 +640,19 @@ def export(name, shape, rot, shift):
 
 export("sniffy2_front_shell", shell, 90, (0, 0, 0))          # front face down (as v0.2)
 export("sniffy2_back_cover", cover, -90, (0, 0, D))          # outer face down
+_sp = disp_support.copy()
+_sp.rotate(V(0, 0, 0), V(1, 0, 0), -90)                      # y up, carrier side on the bed: the pegs at the module end point up
+_b = _sp.BoundBox
+export("sniffy2_disp_support", _sp, 0, (-(_b.XMin + _b.XMax) / 2, -_b.YMin, -_b.ZMin))
 for n_, s_ in (("shell", shell), ("cover", cover)):
     report.append("PART %s valid=%s volume %.0f mm3 (%.0f g PLA)" % (n_, s_.isValid(), s_.Volume, s_.Volume * 1.24e-3))
 # geometry the doc renderer needs (hardware/tools/render_docs_v2.py), body frame, mm
+_hcfg = dict(stack_d=stack_d, socket_h=socket_h, hdr_body=hdr_body, carrier_t=carrier_t, t_front=t_front, D=D, Ds=Ds,
+             pcb_t=disp_pcb_t, panel_t=panel_t, radar_t=radar_t, bh_t=bh_t, bh_chip_h=bh_chip_h, esp_t=esp_t, esp_top=esp_top, esp_blob=esp_blob,
+             scd_t=scd_t, sht_t=sht_t, radar_skin=radar_skin, win_bevel=win_bevel, plug_w=plug_w, plug_t=plug_t,
+             modules={n: {"z0": v[1], "z1": v[3], "y_back": y_back(n), "y_front": _front[n]} for n, v in MOD.items()},
+             tht=[{"ref": t_["ref"], "z": t_["z"], "d": t_["d"], "h": t_["h"], "x": t_["x"]} for t_ in GEO["tht"]])
+json.dump(_hcfg, open(os.path.join(here, "heights_v2.json"), "w"), indent=1)
 json.dump({
     "display_active": {"x0": -frame_w / 2, "x1": frame_w / 2, "z0": frame_zc - frame_h / 2, "z1": frame_zc + frame_h / 2, "y": _front["WeAct 2.13 e-paper"]},
     "D": D, "body_lift": 5.0, "yoke_back_y": pivot_y + arm_w / 2, "base_shift": 5 + 6.0, "pivot_z": pivot_z,

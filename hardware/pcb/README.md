@@ -12,8 +12,8 @@ own header (J6); an I²C expansion header in Qwiic order (J7); bulk and decoupli
 
 | Ref | Part (all through-hole, standing on the front face, soldered from the back) | Why |
 |---|---|---|
-| C1 | 470 µF 10 V radial electrolytic, Ø8 (pitch 2.5), **+ on the square pad** | 3V3 bulk (the v1 part; body Ø8 assumed – check your part) |
-| C2 | 220 µF 10 V radial electrolytic, Ø8 (pitch 2.5), + on the square pad | 5 V bulk at the radar (v1: 100–220 µF; body Ø8 assumed) |
+| C1 | 470 µF 10 V radial electrolytic, Ø8–10 (pitch 3.5), ≤ 12 mm tall, **+ on the square pad** | 3V3 bulk (a Ø16 × 17 mm cap does not fit) |
+| C2 | 220 µF 10 V radial electrolytic, Ø8–10 (pitch 3.5), ≤ 12 mm tall, + on the square pad | 5 V bulk at the radar (a Ø17 body does not fit next to C1) |
 | C3, C5, C6 | 100 nF 50 V ceramic, radial, pitch 2.5 (Ø3.8 × 2.6 footprint, check the body of the one you buy) | decoupling at the SCD40 tongue, the BH1750 and the display socket |
 | R1, R2 | 4.7 kΩ axial, mounted vertically, **not fitted** | I²C pull-ups (the breakouts have their own) |
 | J1…J7, J9 | female 2.54 mm sockets (8.5 mm) as before; J7 is a male header | modules and expansion |
@@ -62,14 +62,17 @@ on the module (table below). Pin 1 of every socket is the square pad; every pad 
 The header pins must land in the holes AND the module's pin names must match the labels. If a label does not match your module, tell me which one: the orders are parameters
 (`PARTS` / `SOCKETS`), one line to flip.
 
-**Round 76 fixes (from your photo):**
-- The LD2410C header was mirrored: I had put it 3.6 mm from the right corner; from the component side it is 3.6 mm from the **left** corner (TX at the left end of the row).
-  It now sits at x −40.7…−30.5, which also gives the BH1750 room next to it. **Verify on your module:** TX is the leftmost pin of its 5-pin row.
-- The bulk capacitors are now drawn with **Ø8 mm** bodies (footprint CP_Radial_D8.0 at 2.5 mm pitch), the ceramics with **Ø5 mm**. If your capacitors differ, give me the body
-  diameter AND the lead pitch (2.5 or 3.5 mm) and I will change the footprints.
-- The third mounting post moved to the lower-right corner (42.5, 12.0): it was blocking the two bulk caps.
-- **If the ESP32 pins still do not line up:** check that the printed board is exactly 88.4 mm wide (printer scaling), and measure on the module (a) pin 1 → pin 8 of one row,
-  centre to centre, and (b) the row-to-row distance. The design uses 17.78 mm and 15.24 mm (checked against a published SuperMini footprint). Tell me your two numbers.
+**Checked on your modules (rounds 76–77):** the LD2410C header is 3.6 mm from the LEFT corner (TX left) – confirmed; the BH1750 reads VCC, GND, SCL, SDA, ADDR top to
+bottom; the SHT40 VIN, GND, SCL, SDA; the SCD40 SDA, SCL, VCC, GND; the ESP32's power row (5V, GND, 3V3, 4, 3, 2, 1, 0) is the TOP row and the GPIO row (5…21) the bottom one,
+both reading leftwards from the USB end. All socket pin orders in the schematic are now exactly that reading order, so the paper test and the silkscreen agree.
+If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOCKETS`.
+
+**Sockets and capacitors (round 77):**
+- The sockets are **9 mm** (you measured 9 mm; the KiCad footprint is the standard 8.5 mm one). The housing assumes 9 mm: with the 2.9 mm header the module PCB sits 11.9 mm in
+  front of the carrier. Any 8.5–9 mm socket works; the modules then sit 0.5 mm further or closer to the wall.
+- C1/C2 are **Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall** (footprint CP_Radial_D8.0mm_P3.50mm). **Your 470 µF (Ø16 × 17 mm) does not fit**: only 16 mm of depth is available in front of the
+  carrier, and the cap would stick through the front wall. Buy a Ø8–10 mm 470 µF (10 V, 3.5 or 5 mm pitch) or use a second 220 µF. Your 220 µF (Ø17 × 12.5 mm) fits in height but its
+  Ø17 body does not fit next to the other cap in the 21 mm gap, so a Ø8–10 mm body is needed there too.
 
 ## Direct-mount sensors instead of sockets? (decision pending, round 74; note: since round 75 the board has NO assembly at all, so this would bring it back)
 Question: which sensors could PCBWay solder onto the board instead of plugging in the breakouts? Short answer: **three of the four sensor chips can be placed by machine,

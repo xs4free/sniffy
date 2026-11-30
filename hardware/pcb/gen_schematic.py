@@ -29,10 +29,10 @@ PARTS = {
            "pins GPIO5, GPIO6, GPIO7, GPIO8 (LED/strap), GPIO9 (BOOT), GPIO10, GPIO20 (RX), GPIO21 (TX)", ""),
     # SCD40 breakout. ASSUMED order VCC, GND, SCL, SDA (differs between breakouts!)
     "J3": ("Connector_Generic:Conn_01x04", "SCD40 breakout", "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical",
-           {1: "+3V3", 2: "GND", 3: "SCL", 4: "SDA"}, False, "ASSUMED order VCC, GND, SCL, SDA", ""),
+           {1: "SDA", 2: "SCL", 3: "+3V3", 4: "GND"}, False, "silkscreen read top to bottom on the paper: SDA, SCL, VCC, GND (owner, round 77)", ""),
     # BH1750 GY-302: VERIFIED from the owner's photo: ADDR, SDA, SCL, GND, VCC. ADDR open = 0x23.
     "J4": ("Connector_Generic:Conn_01x05", "BH1750 GY-302", "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical",
-           {1: None, 2: "SDA", 3: "SCL", 4: "GND", 5: "+3V3"}, False, "verified order ADDR, SDA, SCL, GND, VCC", ""),
+           {1: "+3V3", 2: "GND", 3: "SCL", 4: "SDA", 5: None}, False, "silkscreen read top to bottom on the paper: VCC, GND, SCL, SDA, ADDR (owner, round 77)", ""),
     # HLK-LD2410C. ASSUMED order TX, RX, OUT, GND, VCC(5 V): verify on the module/datasheet.
     "J5": ("Connector_Generic:Conn_01x05", "HLK-LD2410C", "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical",
            {1: "LD_TX", 2: "LD_RX", 3: None, 4: "GND", 5: "+5V"}, False, "ASSUMED order TX, RX, OUT, GND, VCC 5 V", ""),
@@ -44,15 +44,15 @@ PARTS = {
            "verified: pads 1..8 = BUSY, RES, D/C, CS, SCL, SDA, GND, VCC; mirrored on the carrier, see README", ""),
     # SHT40 breakout (main temperature/humidity sensor, I2C 0x44). Silkscreen order from the owner's photo (docs/measurements.md): SDA, SCL, GND, VIN.
     "J9": ("Connector_Generic:Conn_01x04", "SHT40 breakout", "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical",
-           {1: "SDA", 2: "SCL", 3: "GND", 4: "+3V3"}, False, "silkscreen order SDA, SCL, GND, VIN (3V3); on a thermally isolated strip", ""),
+           {1: "+3V3", 2: "GND", 3: "SCL", 4: "SDA"}, False, "silkscreen read top to bottom on the paper: VIN, GND, SCL, SDA; on a thermally isolated strip", ""),
     # I2C expansion (Qwiic order) for an optional SHT40 / SGP41 later
     "J7": ("Connector_Generic:Conn_01x04", "I2C expansion", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
            {1: "GND", 2: "+3V3", 3: "SDA", 4: "SCL"}, False, "Qwiic order GND, 3V3, SDA, SCL", ""),
     # No SMD parts at all (round 75): the board is ordered bare and everything is hand-soldered, so PCBWay needs no assembly.
     # Power comes in through the ESP32-C3 SuperMini's own USB-C (the cable leaves through the side wall): its 5V pin feeds +5V (LD2410C).
     # Bulk caps: radial electrolytics standing on the FRONT face in free spots (like v1's 470 uF / 100-220 uF), soldered from the back.
-    "C1": ("Device:C_Polarized", "470uF 10V electrolytic", "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "3V3 bulk (SCD40 / e-paper / Wi-Fi peaks), radial D6.3, + on the square pad", ""),
-    "C2": ("Device:C_Polarized", "220uF 10V electrolytic", "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm", {1: "+5V", 2: "GND"}, False, "5 V bulk for the radar, radial D6.3, + on the square pad", ""),
+    "C1": ("Device:C_Polarized", "470uF radial D8 P3.5", "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", {1: "+3V3", 2: "GND"}, False, "3V3 bulk (SCD40 / e-paper / Wi-Fi peaks), radial D8 (3.5 mm pitch), + on the square pad", ""),
+    "C2": ("Device:C_Polarized", "220uF radial D8 P3.5", "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", {1: "+5V", 2: "GND"}, False, "5 V bulk for the radar, radial D8 (3.5 mm pitch), + on the square pad", ""),
     "C3": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the SCD40 (tongue)", ""),
     "C5": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the BH1750", ""),
     "C6": ("Device:C", "100nF 50V ceramic radial", "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm", {1: "+3V3", 2: "GND"}, False, "decoupling at the display header", ""),
