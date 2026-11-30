@@ -12,8 +12,8 @@ own header (J6); an I²C expansion header in Qwiic order (J7); bulk and decoupli
 
 | Ref | Part (all through-hole, standing on the front face, soldered from the back) | Why |
 |---|---|---|
-| C1 | 470 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), **+ on the square pad** | 3V3 bulk (the v1 part) |
-| C2 | 220 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), + on the square pad | 5 V bulk at the radar (v1: 100–220 µF) |
+| C1 | 470 µF 10 V radial electrolytic, Ø8 (pitch 2.5), **+ on the square pad** | 3V3 bulk (the v1 part; body Ø8 assumed – check your part) |
+| C2 | 220 µF 10 V radial electrolytic, Ø8 (pitch 2.5), + on the square pad | 5 V bulk at the radar (v1: 100–220 µF; body Ø8 assumed) |
 | C3, C5, C6 | 100 nF 50 V ceramic, radial, pitch 2.5 (Ø3.8 × 2.6 footprint, check the body of the one you buy) | decoupling at the SCD40 tongue, the BH1750 and the display socket |
 | R1, R2 | 4.7 kΩ axial, mounted vertically, **not fitted** | I²C pull-ups (the breakouts have their own) |
 | J1…J7, J9 | female 2.54 mm sockets (8.5 mm) as before; J7 is a male header | modules and expansion |
@@ -52,7 +52,6 @@ Result: **DRC 0 violations, 0 unconnected; 78 pads match the pin map.** Position
 ### Paper test (do this before ordering)
 Print `sniffy-carrier/fab/sniffy-carrier-paper-test.pdf` at **100 % / actual size** (A4). Every socket has its pin names next to it, pin 1 is the square pad.
 Hold each real module over its drawing, **header pins into the holes, pins pointing at the paper**, oriented as it will be fitted:
-LD2410C, BH1750 and e-paper with their antenna/chip/glass side facing you; **ESP32, SCD40 and SHT40 with their component/chip side facing the paper** (the SuperMini's header goes on its component side).
 The header must land on the holes with the module's own pin names matching the labels, and the module outline must fall in its drawn rectangle.
 Directions of the 1×N sockets (J3, J4, J5, J9: which end is pin 1) and the SuperMini's pin rows (J1/J2) are **not verified yet**; if one is wrong, flip it in `SOCKETS` / `PARTS` and re-run.
 

@@ -512,6 +512,8 @@ for ref, (sx, sz, sd, sn) in GEO["sockets"].items():
         ya = carrier_y0 - 8.5
     if sd == "down":
         stacks.append(box(sx - 1.27, sx + 1.27, ya, carrier_y0, sz - (sn - 1) * 2.54 - 1.27, sz + 1.27))
+    elif sd == "right":
+        stacks.append(box(sx - 1.27, sx + (sn - 1) * 2.54 + 1.27, ya, carrier_y0, sz - 1.27, sz + 1.27))
     else:
         stacks.append(box(sx - (sn - 1) * 2.54 - 1.27, sx + 1.27, ya, carrier_y0, sz - 1.27, sz + 1.27))
 ex, ez = GEO["epd_origin"]

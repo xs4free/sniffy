@@ -24,9 +24,9 @@ Prices intentionally omitted. Links are search links – check current listings/
 Order the bare PCB (Gerbers only, no assembly). Parts to buy yourself, in addition to the modules above (SCD40, SHT40, BH1750, LD2410C, WeAct e-paper, ESP32-C3 SuperMini):
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | 470 µF 10 V radial electrolytic, Ø6.3 mm, pitch 2.5 mm, ≤ 12 mm tall | C1, 3V3 bulk, **mind the polarity** (+ on the square pad) |
-| 1 | 220 µF 10 V radial electrolytic, Ø6.3 mm, pitch 2.5 mm, ≤ 12 mm tall | C2, 5 V bulk |
-| 3 | 100 nF 50 V ceramic, radial, pitch 2.5 mm (body ≈ 4 × 3 mm) | C3, C5, C6 |
+| 1 | 470 µF 10 V radial electrolytic, Ø6.3–8 mm, pitch 2.5 mm, ≤ 12 mm tall | C1, 3V3 bulk, **mind the polarity** (+ on the square pad) |
+| 1 | 220 µF 10 V radial electrolytic, Ø6.3–8 mm, pitch 2.5 mm, ≤ 12 mm tall | C2, 5 V bulk |
+| 3 | 100 nF 50 V ceramic, radial, pitch 2.5 mm, body ≤ Ø5 mm | C3, C5, C6 |
 | 2 | 1×8 female header 2.54 mm, 8.5 mm tall | ESP32-C3 (J1, J2) |
 | 4 | female header 2.54 mm: 2 × 1×4 and 2 × 1×5 | SCD40 (J3), SHT40 (J9), BH1750 (J4), LD2410C (J5) |
 | 1 | 2×4 female header 2.54 mm | e-paper (J6) |

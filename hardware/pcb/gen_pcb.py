@@ -45,7 +45,7 @@ SLOT = 1.0
 # ESP32-C3 SuperMini, long edge horizontal, USB-C towards +x (the right wall), component side towards the PCB (its USB-C stays inside the case and the cable goes through the side wall)
 ESP_P1X, ESP_ZTOP, ESP_ZBOT = 41.2, 71.22, 55.98                    # pin 1 (USB end) x; z of the two header rows (15.24 apart)
 ANTENNA = (21.0, 58.0, 28.0, 69.0)                                  # copper keep-out under the SuperMini's PCB antenna (x0, z0, x1, z1)
-HOLES = [(10.0, 63.6), (-40.5, 8.0), (41.2, 19.0)]                  # M2 mounting holes (free of every module outline)
+HOLES = [(42.5, 12.0), (-40.5, 8.0), (41.2, 19.0)]   # third post in the free lower-right corner (clear of the display module and the forehead gap)                  # M2 mounting holes (free of every module outline)
 
 # modules as housed (front view outlines, for the silkscreen): name -> (x0, z0, x1, z1)
 MODULES = {
@@ -59,7 +59,7 @@ SOCKETS = {
     "J1": (ESP_P1X, ESP_ZBOT, "left"), "J2": (ESP_P1X, ESP_ZTOP, "left"),      # SuperMini fitted component side DOWN (towards the PCB): seen from the front J1 is the bottom row
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
     "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
-    "J5": (-27.1, 69.8, "left"),          # LD2410C: header along the top edge; TX at the right in this (front) view (ASSUMED)
+    "J5": (-40.65, 69.8, "right"),        # LD2410C: header along the top edge, 3.6 mm from the LEFT corner (component side = this view); TX at the left end (order to verify)
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
     "J9": (-23.6, 12.8, "down"),          # SHT40
 }
@@ -72,8 +72,8 @@ EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GN
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
 # THT parts, standing on the FRONT face in free spots, soldered from the back: ref -> (x, z of the pad midpoint, body diameter, height above the PCB)
 THT = {
-    "C1": (3.3, 69.5, 6.3, 11.5), "C2": (3.3, 57.5, 6.3, 11.5),                       # bulk electrolytics between the BH1750 and the ESP32
-    "C3": (10.2, 17.5, 3.8, 5.0), "C5": (-2.6, 54.8, 3.8, 5.0), "C6": (-30.2, 44.4, 3.8, 5.0),   # 100 nF next to the SCD40, BH1750 and display sockets
+    "C1": (4.7, 66.0, 8.0, 12.0), "C2": (15.3, 66.0, 8.0, 12.0),   # in the forehead gap between BH1750 and ESP32                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
+    "C3": (10.2, 18.0, 5.0, 6.5), "C5": (-38.9, 26.0, 5.0, 6.5), "C6": (-38.9, 34.0, 5.0, 6.5),   # 100 nF radial ceramic (common D5 bodies at 2.5 mm pitch), C5/C6 in the left strip, clear of the pivot gusset (z 34.5..43.5)
     "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),                         # DNP I2C pull-ups
 }
 
@@ -242,7 +242,7 @@ def build():
 
     # sockets: rotate until pad 2 lies in the wanted direction from pad 1
     for ref, (x, z, d) in SOCKETS.items():
-        want = {"down": (0, 1), "left": (-1, 0)}[d]
+        want = {"down": (0, 1), "left": (-1, 0), "right": (1, 0)}[d]
         for rot in (0, 90, 180, 270):
             fp = place(ref, x, z, rot)
             pads = {p.GetNumber(): p.GetPosition() for p in fp.Pads()}
@@ -307,15 +307,33 @@ def build():
         for i, nm in enumerate(names):
             if d == "down":
                 label("%d %s" % (i + 1, nm), x + 2.0, z - 2.54 * i)
-            else:                                           # row along x: text turned 90 degrees, between the two ESP rows / below the radar row
-                dz = -3.2 if ref in ("J2", "J5") else 3.2
+            elif d == "left":                               # row towards -x, labels between the two ESP rows / below the radar row
+                dz = -3.2 if ref == "J2" else 3.2
                 label("%d %s" % (i + 1, nm), x - 2.54 * i, z + dz, 90, "C")
+            else:                                           # row towards +x: labels above the row (J5, clear of the module)
+                label("%d %s" % (i + 1, nm), x + 2.54 * i, z + 3.2, 90, "C")
     for pad, nm in EPD_LABELS.items():
         col, row = (0, (8 - pad) // 2) if pad % 2 == 0 else (-2.54, (7 - pad) // 2)
         label("%d %s" % (pad, nm), EPD_ORIGIN[0] + col + (1.8 if col == 0 else -1.8), EPD_ORIGIN[1] - 2.54 * row, 0, "L" if col == 0 else "R")
+    text(pcbnew.Dwgs_User, "FRONT SIDE - every part is on this side (the back has only copper and solder joints)", 0, 76.0, 1.2)
+    text(pcbnew.Dwgs_User, "Paper test: place a module over its drawing, pins pointing DOWN into the holes.", 0, 74.0, 1.0)
+    text(pcbnew.Dwgs_User, "ESP32 (right): plain side towards you - USB-C faces the board, so USB end is DOWN/here: ", 0, 52.0, 1.0)
     text(pcbnew.Dwgs_User, "WeAct 2.13 e-paper", 5, 28.0, 1.2)
     text(pcbnew.Dwgs_User, "EPD header end", -31.0, 45.0, 0.8)
-    text(pcbnew.Dwgs_User, "USB-C ->", 38.0, 52.0, 0.8)
+    # USB end of the SuperMini is at +x: the ESP32's own USB-C and its plug leave to the right
+    text(pcbnew.Dwgs_User, "USB end", 44.6, 63.6, 1.0, 90, False)
+    text(pcbnew.Dwgs_User, "->", 46.2, 63.6, 1.0, 0, False)
+    # true body outline of the ceramic caps (footprint silk is smaller than a real D5 body)
+    for ref, (x, z, d, h) in THT.items():
+        if ref in ("C3", "C5", "C6") and d >= 4.5:
+            c = pcbnew.PCB_SHAPE(board)
+            c.SetShape(pcbnew.SHAPE_T_CIRCLE)
+            c.SetLayer(pcbnew.Dwgs_User)
+            c.SetWidth(mm(0.15))
+            c.SetStart(V(x - d / 2, z))
+            c.SetEnd(V(x + d / 2, z))
+            board.Add(c)
+    text(pcbnew.Dwgs_User, "+ on square pad (C1, C2)", 0.0, 60.0, 0.9)
     text(pcbnew.B_SilkS, "Sniffy carrier v0.1 (Apache-2.0)", 20.0, 40.0, 1.2, 0, True)
     text(pcbnew.B_SilkS, "Power: ESP32 USB-C", -6.0, 19.0, 1.0, 0, True)
 
