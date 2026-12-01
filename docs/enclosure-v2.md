@@ -39,13 +39,15 @@ The script prints these as `GAP` lines. Wall-side surface of every module, with 
 |---|---|---|
 | **WeAct e-paper** | glass 1.0 mm behind the wall | window has a **45° bevel on the outside** (1.0 mm), so the 3 mm tunnel does not hide the edges when seen from the side |
 | **BH1750** | chip 1.6 mm | light tunnel = 2.0 wall + 1.6 = 3.6 mm to the Ø5 hole; the chip sees up to about ±48° |
-| **LD2410C** | antenna 3.1 mm | air gap to the 0.8 mm radar skin: **4.3 mm**. The module sits fully on the PCB (left edge x = −43.3, board edge −43.7) with **1.3 mm** to the inner side wall, so its 22.0–22.6 mm width always fits |
+| **LD2410C** | antenna 3.1 mm | air gap to the 0.8 mm radar skin: **4.3 mm**. The module sits 1.5 mm inside the board's left edge (x −42.2, board edge −43.7) and **2.4 mm** from the inner side wall, so its 22.0–22.6 mm width always fits; 1.0 mm stays to the BH1750 even at 22.6 mm |
 | ESP32-C3 SuperMini | header tails and solder blobs 0.85 mm | fitted component side down: the flat side faces the wall, its USB-C is between the module and the PCB |
 | SCD40, SHT40 | PCB 2.5 mm | chips face the PCB, in the air that comes up through the bottom slits |
 
 **Socket height is the knob.** The model uses **8.5 mm** sockets (the spec of the ones being ordered). A taller socket moves that module *closer* to the wall (11 mm: −2.5 mm);
 `SOCK_OVERRIDE = {"LD2410C": 11.0}` re-computes the brackets and all checks. The radar profits most; the display must not go above ≈ 9.2 mm (glass would touch the wall).
 `stack_d` can be reduced further as long as the ESP32's header tails keep ≥ 0.3 mm from the wall.
+
+**Peeking dog (round 82):** the light hole is the BH1750 and the dog's head is drawn relative to it (`logo_eye_gap`); when the forehead group moved 1.1 mm right, the dog moved with it. The head now sits 7.5 mm right of the light hole (was 6 mm) so its left ear stays 0.9 mm clear of the 0.8 mm radar skin - a new check (`LOGO vs radar skin`) measures the engraved volume inside the skin and requires 0.
 
 **Radar distance to the front wall.** The module's antenna patches face the wall and sit **3.1 mm** behind it (4.3 mm to the outside through the 0.8 mm skin). At 24 GHz the wavelength is
 12.5 mm, so a few millimetres of air barely matter: the plastic must be thin, flat, uniform and metal-free, which it is. Moving the module closer (a 11 mm socket → 2.3 mm air) gains

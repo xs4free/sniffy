@@ -54,7 +54,7 @@ P = dict(
     notch_w_margin=2.0, notch_front_margin=1.5,     # notch: plug width + 2 x 2 mm in z, front edge 1.5 mm in front of the plug's front face
     # engraved name + peeking dog (identical to v0.2)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,
-    logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=12.0,
+    logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=15.0,
     # vents (slots run front-to-back: vertical slits in print, no supports)
     slot=1.6, slot_pitch=3.6,
     # snap fit of the cover (as v0.2; arms start 0.5 mm behind the PCB)
@@ -606,7 +606,15 @@ for off in (30, 20, 14, 10, 8, 6, 4, 2, 1, 0.5, 0.0):
 report.append("SLIDE-IN of the PCB with all modules (offsets 30..0 mm from the seat): %s" % ("clear" if not blocked else "BLOCKED at %s <-- CHECK" % blocked))
 report.append("VENTS front cavity: intake (bottom) %.0f mm2 -> outlet (top) %.0f mm2; plus %d + %d slits behind the PCB and 3 + 3 rows in the cover" % (vent_area_in, vent_area_out, len(bot_back), len(top_back)))
 _lb = logo_solid.BoundBox
-report.append("LOGO '%s': %.1f x %.1f mm, engraved %.2f mm deep, volume into the cavity %.3f mm3" % (logo_text, _lb.XLength, _lb.ZLength, logo_depth, _logo_in_cavity))
+report.append("LOGO '%s': %.1f x %.1f mm at x %.1f..%.1f, engraved %.2f mm deep, volume into the cavity %.3f mm3"
+              % (logo_text, _lb.XLength, _lb.ZLength, _lb.XMin, _lb.XMax, logo_depth, _logo_in_cavity))
+# the radar skin is only 0.8 mm thick: no engraving stroke may come near it (the wall is 2.0 mm there, the engraving 0.6 mm deep)
+_rr = (radar_x - radar_recess_w / 2, strip_zc - radar_recess_h / 2, radar_x + radar_recess_w / 2, strip_zc + radar_recess_h / 2)
+_skin_vol = logo_solid.common(box(_rr[0], _rr[2], -0.1, t_front + 0.1, _rr[1], _rr[3])).Volume
+_gap = _lb.XMin - _rr[2] if _lb.XMin > _rr[2] else (_rr[0] - _lb.XMax if _rr[0] > _lb.XMax else -1.0)
+report.append("LOGO vs radar skin: skin x %.1f..%.1f (z %.1f..%.1f), engraving x %.1f..%.1f -> bbox %s, engraved volume inside the thin skin %.4f mm3 %s"
+              % (_rr[0], _rr[2], _rr[1], _rr[3], _lb.XMin, _lb.XMax, "clear by %.1f mm" % _gap if _gap > 0 else "overlaps",
+                 _skin_vol, "OK (no stroke over the 0.8 mm skin)" if _skin_vol < 1e-4 else "<-- CHECK a stroke lies over the thin skin"))
 
 # ----------------------------------------------------------------------------- document + export
 stl_dir = os.path.abspath(os.path.join(here, "..", "stl"))

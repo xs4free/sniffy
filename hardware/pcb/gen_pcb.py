@@ -49,8 +49,9 @@ HOLES = [(-40.5, 8.0), (-6.0, 18.0), (42.5, 12.0), (42.0, 45.0), (-42.0, 47.0), 
 
 # modules as housed (front view outlines, for the silkscreen): name -> (x0, z0, x1, z1)
 MODULES = {
-    # the radar is shifted 0.95 mm right (round 81): it no longer overhangs the board and keeps 1.3 mm to the side wall
-    "LD2410C": (-43.3, 55.6, -21.3, 71.6), "BH1750": (-19.7, 56.55, -1.3, 70.65),
+    # round 82: the whole forehead group (radar + BH1750) moved 1.1 mm right, so the radar sits 1.5 mm inside the board edge and there is still
+    # 1.0 mm between radar and BH1750 even if the radar is 22.6 mm wide (the light hole, and with it the dog's eye, moves with the BH1750)
+    "LD2410C": (-42.2, 55.6, -20.2, 71.6), "BH1750": (-18.6, 56.55, -0.2, 70.65),
     "WeAct 2.13 e-paper": (-33.2, 21.75, 38.8, 51.75), "SCD40": (9.0, 2.6, 31.1, 16.5), "SHT40": (-36.0, 3.6, -22.4, 14.3),
     "ESP32-C3 SuperMini": (21.04, 54.6, 43.56, 72.6),
 }
