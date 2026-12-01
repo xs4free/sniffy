@@ -9,6 +9,7 @@ Source of truth: `hardware/freecad/build_housing_v2.py`. Every position comes fr
 ![inside, seen from the back: posts, corner brackets, window, radar recess](images/housing2-inside.png)
 ![PCB with all modules fitted (simplified stand-ins), seen from the back; the USB-C plug leaves through the right wall](images/housing2-components-inside.png)
 ![on the v0.2 stand](images/housing2-stand.png)
+![where every part sits in depth](images/housing2-heights.png)
 
 Status: **modelled and checked, not printed.** Values marked *assumed* below are the first things to verify on a real part.
 
@@ -25,11 +26,12 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 | Item | y (mm) | Note |
 |---|---|---|
 | inner face of the front wall | 2.0 | wall 2.0 mm |
-| module PCB back face (fully seated) | 6.1 | = PCB front face − (socket 8.5 + male header body 2.9) |
+| module PCB back face (fully seated) | 6.1 | = PCB front face − (socket **8.5** + male header body 2.9) |
 | PCB front face | 17.5 | `stack_d` 15.5 mm behind the wall |
 | PCB back face | 19.1 | 1.6 mm board |
 | cover posts end | 19.3 | 0.2 mm gap: the board floats 0.2 mm between shoulders and cover |
-| USB-C plug (6.5 mm thick, assumed) | 4.55 … 11.05 | centred on the SuperMini's USB-C (3.4 mm tall, measured), 1.7 mm above its component face |
+| USB-C plug (11 × 7 mm, owner's cables) | 5.35 … 12.35 | centred on the SuperMini's USB-C (3.4 mm tall) on its component face |
+| USB-C notch in the right wall | 15 mm wide, from y 3.85 to the back edge | plug 11 + 2 × 2 mm margin, 1.5 mm in front of the plug |
 | cover inner face | 28.0 | cover plate 28 … 30 |
 
 The script prints these as `GAP` lines. Wall-side surface of every module, with the model's numbers:
@@ -37,13 +39,34 @@ The script prints these as `GAP` lines. Wall-side surface of every module, with 
 |---|---|---|
 | **WeAct e-paper** | glass 1.0 mm behind the wall | window has a **45° bevel on the outside** (1.0 mm), so the 3 mm tunnel does not hide the edges when seen from the side |
 | **BH1750** | chip 1.6 mm | light tunnel = 2.0 wall + 1.6 = 3.6 mm to the Ø5 hole; the chip sees up to about ±48° |
-| **LD2410C** | antenna 3.1 mm | air gap to the 0.8 mm radar skin: **4.3 mm** (assumed to be fine, see "Verify") |
+| **LD2410C** | antenna 3.1 mm | air gap to the 0.8 mm radar skin: **4.3 mm**. The module sits 1.5 mm inside the board's left edge (x −42.2, board edge −43.7) and **2.4 mm** from the inner side wall, so its 22.0–22.6 mm width always fits; 1.0 mm stays to the BH1750 even at 22.6 mm |
 | ESP32-C3 SuperMini | header tails and solder blobs 0.85 mm | fitted component side down: the flat side faces the wall, its USB-C is between the module and the PCB |
 | SCD40, SHT40 | PCB 2.5 mm | chips face the PCB, in the air that comes up through the bottom slits |
 
-**Socket height is the knob.** A *taller* female socket moves that module *closer* to the wall (11 mm instead of 8.5 mm: −2.5 mm). `SOCK_OVERRIDE = {"LD2410C": 11.0}`
-at the top of the script re-computes the brackets and all checks. The radar profits most (4.3 → 1.8 mm air gap), the display must not go above ≈ 9.2 mm (glass would touch the wall).
-The distance PCB → wall (`stack_d`) can be reduced further as long as the ESP32's header tails keep ≥ 0.3 mm from the wall.
+**Socket height is the knob.** The model uses **8.5 mm** sockets (the spec of the ones being ordered). A taller socket moves that module *closer* to the wall (11 mm: −2.5 mm);
+`SOCK_OVERRIDE = {"LD2410C": 11.0}` re-computes the brackets and all checks. The radar profits most; the display must not go above ≈ 9.2 mm (glass would touch the wall).
+`stack_d` can be reduced further as long as the ESP32's header tails keep ≥ 0.3 mm from the wall.
+
+**Peeking dog (round 82):** the light hole is the BH1750 and the dog's head is drawn relative to it (`logo_eye_gap`); when the forehead group moved 1.1 mm right, the dog moved with it. The head now sits 7.5 mm right of the light hole (was 6 mm) so its left ear stays 0.9 mm clear of the 0.8 mm radar skin - a new check (`LOGO vs radar skin`) measures the engraved volume inside the skin and requires 0.
+
+**Radar distance to the front wall.** The module's antenna patches face the wall and sit **3.1 mm** behind it (4.3 mm to the outside through the 0.8 mm skin). At 24 GHz the wavelength is
+12.5 mm, so a few millimetres of air barely matter: the plastic must be thin, flat, uniform and metal-free, which it is. Moving the module closer (a 11 mm socket → 2.3 mm air) gains
+nothing measurable and risks a strong reflection right at the aperture plus a blind spot in the near field; more distance (10 mm) starts to cost range. So leave it.
+**The display is mounted "upside down"** (header end at −X) because that is how it was built; the firmware's `display_rotation` handles it in the driver, so it costs exactly nothing:
+the same number of pixels/bytes is sent per refresh, no extra RAM or CPU, and the e-paper's partial refresh behaves identically.
+
+**Bulk capacitors:** C1/C2 are through-hole Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall, in the forehead gap; their tops end 4.5 mm behind the wall's inner face. A 17 mm tall 470 µF would
+poke through the front wall (16 mm is all there is) – see `hardware/pcb/README.md` for what to buy.
+
+**Six mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole) carry the PCB: (−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right
+middle, and two more added round 80: **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the display, right of the BH1750**. The display area was the largest unsupported
+span, so these two stiffen exactly there; the strip left of the module is 10 mm wide (C5/C6 sit lower, at z 26/34) and the band above the window ends at z 52.2, so the post fits
+without touching the window, the modules or the corner brackets (all checked). The cover's six posts clamp the board from behind with a 0.2 mm gap – that is what really holds it
+(no screws).
+
+**Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
+the module, presses on the module's PCB back face and has two Ø2 pegs that go into the module's **two holes at its right end**. It is trapped between board and module and located by
+those holes (no glue). Position assumes Ø3 holes 66 × 24 mm apart (u = 69 mm from the header end): if that differs, change `_sup_x` / `_sup_z`. Push it in from the back.
 
 ## USB-C
 There is no USB-C port on the PCB any more: **the cable plugs into the ESP32's own USB-C**, which points at the right wall at the height z = 63.6. The SuperMini is fitted **component side down**
@@ -58,6 +81,7 @@ Only the two left corner brackets of the ESP32 exist: the right ones would be in
 |---|---|---|---|
 | `sniffy2_front_shell` | front face down | white PLA/PETG | 39 g |
 | `sniffy2_back_cover` | outer face down | white PLA/PETG | 18 g |
+| `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 
 Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 49 m).
@@ -67,7 +91,8 @@ Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 
 2. Plug all modules into the PCB's sockets, fully seated (the male header body rests on the socket). Pin 1 and the orientation of every module: see the paper test in
    [`hardware/pcb/README.md`](../hardware/pcb/README.md).
 3. Slide the PCB with all modules into the shell **from the back** (checked in the model: `SLIDE-IN … clear`): the modules enter their corner brackets, the three pins find the
-   mounting holes. Press until the board rests on the post shoulders.
+   mounting holes. Press until the board rests on the post shoulders. Then push the display support in from the back, between the board and the e-paper's right end, its two
+   pegs into the module's holes.
 4. Plug the USB-C cable into the ESP32 through the side notch, close the cover (4 snap arms, coin notch at the bottom edge to open it again).
 
 ## Airflow
@@ -86,7 +111,7 @@ The temperature offset in the firmware stays; validate with a 48 h comparison.
 ## Verify on the first print (assumptions)
 1. **Socket + module stack** (8.5 + 2.9 = 11.4 mm): measure a real socket with a module plugged in; change `socket_h` / `hdr_body` and `stack_d` if it differs.
 2. **Radar air gap 4.3 mm** to the skin: test the detection range; if poor, a taller socket for the LD2410C (`SOCK_OVERRIDE`) or a thinner skin.
-3. **USB-C plug overmould** (12.4 × 6.5 mm, 25 mm long) is a typical value; check against your cable. The notch is 12.4 + 0.6 mm wide and 6.5 + 0.6 mm high.
+3. **USB-C plug overmould:** the notch is sized for 11 × 7 mm (your two cables) with 2 mm play: 15 mm wide, open to the back edge, 1.5 mm clear in front of the plug.
 4. **ESP32 header height**: the model assumes the header body (2.9 mm) is on the component side and the tails/blobs are 2.2 mm (your measurement); the tails then stand 0.85 mm from the wall.
 5. **Light sensor** field of view and lux factor (same calibration as v1).
 6. The corner brackets leave 0.25 mm around each board; the radar's left end almost touches the side wall (0.1 mm): trim the bracket if it does not fit.

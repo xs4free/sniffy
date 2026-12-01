@@ -12,8 +12,8 @@ own header (J6); an I²C expansion header in Qwiic order (J7); bulk and decoupli
 
 | Ref | Part (all through-hole, standing on the front face, soldered from the back) | Why |
 |---|---|---|
-| C1 | 470 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), **+ on the square pad** | 3V3 bulk (the v1 part) |
-| C2 | 220 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), + on the square pad | 5 V bulk at the radar (v1: 100–220 µF) |
+| C1 | 470 µF 10 V radial electrolytic, Ø8 (pitch 3.5), ≤ 12 mm tall (Panasonic), **+ on the square pad** | 3V3 bulk (a Ø16 × 17 mm cap does not fit) |
+| C2 | 220 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), ≤ 12 mm tall (Panasonic), + on the square pad | 5 V bulk at the radar (a Ø17 body does not fit next to C1) |
 | C3, C5, C6 | 100 nF 50 V ceramic, radial, pitch 2.5 (Ø3.8 × 2.6 footprint, check the body of the one you buy) | decoupling at the SCD40 tongue, the BH1750 and the display socket |
 | R1, R2 | 4.7 kΩ axial, mounted vertically, **not fitted** | I²C pull-ups (the breakouts have their own) |
 | J1…J7, J9 | female 2.54 mm sockets (8.5 mm) as before; J7 is a male header | modules and expansion |
@@ -50,11 +50,29 @@ download the `.dmg` from the release page, copy `freerouting.app` to `~/tools/fr
 Result: **DRC 0 violations, 0 unconnected; 78 pads match the pin map.** Positions of all modules come from `hardware/freecad/build_housing.py` (front view, x right, z up).
 
 ### Paper test (do this before ordering)
-Print `sniffy-carrier/fab/sniffy-carrier-paper-test.pdf` at **100 % / actual size** (A4). Every socket has its pin names next to it, pin 1 is the square pad.
-Hold each real module over its drawing, **header pins into the holes, pins pointing at the paper**, oriented as it will be fitted:
-LD2410C, BH1750 and e-paper with their antenna/chip/glass side facing you; **ESP32, SCD40 and SHT40 with their component/chip side facing the paper** (the SuperMini's header goes on its component side).
-The header must land on the holes with the module's own pin names matching the labels, and the module outline must fall in its drawn rectangle.
-Directions of the 1×N sockets (J3, J4, J5, J9: which end is pin 1) and the SuperMini's pin rows (J1/J2) are **not verified yet**; if one is wrong, flip it in `SOCKETS` / `PARTS` and re-run.
+Print `sniffy-carrier/fab/sniffy-carrier-paper-test.pdf` at **100 % / actual size** (A4). The drawing is the **FRONT side** of the board, and every part lives on that side
+(the back has only copper and solder joints), so there is nothing to flip. Lay a module over its drawing with its **pins pointing DOWN into the holes**; which face is up depends
+on the module (table below). Pin 1 of every socket is the square pad; every pad is labelled with its number and the module's pin name.
+
+| Module | Which face is up (towards you) |
+|---|---|
+| LD2410C, BH1750, e-paper | component side up (antenna / sensor chip / glass towards you) |
+| ESP32, SCD40, SHT40 | **plain side up** (component side towards the paper) |
+
+The header pins must land in the holes AND the module's pin names must match the labels. If a label does not match your module, tell me which one: the orders are parameters
+(`PARTS` / `SOCKETS`), one line to flip.
+
+**Checked on your modules (rounds 76–77):** the LD2410C header is 3.6 mm from the LEFT corner measured to the **pad edge** (TX left) – confirmed, so the TX pin centre is 4.87 mm from the module's left edge; the whole forehead group moved 1.1 mm right in round 82, so pin 1 is at x = −37.33 and the module (x −42.2 … −20.2) sits 1.5 mm inside the board's left edge; the BH1750 reads VCC, GND, SCL, SDA, ADDR top to
+bottom; the SHT40 VIN, GND, SCL, SDA; the SCD40 SDA, SCL, VCC, GND; the ESP32's power row (5V, GND, 3V3, 4, 3, 2, 1, 0) is the TOP row and the GPIO row (5…21) the bottom one,
+both reading leftwards from the USB end. All socket pin orders in the schematic are now exactly that reading order, so the paper test and the silkscreen agree.
+If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOCKETS`.
+
+**Sockets and capacitors (rounds 77–78):**
+- Sockets: **8.5 mm** (spec sheet; the model uses 8.5 + 2.9 mm header → the module PCB sits 11.4 mm in front of the carrier). Any 8.5–9 mm socket works; a taller one only moves that module 0.5 mm closer to the wall.
+- C1 = **470 µF, Ø8 mm, pitch 3.5 mm, 11.5 mm tall** (CP_Radial_D8.0mm_P3.50mm), C2 = **220 µF, Ø6.3 mm, pitch 2.5 mm, 11.2 mm tall** (CP_Radial_D6.3mm_P2.50mm). Both are Panasonic-style radial caps and **fit**: 15.5 mm is available in front of the carrier, their tops end ≈ 4–4.5 mm behind the wall's inner face.
+  Bigger bodies do not fit: a Ø16 mm 470 µF is 17 mm tall and would poke through the front wall; a Ø17 mm 220 µF does not fit next to C1.
+- Headers to buy (all 2.54 mm, female unless stated): **2 × 1×8** (ESP32 J1/J2), **2 × 1×5** (BH1750 J4, LD2410C J5), **2 × 1×4 female** (SCD40 J3, SHT40 J9), **1 × 2×4** (e-paper J6) and **1 × 1×4 male** for the optional I²C expansion (J7). Nothing is "2 per sensor": the ESP32 needs two rows, every sensor one.
+  Separately, every module needs its own **male** header soldered on (they usually come with the breakout; the e-paper needs a 2×4 male, the ESP32 two 1×8 male).
 
 ## Direct-mount sensors instead of sockets? (decision pending, round 74; note: since round 75 the board has NO assembly at all, so this would bring it back)
 Question: which sensors could PCBWay solder onto the board instead of plugging in the breakouts? Short answer: **three of the four sensor chips can be placed by machine,
