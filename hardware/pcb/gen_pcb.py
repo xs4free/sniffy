@@ -66,21 +66,23 @@ SOCKETS = {
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
     "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
     "J5": (RADAR_P1X, 69.8, "right"),     # LD2410C: header along the top edge; pad edge 3.6 mm from the LEFT corner -> the TX pin centre is 4.87 mm in
+    "J10": (9.2, 71.6, "right"),         # button cable: GND, GPIO2 (up), GPIO9 (down) - at the top edge, where the buttons can go through the top wall
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
     "J9": (-23.6, 12.8, "down"),          # SHT40
 }
 PIN_LABELS = {                            # the modules' own pin names (documentation layer only: for the 1:1 paper test)
     "J1": ["5V", "GND", "3V3", "4", "3", "2", "1", "0"], "J2": ["5", "6", "7", "8", "9", "10", "20", "21"],
     "J3": ["SDA", "SCL", "VCC", "GND"], "J4": ["VCC", "GND", "SCL", "SDA", "ADDR"], "J5": ["TX", "RX", "OUT", "GND", "VCC"],
-    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"],
+    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"], "J10": ["GND", "GPIO8 up", "GPIO9 down"],
 }
 EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GND", 8: "VCC"}   # by the module's pad number
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
 # THT parts, standing on the FRONT face in free spots, soldered from the back: ref -> (x, z of the pad midpoint, body diameter, height above the PCB)
 THT = {
-    "C1": (4.4, 66.0, 8.0, 11.5), "C2": (14.2, 66.0, 6.3, 11.2),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
+    "C1": (4.4, 64.0, 8.0, 11.5), "C2": (14.2, 66.0, 6.3, 11.2),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
     "C3": (10.2, 18.0, 5.0, 6.5), "C5": (-38.9, 26.0, 5.0, 6.5), "C6": (-38.9, 34.0, 5.0, 6.5),   # 100 nF radial ceramic (common D5 bodies at 2.5 mm pitch), C5/C6 in the left strip, clear of the pivot gusset (z 34.5..43.5)
-    "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),                         # DNP I2C pull-ups
+    "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),
+                                                   # 10k pull-up for GPIO2, right under the ESP32 module (outside the antenna keep-out)                         # DNP I2C pull-ups
 }
 
 
@@ -212,7 +214,7 @@ def build():
     ns = ds.m_NetSettings
     dflt = ns.GetDefaultNetclass()
     dflt.SetClearance(mm(0.3)); dflt.SetTrackWidth(mm(0.25)); dflt.SetViaDiameter(mm(0.6)); dflt.SetViaDrill(mm(0.3))
-    for cname, width, members in (("Power", 0.5, ["+5V", "VBUS"]), ("Rail", 0.4, ["+3V3", "GND"])):
+    for cname, width, members in (("Power", 0.4, ["+5V", "VBUS"]), ("Rail", 0.4, ["+3V3", "GND"])):
         nc = pcbnew.NETCLASS(cname)
         nc.SetClearance(mm(0.3)); nc.SetTrackWidth(mm(width)); nc.SetViaDiameter(mm(0.6)); nc.SetViaDrill(mm(0.3))
         ns.SetNetclass(cname, nc)
@@ -238,7 +240,7 @@ def build():
         else:
             fp.SetOrientationDegrees(rot)
         fp.SetDNP(bool(gs.PARTS[ref][4]))
-        if ref[0] == "J" or ref in ("R1", "R2", "C3", "C5", "C6"):
+        if ref[0] == "J" or ref in ("R1", "R2", "C1", "C2", "C3", "C5", "C6"):
             fp.Reference().SetVisible(False)
         for p in fp.Pads():
             n = pinmap[ref].get(p.GetNumber())
@@ -434,7 +436,7 @@ def route(board, path):
         raise SystemExit("Freerouting not found: " + FREEROUTING)
     if os.path.exists(ses):
         os.remove(ses)
-    r = subprocess.run([FREEROUTING, "-de", dsn, "-do", ses, "-mp", "40", "-mt", "8"], capture_output=True, text=True, timeout=1800)
+    r = subprocess.run([FREEROUTING, "-de", dsn, "-do", ses, "-mp", "120", "-mt", "8"], capture_output=True, text=True, timeout=1800)
     tail = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()][-12:]
     print("\n".join("   freerouting: " + l for l in tail))
     assert os.path.exists(ses), "Freerouting wrote no session file"

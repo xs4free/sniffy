@@ -95,6 +95,14 @@ Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 
    pegs into the module's holes.
 4. Plug the USB-C cable into the ESP32 through the side notch, close the cover (4 snap arms, coin notch at the bottom edge to open it again).
 
+## Buttons (reserved, round 83)
+The PCB has a 3-pin header (J10) at its top edge, x 9.2 … 14.3, wired to GND, GPIO8 and GPIO9. **Nothing has to change in the housing yet**; when the buttons are added:
+- the free strip of the **top wall** is x ≈ 2 … 16, y ≈ 4 … 13 (outside measured from the front): there are no vent slots there (the columns start at x −3/18) and the cover's top
+  snap arm sits *behind* the PCB (y > 20), so nothing is in the way. Two Ø6 mm openings, 20 mm apart, plus a small internal boss each are enough;
+- the cable runs from J10 forward into the front cavity (in front of the PCB) and up to the buttons - the space above the capacitors is free;
+- the buttons should be 3–6 mm tactile types with a cap that stands ~1 mm proud of the 2.4 mm wall; press force ≤ 3 N so the body does not tip on its stand.
+Adding them later means reprinting the **shell only**; the PCB already has the connector.
+
 ## Airflow
 The front cavity (between the wall and the PCB) is a chimney: **intake slits in the bottom wall** (under the SHT40 and SCD40), **outlet slits in the top wall** (above radar, BH1750 and ESP32);
 269 mm² in, 296 mm² out. The PCB's two slots around the sensor tongues let a little air through to the back, which has its own slits in the top/bottom walls and 3 + 3 rows in the cover.

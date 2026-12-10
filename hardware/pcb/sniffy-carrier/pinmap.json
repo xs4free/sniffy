@@ -29,12 +29,17 @@
     "7": "EPD_RST",
     "8": "EPD_BUSY"
   },
+  "J10": {
+    "1": "GND",
+    "2": "BTN_UP",
+    "3": "BTN_DOWN"
+  },
   "J2": {
     "1": "SCL",
     "2": "EPD_SCK",
     "3": "EPD_MOSI",
-    "4": null,
-    "5": null,
+    "4": "BTN_UP",
+    "5": "BTN_DOWN",
     "6": "EPD_CS",
     "7": "LD_TX",
     "8": "LD_RX"

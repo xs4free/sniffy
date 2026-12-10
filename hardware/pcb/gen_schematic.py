@@ -23,10 +23,10 @@ PARTS = {
     # ESP32-C3 SuperMini (Tenstar), seen from the component side, USB-C up. ASSUMED common pinout: verify on your board.
     "J1": ("Connector_Generic:Conn_01x08", "ESP32-C3 SuperMini left", "Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical",
            {1: "+5V", 2: "GND", 3: "+3V3", 4: "SDA", 5: "EPD_DC", 6: None, 7: "EPD_RST", 8: "EPD_BUSY"}, False,
-           "pins 5V, GND, 3V3, GPIO4, GPIO3, GPIO2 (strapping, unused), GPIO1, GPIO0", ""),
+           "pins 5V, GND, 3V3, GPIO4, GPIO3, GPIO2 (strapping, free), GPIO1, GPIO0", ""),
     "J2": ("Connector_Generic:Conn_01x08", "ESP32-C3 SuperMini right", "Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical",
-           {1: "SCL", 2: "EPD_SCK", 3: "EPD_MOSI", 4: None, 5: None, 6: "EPD_CS", 7: "LD_TX", 8: "LD_RX"}, False,
-           "pins GPIO5, GPIO6, GPIO7, GPIO8 (LED/strap), GPIO9 (BOOT), GPIO10, GPIO20 (RX), GPIO21 (TX)", ""),
+           {1: "SCL", 2: "EPD_SCK", 3: "EPD_MOSI", 4: "BTN_UP", 5: "BTN_DOWN", 6: "EPD_CS", 7: "LD_TX", 8: "LD_RX"}, False,
+           "pins GPIO5, GPIO6, GPIO7, GPIO8 (LED/strap -> button UP), GPIO9 (BOOT -> button DOWN), GPIO10, GPIO20 (RX), GPIO21 (TX)", ""),
     # SCD40 breakout. ASSUMED order VCC, GND, SCL, SDA (differs between breakouts!)
     "J3": ("Connector_Generic:Conn_01x04", "SCD40 breakout", "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical",
            {1: "SDA", 2: "SCL", 3: "+3V3", 4: "GND"}, False, "silkscreen read top to bottom on the paper: SDA, SCL, VCC, GND (owner, round 77)", ""),
@@ -60,11 +60,15 @@ PARTS = {
            "I2C pull-up, DNP (breakouts have their own)", ""),
     "R2": ("Device:R", "4k7 axial (vertical)", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical", {1: "+3V3", 2: "SCL"}, True,
            "I2C pull-up, DNP (breakouts have their own)", ""),
+    # Room-temperature buttons (round 83): 3-pin header at the top edge, GND + GPIO8 (up) + GPIO9 (down).
+    # No external pull-ups needed: GPIO8 is pulled up through the on-board blue LED's resistor, GPIO9 has the module's BOOT resistor.
+    "J10": ("Connector_Generic:Conn_01x03", "Buttons GND/BTN_UP/BTN_DOWN", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+            {1: "GND", 2: "BTN_UP", 3: "BTN_DOWN"}, False, "button cable: GND, GPIO8 (up), GPIO9 (down); wires run up to the top wall", ""),
 }
 # schematic position of every part (mm, on a 2.54 mm grid)
 POS = {"J1": (50.8, 60.96), "J2": (50.8, 106.68), "J3": (139.7, 40.64), "J4": (139.7, 76.2), "J5": (139.7, 111.76),
        "J6": (139.7, 152.4), "J9": (215.9, 76.2), "J7": (215.9, 40.64), "C1": (193.04, 93.98), "C2": (254.0, 93.98),
-       "C3": (193.04, 124.46), "C5": (223.52, 124.46), "C6": (254.0, 124.46), "R1": (193.04, 152.4), "R2": (223.52, 152.4)}
+       "C3": (193.04, 124.46), "C5": (223.52, 124.46), "C6": (254.0, 124.46), "R1": (193.04, 152.4), "R2": (223.52, 152.4), "J10": (254.0, 40.64)}
 
 
 # ------------------------------------------------------------------------------------------------- tiny s-expression tools
