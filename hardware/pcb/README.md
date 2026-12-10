@@ -74,33 +74,21 @@ If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOC
 - Headers to buy (all 2.54 mm, female unless stated): **2 × 1×8** (ESP32 J1/J2), **2 × 1×5** (BH1750 J4, LD2410C J5), **2 × 1×4 female** (SCD40 J3, SHT40 J9), **1 × 2×4** (e-paper J6), **1 × 1×4 male** for the optional I²C expansion (J7) and **1 × 1×3 male** for the buttons (J10). Nothing is "2 per sensor": the ESP32 needs two rows, every sensor one.
   Separately, every module needs its own **male** header soldered on (they usually come with the breakout; the e-paper needs a 2×4 male, the ESP32 two 1×8 male).
 
-## Buttons for the target temperature (rounds 83–84)
-**J10** is a 3-pin male header on the carrier, bottom middle (x −8, z 11), pins **GND, GPIO8 (up), GPIO9 (down)**. A 3-wire cable goes from there to the button board that sits in a
-printed channel just behind the front wall, below the display window.
-- **Why GPIO8 + GPIO9:** the only free pins, and both already have a pull-up on the SuperMini (GPIO8 through the blue LED's resistor, GPIO9 through the BOOT resistor) → no external
-  parts, no strapping risk at boot. GPIO2 stays free. Pressing the GPIO8 button lights the blue LED (only while pressed).
-- **Do not hold a button while powering up** (GPIO9 low = flash mode).
+## Expansion header J10 (round 87)
+The three ESP32-C3 pins that were left over are on one **labelled 1×4 male header (J10)**, bottom middle of the board (x −8, z 11), so something can be added later without
+touching the sockets:
 
-**Button board (`gen_button_board.py` → `sniffy-button/`, fab zip included):** 19.5 × 8 mm, 1.6 mm, **two 6 × 6 × 5 mm tactile switches 10 mm apart**, with **three through-hole
-solder pads** in the strip between them (2 mm pitch): **1 = SW_DN, 2 = GND, 3 = SW_UP**. The copper is routed: each switch's signal pad goes straight across to its solder pad, and GND
-runs from both switches' GND pads to the middle pad; the two pads of each switch contact are also linked, which doubles as a mechanical joint.
-A 3-wire cable is soldered into the pads (a 3-pin housing also fits the 2 mm pitch), so nothing is soldered to the switch legs any more. The switches use a copy of the KiCad
-`SW_PUSH_6mm` footprint with **1.4 mm pads** (`sniffy.pretty`) so that everything fits; switch 1 is turned 180° so its signal row faces the solder pads.
-`python3 hardware/pcb/gen_button_board.py` writes the board, checks the pad rows and nets and the Gerber zip; DRC: 0 errors, 0 unconnected.
+| J10 pin | ESP32 pin | SuperMini header | Note |
+|---|---|---|---|
+| 1 | **GPIO2** | J1 pin 6 | strapping pin: pulled up, keep it high at boot |
+| 2 | **GPIO8** | J2 pin 4 | has a pull-up through the on-board blue LED's resistor |
+| 3 | **GPIO9** | J2 pin 5 | BOOT pin; low at reset = flash mode |
+| 4 | GND | – | reference / button common |
 
-- ESPHome:
-```yaml
-binary_sensor:
-  - platform: gpio
-    pin: {number: GPIO8, mode: INPUT, inverted: true}
-    name: "Target temperature up"
-    filters: [delayed_on: 20ms]
-  - platform: gpio
-    pin: {number: GPIO9, mode: INPUT, inverted: true}
-    name: "Target temperature down"
-    filters: [delayed_on: 20ms]
-```
-Then in HA: `number.set_value` on a target-temperature helper, ±0.5 °C per press.
+The silkscreen prints **IO2 / IO8 / IO9 / GND** next to the pads and the paper test repeats them, so there is no guessing. All four are routed (DRC 0/0).
+- For buttons: GPIO8 and GPIO9 already have pull-ups, so a plain switch to GND works; add a 10 kΩ pull-up on GPIO2. Do **not** hold a button while powering up.
+- The 2.54 mm pitch also takes a Dupont/JST housing if you prefer a plug over soldering.
+- ESPHome example: `pin: {number: GPIO8, mode: INPUT, inverted: true}` with a `delayed_on: 20ms` filter.
 
 ## Direct-mount sensors instead of sockets? (decision pending, round 74; note: since round 75 the board has NO assembly at all, so this would bring it back)
 Question: which sensors could PCBWay solder onto the board instead of plugging in the breakouts? Short answer: **three of the four sensor chips can be placed by machine,

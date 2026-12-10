@@ -66,14 +66,14 @@ SOCKETS = {
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
     "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
     "J5": (RADAR_P1X, 69.8, "right"),     # LD2410C: header along the top edge; pad edge 3.6 mm from the LEFT corner -> the TX pin centre is 4.87 mm in
-    "J10": (-8.0, 11.0, "right"),        # button cable: GND, GPIO8 (up), GPIO9 (down) - bottom middle, next to the button board in the housing
+    "J10": (-8.0, 11.0, "right"),        # expansion header: IO2, IO8, IO9, GND - bottom middle, in the free area
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
     "J9": (-23.6, 12.8, "down"),          # SHT40
 }
 PIN_LABELS = {                            # the modules' own pin names (documentation layer only: for the 1:1 paper test)
     "J1": ["5V", "GND", "3V3", "4", "3", "2", "1", "0"], "J2": ["5", "6", "7", "8", "9", "10", "20", "21"],
     "J3": ["SDA", "SCL", "VCC", "GND"], "J4": ["VCC", "GND", "SCL", "SDA", "ADDR"], "J5": ["TX", "RX", "OUT", "GND", "VCC"],
-    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"], "J10": ["GND", "GPIO8 up", "GPIO9 down"],
+    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"], "J10": ["IO2", "IO8", "IO9", "GND"],
 }
 EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GND", 8: "VCC"}   # by the module's pad number
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
@@ -326,6 +326,11 @@ def build():
     text(pcbnew.Dwgs_User, "FRONT SIDE - every part is on this side (the back has only copper and solder joints)", 0, 76.0, 1.2)
     text(pcbnew.Dwgs_User, "Paper test: place a module over its drawing, pins pointing DOWN into the holes.", 0, 74.0, 1.0)
     text(pcbnew.Dwgs_User, "ESP32 (right): plain side towards you - USB-C faces the board, so USB end is DOWN/here: ", 0, 52.0, 1.0)
+    # labels next to the expansion header pads, on the board itself: which header pin is which ESP32 pin
+    _jx, _jz, _jd = SOCKETS["J10"]
+    for _i, _nm in enumerate(PIN_LABELS["J10"]):
+        text(pcbnew.F_SilkS, _nm, _jx + 2.54 * _i, _jz - 2.6, 0.9)
+    text(pcbnew.F_SilkS, "free ESP32 pins", _jx + 3.8, _jz + 2.6, 0.8)
     text(pcbnew.Dwgs_User, "WeAct 2.13 e-paper", 5, 28.0, 1.2)
     text(pcbnew.Dwgs_User, "EPD header end", -31.0, 45.0, 0.8)
     # USB end of the SuperMini is at +x: the ESP32's own USB-C and its plug leave to the right

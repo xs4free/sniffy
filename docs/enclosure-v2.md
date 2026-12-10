@@ -95,14 +95,10 @@ Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 
    pegs into the module's holes.
 4. Plug the USB-C cable into the ESP32 through the side notch, close the cover (4 snap arms, coin notch at the bottom edge to open it again).
 
-## Target-temperature buttons (round 84)
-Two printed caps in the front wall, **below the display window** at x −6.9 and 3.1, z 18 (Ø4.8 holes, Ø8 heads standing 1.2 mm proud). Behind the wall stands the **button board**
-(19.5 × 8 mm, two 6×6×5 mm tactiles 10 mm apart, 3 solder pads for the cable) in a printed channel: a shelf (z 12.7…13.5), two side fins with 1 mm lips at the back, and the two caps in front. The board slides in from above, is stopped by the shelf
-and the lips, and is held in x by the fins; the caps' flanges (Ø6.5, inside the wall) press the switch nubs, so the switch springs push the caps back out — travel ≈ 0.3 mm.
-The 3-wire cable is soldered into the board's three pads and runs down to J10 on the carrier (~40 mm). The channel was shifted 0.4 mm left so it clears J7 on one side and the SCD40 module on the other.
-- Printed parts: `sniffy2_button_cap1.stl`, `sniffy2_button_cap2.stl` (stand on their heads, no support, ≈0.5 g each).
-- The "Sniffy" name moved down (z 12 → 8) to keep clear of the caps.
-- Nothing here is needed for the first build: leave the board and caps out and the two holes are simply blank (the caps can also be printed later).
+## Buttons / expansion (round 87)
+There are **no buttons in the housing** any more: the separate button board and the two printed caps are gone (a second PCB made the order twice as expensive). The three free
+ESP32 pins (GPIO2, GPIO8, GPIO9) plus GND are on header J10 on the carrier instead, in the free area below the display; if something is added there later it can be wired through
+the existing vent gap, or the front wall below the window can get a hole then.
 
 ## Airflow
 The front cavity (between the wall and the PCB) is a chimney: **intake slits in the bottom wall** (under the SHT40 and SCD40), **outlet slits in the top wall** (above radar, BH1750 and ESP32);

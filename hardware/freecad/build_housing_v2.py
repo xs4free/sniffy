@@ -53,7 +53,7 @@ P = dict(
     plug_w=11.0, plug_t=7.0, plug_len=25.0,
     notch_w_margin=2.0, notch_front_margin=1.5,     # notch: plug width + 2 x 2 mm in z, front edge 1.5 mm in front of the plug's front face
     # engraved name + peeking dog (identical to v0.2)
-    logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=8.0, logo_steps=6,
+    logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,
     logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=15.0,
     # vents (slots run front-to-back: vertical slits in print, no supports)
     slot=1.6, slot_pitch=3.6,
@@ -62,13 +62,6 @@ P = dict(
     arm_len_side=14.0, arm_len_tb=12.0, arm_len_bot=11.0, arm_post=3.0, arm_slot=1.2, arm_slot_out=0.8,
     snap_top_x=(1.0, 7.0), snap_bot_x=(18.0, 26.0), snap_preload=0.2,
     pry_w=10.0, pry_h=1.5, pry_d=1.0,
-    # Target-temperature buttons (round 84): a small (18 x 8 mm) button board stands vertically in the gap below the display window,
-    # in a printed channel; two printed caps go through the front wall and press its tactile switches.
-    btn_x=(-6.9, 3.1), btn_z=17.35,         # switches sit 1.6 mm and 6.1 mm from one board edge -> centre 3.85 mm from the top edge of a board at z 13.2..21.2          # cap / switch centres (front view)
-    btn_hole=4.8, btn_cap_d=8.0, btn_flange_d=6.5, btn_flange_t=0.8,
-    bb_w=19.5, bb_h=8.0, bb_t=1.6,           # the button board (19.5 mm: the switches' pad span + 0.5 mm edge clearance)
-    btn_sw=6.0, btn_sw_h=5.0,                # tactile switch body (6 x 6 x 5 mm) on the board's front face
-    btn_clear=0.3,
     # stand interface (v0.2 values: do not change, the stand STLs are reused)
     pivot_z=39.0, pivot_y=10.0, arm_w=16.0, arm_preload=1.0, pin_r=2.5, hole_clear=0.3,
     det_r=7.0, det_step=10.0, det_range=40.0, det_w=1.2, det_depth=0.4, det_len=2.2,
@@ -190,12 +183,6 @@ strip_zc = (bh[1] + bh[3]) / 2
 radar_x = (rd[0] + rd[2]) / 2
 bh_hole_x = bh[2] - bh_sensor_u                    # the light sensor chip sits bh_sensor_u mm from the header edge (v0.2 caliper photo)
 frame_zc = (dp[1] + dp[3]) / 2
-# button board: the switch nub sits 1.2 mm behind the wall's inner face (cap flange), the switch body in front of the board
-bb_y0 = t_front + 1.2 + btn_sw_h         # front face of the button board
-bb_y1 = bb_y0 + bb_t
-bb_x = (-(bb_w / 2) - 1.0, (bb_w / 2) - 1.0)   # centred on the two caps (x -10 and 0 -> centre -5)
-bb_x = (-1.9 - bb_w / 2 - 0.2, -1.9 + bb_w / 2 + 0.2)
-bb_z = (13.2, 21.2)                    # 8 mm tall: shelf above the J10 socket (12.3), top 0.55 mm below the display module (21.75)
 win_hw, win_hh = frame_w / 2 - win_inset, frame_h / 2 - win_inset
 jz, jx = GEO["esp_usb"]["z"], GEO["esp_usb"]["x_mouth"]   # the SuperMini's USB-C: centre height and mouth position
 # the SuperMini's USB-C stands on its component face (which faces the PCB): the connector is esp_top tall, so the plug is centred esp_t + esp_top/2 behind the module PCB's back face
@@ -233,15 +220,6 @@ for name, (x0, z0, x1, z1) in MOD.items():
     if name == "ESP32-C3 SuperMini":                 # the plug passes the right end: only the two left brackets
         _bk = [b_ for b_ in _bk if b_.BoundBox.Center.x < (x0 + x1) / 2]
     ribs += _bk
-# button channel: shelf (z), back rib and two side ribs; the button board slides in from the top and is trapped by the two caps
-_bb_y1 = bb_y1 + btn_clear
-ribs.append(box(bb_x[0] - 0.8, bb_x[1] + 0.8, t_front - 0.05, _bb_y1 + 0.8, bb_z[0] - 0.8, bb_z[0]))          # shelf
-for _sx in (0, 1):
-    _x = bb_x[_sx]
-    _out = (_x - 0.5, _x) if _sx == 0 else (_x, _x + 0.5)
-    ribs.append(box(_out[0], _out[1], t_front - 0.05, _bb_y1 + 0.8, bb_z[0] - 0.8, bb_z[1] + 0.4))          # side fin (0.5 thick, prints as a vertical wall)
-    _lip = (_x, _x + 1.0) if _sx == 0 else (_x - 1.0, _x)                                                  # 1 mm lip at the back: stops the board sliding backwards
-    ribs.append(box(_lip[0], _lip[1], bb_y1 + btn_clear, _bb_y1 + 0.8, bb_z[0] - 0.8, bb_z[1] + 0.4))
 shell = fuse_all(shell, ribs)
 
 cuts = []
@@ -255,9 +233,6 @@ cuts.append(box(-win_hw, win_hw, win_bevel - 0.01, t_front + 0.6, frame_zc - win
 cuts.append(box(radar_x - radar_recess_w / 2, radar_x + radar_recess_w / 2, radar_skin, t_front + 0.6, strip_zc - radar_recess_h / 2, strip_zc + radar_recess_h / 2))
 # light window: a real through hole over the BH1750 chip
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
-# two holes for the button caps (through the front wall) and a shallow counter-bore for the cap head on the outside
-for _bx in btn_x:
-    cuts.append(cyl_y(_bx, btn_z, btn_hole / 2, -1, t_front + 0.6))
 
 # USB-C plug opening in the right side wall, open to the back edge (no roof to bridge). The plug sits ABOVE the stand's pivot, so it never meets the stand arm; it passes behind the front wall (y > 4)
 cuts.append(box(inner_x - 4.0, W / 2 + 0.1, plug_y0 - notch_front_margin, Ds + 0.1, jz - plug_w / 2 - notch_w_margin, jz + plug_w / 2 + notch_w_margin))   # also takes the rounded cavity corner out of the plug's way
@@ -512,20 +487,6 @@ disp_support = box(_sup_x - _sup_t / 2, _sup_x + _sup_t / 2, _ymod, carrier_y0,
 for _z in _sup_z:                               # pegs into the module's two right-end holes (locate it in x and z)
     disp_support = disp_support.fuse(cyl_y(_sup_x, _z, 1.0, _ymod - _sup_peg_l, _ymod + 0.1))
 
-# ----------------------------------------------------------------------------- BUTTON CAPS (separate printed parts)
-# A cap = head Ø8 x 1.2 outside the wall + shaft Ø4.4 through the Ø4.8 hole + flange Ø6.5 x 0.8 inside (cannot fall in).
-# The flange rests on the switch's nub, so the switch spring returns the cap; travel 0.3-0.5 mm.
-def make_cap(bx, bz):
-    """head outside the wall, shaft through the hole, tapered flange inside (the switch spring returns it). All surfaces are
-    tapered so the part prints standing on the head without support."""
-    y_head0, y_head1 = -1.2, 0.0
-    y_shaft1 = t_front + btn_flange_t
-    c = Part.makeCone(btn_cap_d / 2 - 0.3, btn_cap_d / 2, y_head1 - y_head0, V(bx, y_head0, bz), V(0, 1, 0))
-    c = c.fuse(cyl_y(bx, bz, btn_hole / 2 - 0.2, y_head1 - 0.2, y_shaft1))
-    c = c.fuse(Part.makeCone(btn_flange_d / 2 - 0.5, btn_flange_d / 2, btn_flange_t, V(bx, t_front, bz), V(0, 1, 0)))
-    return c
-button_caps = [make_cap(bx, btn_z) for bx in btn_x]
-
 # ----------------------------------------------------------------------------- MOCK-UPS (fit checks; simplified stand-ins)
 def dedupe(pts):
     out = []
@@ -582,14 +543,8 @@ for t_ in GEO["tht"]:
     _tht.append(cyl_y(t_["x"], t_["z"], t_["d"] / 2, carrier_y0 - t_["h"], carrier_y0))
 mock["tht_parts"] = Part.makeCompound(_tht)
 mock["disp_support"] = disp_support
-# button board (18 x 8 x 1.6) with two 6 x 6 x 5 tactile switches on its front face and their nubs
-_bb = box(bb_x[0], bb_x[1], bb_y0, bb_y1, bb_z[0], bb_z[1])
-for _bx in btn_x:
-    _bb = _bb.fuse(box(_bx - btn_sw / 2, _bx + btn_sw / 2, bb_y0 - btn_sw_h, bb_y0, btn_z - btn_sw / 2, btn_z + btn_sw / 2))
-    _bb = _bb.fuse(cyl_y(_bx, btn_z, 1.75, t_front + 0.7, bb_y0 - btn_sw_h + 0.1))
-mock["button_board"] = _bb
 plug = box(jx, jx + plug_len, plug_y0, plug_y1, jz - plug_w / 2, jz + plug_w / 2)
-assembly = Part.makeCompound([v_ for k_, v_ in mock.items() if k_ != "button_board"])   # the button board goes in afterwards
+assembly = Part.makeCompound([v_ for k_, v_ in mock.items()])
 
 # ----------------------------------------------------------------------------- checks
 report = []
@@ -609,9 +564,6 @@ report.append("PLUG nearest point is %.1f mm from the pivot axis (the stand arm'
               "OK" if _rmin > arm_w / 2 + 1.0 and (jz - plug_w / 2) > pivot_z else "<-- CHECK"))
 report.append("DISPLAY SUPPORT: wall %.1f x %.1f x %.1f mm at x %.1f, pegs into the module holes at z %s (assumed O3, from the module's u=69/v=3 and v=27), pins into the carrier"
               % (_sup_t, carrier_y0 - _ymod, max(_sup_z) - min(_sup_z) + 8.0, _sup_x, _sup_z))
-report.append("BUTTONS: board %.1f x %.1f mm at y %.1f..%.1f (z %.1f..%.1f), caps at x %s z %.1f; cap flange reaches y %.1f, the switch's front face is at y %.1f -> the nub bridges %.2f mm; holes Ø%.1f"
-              % (bb_w, bb_h, bb_y0, bb_y1, bb_z[0], bb_z[1], btn_x, btn_z, t_front + btn_flange_t, bb_y0 - btn_sw_h,
-                 (bb_y0 - btn_sw_h) - (t_front + btn_flange_t), btn_hole))
 report.append("PLUG y %.2f .. %.2f at z %.1f (centred on the SuperMini's USB-C, behind the front wall)" % (plug_y0, plug_y1, jz))
 report.append("USB-C NOTCH in the right wall: %.1f mm wide (plug %.0f + 2 x %.1f), from y %.2f to the back edge (plug front face at y %.2f); %.2f mm of side wall stays at the front"
               % (plug_w + 2 * notch_w_margin, plug_w, notch_w_margin, plug_y0 - notch_front_margin, plug_y0, plug_y0 - notch_front_margin))
@@ -704,39 +656,4 @@ _sp = disp_support.copy()
 _sp.rotate(V(0, 0, 0), V(1, 0, 0), -90)                      # y up, carrier side on the bed: the pegs at the module end point up
 _b = _sp.BoundBox
 export("sniffy2_disp_support", _sp, 0, (-(_b.XMin + _b.XMax) / 2, -_b.YMin, -_b.ZMin))
-for _i, _c in enumerate(button_caps, start=1):                       # print standing on the head (y becomes the vertical axis)
-    _c2 = _c.copy()
-    _c2.rotate(V(0, 0, 0), V(1, 0, 0), 90)                           # head down on the bed, flange on top
-    _b2 = _c2.BoundBox
-    export("sniffy2_button_cap%d" % _i, _c2, 0, (-(_b2.XMin + _b2.XMax) / 2, -(_b2.YMin + _b2.YMax) / 2, -_b2.ZMin))
-for n_, s_ in (("shell", shell), ("cover", cover)):
-    report.append("PART %s valid=%s volume %.0f mm3 (%.0f g PLA)" % (n_, s_.isValid(), s_.Volume, s_.Volume * 1.24e-3))
-# geometry the doc renderer needs (hardware/tools/render_docs_v2.py), body frame, mm
-_hcfg = dict(stack_d=stack_d, socket_h=socket_h, hdr_body=hdr_body, carrier_t=carrier_t, t_front=t_front, D=D, Ds=Ds,
-             pcb_t=disp_pcb_t, panel_t=panel_t, radar_t=radar_t, bh_t=bh_t, bh_chip_h=bh_chip_h, esp_t=esp_t, esp_top=esp_top, esp_blob=esp_blob,
-             scd_t=scd_t, sht_t=sht_t, radar_skin=radar_skin, win_bevel=win_bevel, plug_w=plug_w, plug_t=plug_t,
-             modules={n: {"z0": v[1], "z1": v[3], "y_back": y_back(n), "y_front": _front[n]} for n, v in MOD.items()},
-             tht=[{"ref": t_["ref"], "z": t_["z"], "d": t_["d"], "h": t_["h"], "x": t_["x"]} for t_ in GEO["tht"]])
-json.dump(_hcfg, open(os.path.join(here, "heights_v2.json"), "w"), indent=1)
-json.dump({
-    "display_active": {"x0": -frame_w / 2, "x1": frame_w / 2, "z0": frame_zc - frame_h / 2, "z1": frame_zc + frame_h / 2, "y": _front["WeAct 2.13 e-paper"]},
-    "D": D, "body_lift": 5.0, "yoke_back_y": pivot_y + arm_w / 2, "base_shift": 5 + 6.0, "pivot_z": pivot_z,
-}, open(os.path.join(here, "render_meta_v2.json"), "w"), indent=1)
-# component preview models for the docs renders: SNIFFY_PREVIEW_DIR=/tmp/prev2 freecadcmd build_housing_v2.py
-_pv = os.environ.get("SNIFFY_PREVIEW_DIR")
-if _pv:
-    os.makedirs(_pv, exist_ok=True)
-    _colors = {"shell": (235, 235, 238), "carrier": (45, 115, 70), "sockets": (35, 35, 40), "radar": (70, 70, 85), "bh1750": (200, 70, 70),
-               "display": (225, 225, 215), "esp32": (50, 60, 150), "scd40": (235, 235, 235), "sht40": (230, 200, 70), "tht_parts": (70, 110, 200), "usb_plug": (90, 90, 90)}
-    _all = dict(mock)
-    _all["shell"] = shell_core
-    _all["usb_plug"] = plug
-    for _n, _s in _all.items():
-        _t = App.newDocument("pv_" + _n)
-        _o = _t.addObject("Part::Feature", _n)
-        _o.Shape = _s
-        _t.recompute()
-        Mesh.export([_o], os.path.join(_pv, _n + ".stl"))
-        App.closeDocument(_t.Name)
-    json.dump({k: list(v) for k, v in _colors.items() if k in _all}, open(os.path.join(_pv, "colors.json"), "w"))
 print("\n".join(report))
