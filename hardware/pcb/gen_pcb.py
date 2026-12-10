@@ -45,7 +45,7 @@ SLOT = 1.0
 # ESP32-C3 SuperMini, long edge horizontal, USB-C towards +x (the right wall), component side towards the PCB (its USB-C stays inside the case and the cable goes through the side wall)
 ESP_P1X, ESP_ZTOP, ESP_ZBOT = 41.2, 71.22, 55.98                    # pin 1 (USB end) x; z of the two header rows (15.24 apart)
 ANTENNA = (21.0, 58.0, 28.0, 69.0)                                  # copper keep-out under the SuperMini's PCB antenna (x0, z0, x1, z1)
-HOLES = [(-40.5, 8.0), (-6.0, 18.0), (42.5, 12.0), (42.0, 45.0), (-42.0, 47.0), (6.0, 55.5)]   # 6 posts: bottom edge x3, right middle, left of the display, above the display
+HOLES = [(-40.5, 8.0), (-6.0, 18.0), (42.5, 12.0), (42.0, 45.0), (-42.0, 47.0), (6.0, 55.5)]   # 6 posts: bottom left/middle/right, right middle, left of the display, above the display
 
 # modules as housed (front view outlines, for the silkscreen): name -> (x0, z0, x1, z1)
 MODULES = {
@@ -64,23 +64,25 @@ RADAR_P1X = RADAR_X0 + 3.6 + 1.27
 SOCKETS = {
     "J1": (ESP_P1X, ESP_ZTOP, "left"), "J2": (ESP_P1X, ESP_ZBOT, "left"),      # power row on TOP, GPIO row below; both read leftwards from the USB end (owner, round 77)
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
-    "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
+    "J4": (-1.5, 68.7, "down"),           # BH1750: pin row 1.3 mm from the module's header edge (caliper), chip behind the Ø5 light hole at x = -12.2
     "J5": (RADAR_P1X, 69.8, "right"),     # LD2410C: header along the top edge; pad edge 3.6 mm from the LEFT corner -> the TX pin centre is 4.87 mm in
+    "J10": (-8.0, 11.0, "right"),        # expansion header: 3V3, GND, IO2, IO8, IO9 (5 pins) - bottom middle, in the free area
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
     "J9": (-23.6, 12.8, "down"),          # SHT40
 }
 PIN_LABELS = {                            # the modules' own pin names (documentation layer only: for the 1:1 paper test)
     "J1": ["5V", "GND", "3V3", "4", "3", "2", "1", "0"], "J2": ["5", "6", "7", "8", "9", "10", "20", "21"],
     "J3": ["SDA", "SCL", "VCC", "GND"], "J4": ["VCC", "GND", "SCL", "SDA", "ADDR"], "J5": ["TX", "RX", "OUT", "GND", "VCC"],
-    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"],
+    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"], "J10": ["3V3", "GND", "IO2", "IO8", "IO9"],
 }
 EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GND", 8: "VCC"}   # by the module's pad number
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
 # THT parts, standing on the FRONT face in free spots, soldered from the back: ref -> (x, z of the pad midpoint, body diameter, height above the PCB)
 THT = {
-    "C1": (4.4, 66.0, 8.0, 11.5), "C2": (14.2, 66.0, 6.3, 11.2),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
+    "C1": (4.9, 64.0, 8.0, 11.5), "C2": (14.2, 66.0, 6.3, 11.2),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
     "C3": (10.2, 18.0, 5.0, 6.5), "C5": (-38.9, 26.0, 5.0, 6.5), "C6": (-38.9, 34.0, 5.0, 6.5),   # 100 nF radial ceramic (common D5 bodies at 2.5 mm pitch), C5/C6 in the left strip, clear of the pivot gusset (z 34.5..43.5)
-    "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),                         # DNP I2C pull-ups
+    "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),
+                                                   # 10k pull-up for GPIO2, right under the ESP32 module (outside the antenna keep-out)                         # DNP I2C pull-ups
 }
 
 
@@ -212,7 +214,7 @@ def build():
     ns = ds.m_NetSettings
     dflt = ns.GetDefaultNetclass()
     dflt.SetClearance(mm(0.3)); dflt.SetTrackWidth(mm(0.25)); dflt.SetViaDiameter(mm(0.6)); dflt.SetViaDrill(mm(0.3))
-    for cname, width, members in (("Power", 0.5, ["+5V", "VBUS"]), ("Rail", 0.4, ["+3V3", "GND"])):
+    for cname, width, members in (("Power", 0.4, ["+5V", "VBUS"]), ("Rail", 0.4, ["+3V3", "GND"])):
         nc = pcbnew.NETCLASS(cname)
         nc.SetClearance(mm(0.3)); nc.SetTrackWidth(mm(width)); nc.SetViaDiameter(mm(0.6)); nc.SetViaDrill(mm(0.3))
         ns.SetNetclass(cname, nc)
@@ -238,7 +240,7 @@ def build():
         else:
             fp.SetOrientationDegrees(rot)
         fp.SetDNP(bool(gs.PARTS[ref][4]))
-        if ref[0] == "J" or ref in ("R1", "R2", "C3", "C5", "C6"):
+        if ref[0] == "J" or ref in ("R1", "R2", "C1", "C2", "C3", "C5", "C6"):
             fp.Reference().SetVisible(False)
         for p in fp.Pads():
             n = pinmap[ref].get(p.GetNumber())
@@ -308,22 +310,52 @@ def build():
         t.SetTextAngleDegrees(rot)
         t.SetHorizJustify({"L": pcbnew.GR_TEXT_H_ALIGN_LEFT, "R": pcbnew.GR_TEXT_H_ALIGN_RIGHT, "C": pcbnew.GR_TEXT_H_ALIGN_CENTER}[just])
         board.Add(t)
+    # ---- silkscreen pin labels. Rule that keeps them readable: a label runs AWAY from its row (rotated 90 degrees for a horizontal
+    # row, upright for a vertical row), so it only occupies 0.8 mm along a 2.54 mm pitch and can never hit its neighbour.
+    # Pin 1 is the square pad; the paper test still prints "number + name" for every pin.
+    SILK = {"J1": (0.0, -3.0, 90, "C"), "J2": (0.0, 2.6, 90, "C"), "J3": (1.5, 0.0, 0, "L"), "J4": (-1.9, 0.0, 0, "R"),
+            "J5": (0.0, -3.0, 90, "C"), "J7": (-1.9, 0.0, 0, "R"), "J9": (1.5, 0.0, 0, "L"), "J10": (0.0, 3.6, 90, "C")}
+
+    def slabel(s_, x, z, rot, just, size=0.8):
+        for layer, mirror in ((pcbnew.F_SilkS, False), (pcbnew.B_SilkS, True)):     # the same label front and back (back mirrored)
+            t = pcbnew.PCB_TEXT(board)
+            t.SetText(s_)
+            t.SetLayer(layer)
+            t.SetPosition(V(x, z))
+            t.SetTextSize(VECTOR2I(mm(size), mm(size)))
+            t.SetTextThickness(mm(0.13))
+            t.SetTextAngleDegrees(rot)
+            t.SetMirrored(mirror)
+            _j = {"L": "R", "R": "L", "C": "C"}[just] if mirror else just      # mirroring flips the text direction: swap the anchor side
+            t.SetHorizJustify({"L": pcbnew.GR_TEXT_H_ALIGN_LEFT, "R": pcbnew.GR_TEXT_H_ALIGN_RIGHT, "C": pcbnew.GR_TEXT_H_ALIGN_CENTER}[_j])
+            board.Add(t)
+
     for ref, names in PIN_LABELS.items():
         x, z, d = SOCKETS[ref]
+        dx, dz, rot, just = SILK.get(ref, (1.9, 0.0, 0, "L"))
         for i, nm in enumerate(names):
             if d == "down":
-                label("%d %s" % (i + 1, nm), x + 2.0, z - 2.54 * i)
-            elif d == "left":                               # row towards -x, labels in the gap between the two ESP rows
-                dz = -3.2 if ref == "J2" else 3.2
-                label("%d %s" % (i + 1, nm), x - 2.54 * i, z + dz, 90, "C")
-            else:                                           # row towards +x: labels above the row (J5, clear of the module)
-                label("%d %s" % (i + 1, nm), x + 2.54 * i, z + 3.2, 90, "C")
+                slabel(nm, x + dx, z - 2.54 * i + dz, rot, just)
+            else:
+                slabel(nm, x + (2.54 * i if d == "right" else -2.54 * i) + dx, z + dz, rot, just)
+    # the e-paper 2x4 socket: pin numbers outside each column (its names are long; the paper test and the module itself label them)
+    for _pad in range(1, 9):
+        _col = 0 if _pad % 2 == 0 else -2.54
+        _row = (8 - _pad) // 2 if _pad % 2 == 0 else (7 - _pad) // 2
+        slabel(str(_pad), EPD_ORIGIN[0] + _col + (2.2 if _col == 0 else -2.2), EPD_ORIGIN[1] - 2.54 * _row,
+               0, "L" if _col == 0 else "R", size=0.8)
     for pad, nm in EPD_LABELS.items():
         col, row = (0, (8 - pad) // 2) if pad % 2 == 0 else (-2.54, (7 - pad) // 2)
         label("%d %s" % (pad, nm), EPD_ORIGIN[0] + col + (1.8 if col == 0 else -1.8), EPD_ORIGIN[1] - 2.54 * row, 0, "L" if col == 0 else "R")
     text(pcbnew.Dwgs_User, "FRONT SIDE - every part is on this side (the back has only copper and solder joints)", 0, 76.0, 1.2)
     text(pcbnew.Dwgs_User, "Paper test: place a module over its drawing, pins pointing DOWN into the holes.", 0, 74.0, 1.0)
     text(pcbnew.Dwgs_User, "ESP32 (right): plain side towards you - USB-C faces the board, so USB end is DOWN/here: ", 0, 52.0, 1.0)
+    # values next to the through-hole parts, on the board's own silkscreen (they also show up on the paper test)
+    for _ref, _txt, _x, _z, _rot in (("C1", "C1 470uF", 5.5, 58.2, 0), ("C2", "C2 220uF", 19.2, 66.0, 90),
+                                     ("C3", "C3 100nF", 10.2, 21.0, 0), ("C5", "C5 100nF", -38.9, 21.3, 0),
+                                     ("C6", "C6 100nF", -38.9, 38.8, 0)):
+        text(pcbnew.F_SilkS, _txt, _x, _z, 0.9, _rot)
+        text(pcbnew.B_SilkS, _txt, _x, _z, 0.9, _rot, True)
     text(pcbnew.Dwgs_User, "WeAct 2.13 e-paper", 5, 28.0, 1.2)
     text(pcbnew.Dwgs_User, "EPD header end", -31.0, 45.0, 0.8)
     # USB end of the SuperMini is at +x: the ESP32's own USB-C and its plug leave to the right
@@ -340,7 +372,9 @@ def build():
             c.SetEnd(V(x + d / 2, z))
             board.Add(c)
     text(pcbnew.Dwgs_User, "+ on square pad (C1, C2)", 0.0, 60.0, 0.9)
-    text(pcbnew.B_SilkS, "Sniffy carrier v0.1 (Apache-2.0)", 20.0, 40.0, 1.2, 0, True)
+    text(pcbnew.B_SilkS, "Sniffy v1.0", 20.0, 38.5, 1.6, 0, True)
+    text(pcbnew.B_SilkS, "Created by: xs4free", 20.0, 35.0, 1.0, 0, True)
+    text(pcbnew.B_SilkS, "2026-12-11", 20.0, 31.5, 1.0, 0, True)
     text(pcbnew.B_SilkS, "Power: ESP32 USB-C", 28.0, 22.0, 0.9, 0, True)
 
     ls_cu = pcbnew.LSET()
@@ -361,6 +395,20 @@ def build():
         for (x, zz) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1)):
             o.Append(mm(100 + x), mm(100 - zz))
         board.Add(z)
+    # IO2 has to escape from J1 pin 6, which is boxed in by the antenna keep-out: lay that one track by hand (the router keeps pre-routed copper)
+    def preroute(netname, segs, layer=pcbnew.F_Cu, w=0.25, pair=False):
+        n = board.FindNet(netname)
+        for seg in segs:
+            a, b = seg
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(a)
+            t.SetEnd(b)
+            t.SetWidth(mm(w))
+            t.SetLayer(layer)
+            t.SetNet(n)
+            board.Add(t)
+    _io2 = [(28.5, 71.22), (28.5, 72.45), (-4.2, 72.45), (-4.2, 11.0), (-2.92, 11.0)]   # down the left of J4 and into J10 pin 3
+    preroute("IO2", [(V(a[0], a[1]), V(b[0], b[1])) for a, b in zip(_io2[:-1], _io2[1:])], pair=True)
     keepout(*ANTENNA, True)
     # no tracks within 0.3 mm of the board edge or the slots (Freerouting does not know the edge clearance)
     e = 0.3
@@ -434,7 +482,7 @@ def route(board, path):
         raise SystemExit("Freerouting not found: " + FREEROUTING)
     if os.path.exists(ses):
         os.remove(ses)
-    r = subprocess.run([FREEROUTING, "-de", dsn, "-do", ses, "-mp", "40", "-mt", "8"], capture_output=True, text=True, timeout=1800)
+    r = subprocess.run([FREEROUTING, "-de", dsn, "-do", ses, "-mp", "300", "-mt", "8"], capture_output=True, text=True, timeout=1800)
     tail = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()][-12:]
     print("\n".join("   freerouting: " + l for l in tail))
     assert os.path.exists(ses), "Freerouting wrote no session file"

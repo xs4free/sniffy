@@ -58,10 +58,11 @@ the same number of pixels/bytes is sent per refresh, no extra RAM or CPU, and th
 **Bulk capacitors:** C1/C2 are through-hole Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall, in the forehead gap; their tops end 4.5 mm behind the wall's inner face. A 17 mm tall 470 µF would
 poke through the front wall (16 mm is all there is) – see `hardware/pcb/README.md` for what to buy.
 
-**Six mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole) carry the PCB: (−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right
-middle, and two more added round 80: **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the display, right of the BH1750**. The display area was the largest unsupported
-span, so these two stiffen exactly there; the strip left of the module is 10 mm wide (C5/C6 sit lower, at z 26/34) and the band above the window ends at z 52.2, so the post fits
-without touching the window, the modules or the corner brackets (all checked). The cover's six posts clamp the board from behind with a 0.2 mm gap – that is what really holds it
+**Six mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole; the pin only locates - the shoulder and the cover post carry the load) carry the PCB: (−40.5, 8.0), (−6.0, 18.0)
+and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the display, right of the BH1750**.
+The display area was the largest unsupported span, so these two stiffen exactly there.
+**Ø6 is the maximum:** a Ø7 shoulder was tried and the post above the display then touches the glass (0.9 mm³, checked), and Ø3 holes would not fit at the two posts that sit
+1.7 mm from a board edge. Bigger pins add no strength anyway - they only locate. The cover's six posts clamp the board from behind with a 0.2 mm gap – that is what really holds it
 (no screws).
 
 **Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
@@ -94,6 +95,11 @@ Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 
    mounting holes. Press until the board rests on the post shoulders. Then push the display support in from the back, between the board and the e-paper's right end, its two
    pegs into the module's holes.
 4. Plug the USB-C cable into the ESP32 through the side notch, close the cover (4 snap arms, coin notch at the bottom edge to open it again).
+
+## Buttons / expansion (round 87)
+There are **no buttons in the housing** any more: the separate button board and the two printed caps are gone (a second PCB made the order twice as expensive). The three free
+ESP32 pins (GPIO2, GPIO8, GPIO9) plus GND are on header J10 on the carrier instead, in the free area below the display; if something is added there later it can be wired through
+the existing vent gap, or the front wall below the window can get a hole then.
 
 ## Airflow
 The front cavity (between the wall and the PCB) is a chimney: **intake slits in the bottom wall** (under the SHT40 and SCD40), **outlet slits in the top wall** (above radar, BH1750 and ESP32);

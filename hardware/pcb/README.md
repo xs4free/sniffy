@@ -10,7 +10,7 @@ Goal of v2: no dupont wires or home-made splitters. You order **one bare PCB** (
 own header (J6); an I²C expansion header in Qwiic order (J7); bulk and decoupling capacitors and optional I²C pull-ups (not fitted, the breakouts have their own).
 **Power:** the ESP32's USB-C → its 5V pin → the `+5V` rail (LD2410C); 3V3 comes from the SuperMini's regulator. The same cable also flashes and updates the ESP32 (USB serial/JTAG), so nothing has to come out of the case.
 
-| Ref | Part (all through-hole, standing on the front face, soldered from the back) | Why |
+| Ref | Part (all through-hole, standing on the front face, soldered from the back; the value is printed in the board's silkscreen and appears on the paper test) | Why |
 |---|---|---|
 | C1 | 470 µF 10 V radial electrolytic, Ø8 (pitch 3.5), ≤ 12 mm tall (Panasonic), **+ on the square pad** | 3V3 bulk (a Ø16 × 17 mm cap does not fit) |
 | C2 | 220 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), ≤ 12 mm tall (Panasonic), + on the square pad | 5 V bulk at the radar (a Ø17 body does not fit next to C1) |
@@ -29,6 +29,14 @@ The earlier carrier USB-C (J8 with fuse and CC resistors, rounds 72–74) is gon
   SuperMini has a Schottky diode in that path (some do) the radar sees ≈ 4.7 V; the LD2410C is specified for 5–12 V, so check that it works on your board.
 - No fuse on the carrier: the cable/charger protects. Keep the **antenna keep-out** under the SuperMini's PCB antenna (both layers, no copper, tracks or vias); the antenna now faces the PCB across ≈ 8 mm of air.
 - Flashing: first flash on the bench or through the same cable before closing the case; later updates go over the air or through the cable.
+
+## Silkscreen labels (round 92)
+Every socket pin carries the module's own pin **name** on the board's silkscreen, so the board can be probed without the paper drawing: LD2410C `TX RX OUT GND VCC`, BH1750
+`VCC GND SCL SDA ADDR`, SHT40 `VIN GND SCL SDA`, SCD40 `SDA SCL VCC GND`, ESP32 `5V GND 3V3 4 3 2 1 0` (J1) and `5 6 7 8 9 10 20 21` (J2), J10 `3V3 GND IO2 IO8 IO9`, and
+the e-paper socket numbered `1…8` (its names are too long to sit between the pads; they are on the paper test and on the module itself). The capacitors show `C1 470uF`,
+`C2 220uF`, `C3/C5/C6 100nF`. Pin 1 is always the square pad.
+- **No label touches another one:** each label runs away from its row (rotated 90° beside a horizontal row, upright beside a vertical one), so it only occupies 0.8 mm of a
+  2.54 mm pitch. KiCad's silk checks are part of the DRC run and must stay at zero — the current board passes `pcb drc` with 0 violations and 0 unconnected items.
 
 ## Layout (round 73): `gen_pcb.py`, `export_fab.py`
 ![front (the side facing the front wall: sockets)](../../docs/images/pcb-v2-layout-front.png)
@@ -62,7 +70,7 @@ on the module (table below). Pin 1 of every socket is the square pad; every pad 
 The header pins must land in the holes AND the module's pin names must match the labels. If a label does not match your module, tell me which one: the orders are parameters
 (`PARTS` / `SOCKETS`), one line to flip.
 
-**Checked on your modules (rounds 76–77):** the LD2410C header is 3.6 mm from the LEFT corner measured to the **pad edge** (TX left) – confirmed, so the TX pin centre is 4.87 mm from the module's left edge; the whole forehead group moved 1.1 mm right in round 82, so pin 1 is at x = −37.33 and the module (x −42.2 … −20.2) sits 1.5 mm inside the board's left edge; the BH1750 reads VCC, GND, SCL, SDA, ADDR top to
+**Checked on your modules (rounds 76–90):** the LD2410C header is 3.6 mm from the LEFT corner measured to the **pad edge** (TX left) – confirmed, so the TX pin centre is 4.87 mm from the module's left edge; the whole forehead group moved 1.1 mm right in round 82, so pin 1 is at x = −37.33 and the module (x −42.2 … −20.2) sits 1.5 mm inside the board's left edge; the BH1750 reads VCC, GND, SCL, SDA, ADDR top to
 bottom; the SHT40 VIN, GND, SCL, SDA; the SCD40 SDA, SCL, VCC, GND; the ESP32's power row (5V, GND, 3V3, 4, 3, 2, 1, 0) is the TOP row and the GPIO row (5…21) the bottom one,
 both reading leftwards from the USB end. All socket pin orders in the schematic are now exactly that reading order, so the paper test and the silkscreen agree.
 If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOCKETS`.
@@ -71,8 +79,25 @@ If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOC
 - Sockets: **8.5 mm** (spec sheet; the model uses 8.5 + 2.9 mm header → the module PCB sits 11.4 mm in front of the carrier). Any 8.5–9 mm socket works; a taller one only moves that module 0.5 mm closer to the wall.
 - C1 = **470 µF, Ø8 mm, pitch 3.5 mm, 11.5 mm tall** (CP_Radial_D8.0mm_P3.50mm), C2 = **220 µF, Ø6.3 mm, pitch 2.5 mm, 11.2 mm tall** (CP_Radial_D6.3mm_P2.50mm). Both are Panasonic-style radial caps and **fit**: 15.5 mm is available in front of the carrier, their tops end ≈ 4–4.5 mm behind the wall's inner face.
   Bigger bodies do not fit: a Ø16 mm 470 µF is 17 mm tall and would poke through the front wall; a Ø17 mm 220 µF does not fit next to C1.
-- Headers to buy (all 2.54 mm, female unless stated): **2 × 1×8** (ESP32 J1/J2), **2 × 1×5** (BH1750 J4, LD2410C J5), **2 × 1×4 female** (SCD40 J3, SHT40 J9), **1 × 2×4** (e-paper J6) and **1 × 1×4 male** for the optional I²C expansion (J7). Nothing is "2 per sensor": the ESP32 needs two rows, every sensor one.
+- Headers to buy (all 2.54 mm, female unless stated): **2 × 1×8** (ESP32 J1/J2), **2 × 1×5** (BH1750 J4, LD2410C J5), **2 × 1×4 female** (SCD40 J3, SHT40 J9), **1 × 2×4** (e-paper J6), **1 × 1×4 male** for the optional I²C expansion (J7) and **1 × 1×3 male** for the buttons (J10). Nothing is "2 per sensor": the ESP32 needs two rows, every sensor one.
   Separately, every module needs its own **male** header soldered on (they usually come with the breakout; the e-paper needs a 2×4 male, the ESP32 two 1×8 male).
+
+## Expansion header J10 (round 87)
+The three ESP32-C3 pins that were left over, plus **3V3 and GND**, are on one **labelled 1×5 male header (J10)**, bottom middle of the board (x −8, z 11), so something can be added later without
+touching the sockets:
+
+| J10 pin | ESP32 pin | SuperMini header | Note |
+|---|---|---|---|
+| 1 | **3V3** | J1 pin 3 | 3.3 V from the SuperMini's regulator |
+| 2 | GND | J1 pin 2 | |
+| 3 | **GPIO2** | J1 pin 6 | strapping pin: pulled up, keep it high at boot |
+| 4 | **GPIO8** | J2 pin 4 | has a pull-up through the on-board blue LED's resistor |
+| 5 | **GPIO9** | J2 pin 5 | BOOT pin; low at reset = flash mode |
+
+The silkscreen prints **3V3 / GND / IO2 / IO8 / IO9** next to the pads (see "Silkscreen labels") and the paper test repeats them, so there is no guessing. All five are routed (DRC 0/0); IO2 needed one hand-placed track, because J1 pin 6 is boxed in by the antenna keep-out.
+- For buttons: GPIO8 and GPIO9 already have pull-ups, so a plain switch to GND works; add a 10 kΩ pull-up on GPIO2. Do **not** hold a button while powering up.
+- The 2.54 mm pitch also takes a Dupont/JST housing if you prefer a plug over soldering.
+- ESPHome example: `pin: {number: GPIO8, mode: INPUT, inverted: true}` with a `delayed_on: 20ms` filter.
 
 ## Direct-mount sensors instead of sockets? (decision pending, round 74; note: since round 75 the board has NO assembly at all, so this would bring it back)
 Question: which sensors could PCBWay solder onto the board instead of plugging in the breakouts? Short answer: **three of the four sensor chips can be placed by machine,
@@ -110,9 +135,9 @@ Facts and limits:
 | J4 BH1750 GY-302 | ADDR, SDA, SCL, GND, VCC | **verified** (owner's photo) |
 | J6 WeAct 2.13″ **2×4 header** (replaces the cable) | pads 1…8 = BUSY, RES, D/C, CS, SCL, SDA, GND, VCC (same order as the white connector) | **verified** (owner's photo, round 72) |
 | J9 SHT40 breakout | SDA, SCL, GND, VIN | silkscreen order from the owner's photo (`docs/measurements.md`); check the direction |
-| J1/J2 ESP32-C3 SuperMini | left: 5V, GND, 3V3, 4, 3, 2, 1, 0 / right: 5, 6, 7, 8, 9, 10, 20, 21 (component side, USB up) | ASSUMED (common Tenstar pinout) |
-| J3 SCD40 breakout | VCC, GND, SCL, SDA | ASSUMED – differs between breakouts |
-| J5 HLK-LD2410C | TX, RX, OUT, GND, VCC (5 V) | ASSUMED |
+| J1/J2 ESP32-C3 SuperMini | power row: 5V, GND, 3V3, 4, 3, 2, 1, 0 / GPIO row: 5, 6, 7, 8, 9, 10, 20, 21 | **verified** on the paper test (round 77: power row on top, both rows leftwards from the USB end) |
+| J3 SCD40 breakout | SDA, SCL, VCC, GND (read top to bottom in the front view) | **verified** on the paper test (round 77) |
+| J5 HLK-LD2410C | TX, RX, OUT, GND, VCC, TX at the left end | **verified** (rounds 76/79: header 3.6 mm from the left corner, measured to the pad edge) |
 The v1 bring-up (dupont) is the cheapest way to confirm these. Change a pin in `PARTS` in `gen_schematic.py`, re-run both scripts.
 
 ## Architecture (decided: A)
@@ -128,7 +153,7 @@ The other options (B hub board, C all-SMD) are kept for reference: B gains littl
 Superseded by the layout section above: the ESP32 is now on the front in the forehead strip (D55), not behind the display on the back.
 
 ## Next steps
-1. Paper test (above) and the three ASSUMED pin orders (ESP32 rows, SCD40, LD2410C); measure a real socket + module stack (the housing assumes 15.5 mm carrier-to-wall).
+1. ~~Paper test and the pin orders~~ done (rounds 76–90, all five modules and the ESP32 rows verified). Still worth doing once you have the sockets in hand: measure a real socket + module stack (the housing assumes 8.5 + 2.9 mm).
 2. ~~Housing around this board~~ done: [`docs/enclosure-v2.md`](../../docs/enclosure-v2.md) (`freecad/build_housing_v2.py`, reads `board_geometry.json`).
 3. Order: `fab/sniffy-carrier-gerbers.zip` as a **bare board** at PCBWay (2 layers, 1.6 mm, HASL lead-free; say in the notes that the board has **milled slots** and that no assembly is wanted). Nothing else to upload:
    no BOM, no position file, no stencil. Buy the through-hole parts in the table above (470 µF and 220 µF radial electrolytics, 3 × 100 nF radial ceramic) and the 2.54 mm sockets.

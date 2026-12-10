@@ -39,6 +39,7 @@ P = dict(
     socket_h=8.5, hdr_body=2.9,     # female socket body (spec sheet: 8.5 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
     carrier_t=1.6,
     post_r=3.0, post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
+    # post_r 3.0 = Ø6 shoulder. Tried Ø7: the post at (6, 55.5) then touches the display glass (checked, 0.9 mm3), so Ø6 is the maximum here.
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
     radar_t=1.0, bh_t=1.6, bh_chip_h=0.9, bh_sensor_u=12.0, bh_win_d=5.0,
     disp_pcb_t=1.6, panel_t=1.5, panel_w=57.4, panel_h=27.6, panel_dx_hdr=1.1,
@@ -233,6 +234,7 @@ cuts.append(box(-win_hw, win_hw, win_bevel - 0.01, t_front + 0.6, frame_zc - win
 cuts.append(box(radar_x - radar_recess_w / 2, radar_x + radar_recess_w / 2, radar_skin, t_front + 0.6, strip_zc - radar_recess_h / 2, strip_zc + radar_recess_h / 2))
 # light window: a real through hole over the BH1750 chip
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
+
 # USB-C plug opening in the right side wall, open to the back edge (no roof to bridge). The plug sits ABOVE the stand's pivot, so it never meets the stand arm; it passes behind the front wall (y > 4)
 cuts.append(box(inner_x - 4.0, W / 2 + 0.1, plug_y0 - notch_front_margin, Ds + 0.1, jz - plug_w / 2 - notch_w_margin, jz + plug_w / 2 + notch_w_margin))   # also takes the rounded cavity corner out of the plug's way
 # vents (front-to-back slits). Front cavity (between the front wall and the PCB): intake at the bottom, outlet at the top.
@@ -655,34 +657,4 @@ _sp = disp_support.copy()
 _sp.rotate(V(0, 0, 0), V(1, 0, 0), -90)                      # y up, carrier side on the bed: the pegs at the module end point up
 _b = _sp.BoundBox
 export("sniffy2_disp_support", _sp, 0, (-(_b.XMin + _b.XMax) / 2, -_b.YMin, -_b.ZMin))
-for n_, s_ in (("shell", shell), ("cover", cover)):
-    report.append("PART %s valid=%s volume %.0f mm3 (%.0f g PLA)" % (n_, s_.isValid(), s_.Volume, s_.Volume * 1.24e-3))
-# geometry the doc renderer needs (hardware/tools/render_docs_v2.py), body frame, mm
-_hcfg = dict(stack_d=stack_d, socket_h=socket_h, hdr_body=hdr_body, carrier_t=carrier_t, t_front=t_front, D=D, Ds=Ds,
-             pcb_t=disp_pcb_t, panel_t=panel_t, radar_t=radar_t, bh_t=bh_t, bh_chip_h=bh_chip_h, esp_t=esp_t, esp_top=esp_top, esp_blob=esp_blob,
-             scd_t=scd_t, sht_t=sht_t, radar_skin=radar_skin, win_bevel=win_bevel, plug_w=plug_w, plug_t=plug_t,
-             modules={n: {"z0": v[1], "z1": v[3], "y_back": y_back(n), "y_front": _front[n]} for n, v in MOD.items()},
-             tht=[{"ref": t_["ref"], "z": t_["z"], "d": t_["d"], "h": t_["h"], "x": t_["x"]} for t_ in GEO["tht"]])
-json.dump(_hcfg, open(os.path.join(here, "heights_v2.json"), "w"), indent=1)
-json.dump({
-    "display_active": {"x0": -frame_w / 2, "x1": frame_w / 2, "z0": frame_zc - frame_h / 2, "z1": frame_zc + frame_h / 2, "y": _front["WeAct 2.13 e-paper"]},
-    "D": D, "body_lift": 5.0, "yoke_back_y": pivot_y + arm_w / 2, "base_shift": 5 + 6.0, "pivot_z": pivot_z,
-}, open(os.path.join(here, "render_meta_v2.json"), "w"), indent=1)
-# component preview models for the docs renders: SNIFFY_PREVIEW_DIR=/tmp/prev2 freecadcmd build_housing_v2.py
-_pv = os.environ.get("SNIFFY_PREVIEW_DIR")
-if _pv:
-    os.makedirs(_pv, exist_ok=True)
-    _colors = {"shell": (235, 235, 238), "carrier": (45, 115, 70), "sockets": (35, 35, 40), "radar": (70, 70, 85), "bh1750": (200, 70, 70),
-               "display": (225, 225, 215), "esp32": (50, 60, 150), "scd40": (235, 235, 235), "sht40": (230, 200, 70), "tht_parts": (70, 110, 200), "usb_plug": (90, 90, 90)}
-    _all = dict(mock)
-    _all["shell"] = shell_core
-    _all["usb_plug"] = plug
-    for _n, _s in _all.items():
-        _t = App.newDocument("pv_" + _n)
-        _o = _t.addObject("Part::Feature", _n)
-        _o.Shape = _s
-        _t.recompute()
-        Mesh.export([_o], os.path.join(_pv, _n + ".stl"))
-        App.closeDocument(_t.Name)
-    json.dump({k: list(v) for k, v in _colors.items() if k in _all}, open(os.path.join(_pv, "colors.json"), "w"))
 print("\n".join(report))
