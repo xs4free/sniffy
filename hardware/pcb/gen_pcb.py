@@ -45,7 +45,7 @@ SLOT = 1.0
 # ESP32-C3 SuperMini, long edge horizontal, USB-C towards +x (the right wall), component side towards the PCB (its USB-C stays inside the case and the cable goes through the side wall)
 ESP_P1X, ESP_ZTOP, ESP_ZBOT = 41.2, 71.22, 55.98                    # pin 1 (USB end) x; z of the two header rows (15.24 apart)
 ANTENNA = (21.0, 58.0, 28.0, 69.0)                                  # copper keep-out under the SuperMini's PCB antenna (x0, z0, x1, z1)
-HOLES = [(-40.5, 8.0), (-6.0, 18.0), (42.5, 12.0), (42.0, 45.0), (-42.0, 47.0), (6.0, 55.5)]   # 6 posts: bottom edge x3, right middle, left of the display, above the display
+HOLES = [(-40.5, 8.0), (42.5, 12.0), (42.0, 45.0), (-42.0, 47.0), (6.0, 55.5)]   # 5 posts: the bottom-middle one is gone, the printed button channel stiffens that area instead
 
 # modules as housed (front view outlines, for the silkscreen): name -> (x0, z0, x1, z1)
 MODULES = {
@@ -66,7 +66,7 @@ SOCKETS = {
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
     "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
     "J5": (RADAR_P1X, 69.8, "right"),     # LD2410C: header along the top edge; pad edge 3.6 mm from the LEFT corner -> the TX pin centre is 4.87 mm in
-    "J10": (9.2, 71.6, "right"),         # button cable: GND, GPIO2 (up), GPIO9 (down) - at the top edge, where the buttons can go through the top wall
+    "J10": (-8.0, 11.0, "right"),        # button cable: GND, GPIO8 (up), GPIO9 (down) - bottom middle, next to the button board in the housing
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
     "J9": (-23.6, 12.8, "down"),          # SHT40
 }

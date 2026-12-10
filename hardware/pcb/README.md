@@ -74,13 +74,16 @@ If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOC
 - Headers to buy (all 2.54 mm, female unless stated): **2 × 1×8** (ESP32 J1/J2), **2 × 1×5** (BH1750 J4, LD2410C J5), **2 × 1×4 female** (SCD40 J3, SHT40 J9), **1 × 2×4** (e-paper J6), **1 × 1×4 male** for the optional I²C expansion (J7) and **1 × 1×3 male** for the buttons (J10). Nothing is "2 per sensor": the ESP32 needs two rows, every sensor one.
   Separately, every module needs its own **male** header soldered on (they usually come with the breakout; the e-paper needs a 2×4 male, the ESP32 two 1×8 male).
 
-## Buttons for the target temperature (round 83)
-**J10** is a 3-pin male header at the top edge (x 9.2 … 14.3, z 71.6, right next to the ESP32-row; pins 1…3 = **GND, GPIO8, GPIO9**). A 3-wire cable goes from there up into the
-top wall, where two tactile buttons can later be added to raise/lower the target temperature in Home Assistant.
-- **Why GPIO8 + GPIO9:** they are the only free pins left, and both already have a pull-up on the SuperMini — GPIO8 through the blue LED's series resistor and GPIO9 through the
-BOOT resistor — so **no external resistors are needed** and the strapping pins are safe: with no button pressed both read high at boot. GPIO2 stays free.
-- **Side effect:** pressing the GPIO8 button lights the blue LED on the module (only while it is pressed). That is harmless and can even serve as feedback.
-- Do **not** hold either button while powering up: GPIO9 low at reset = flash mode, GPIO8 low = a strapping violation.
+## Buttons for the target temperature (rounds 83–84)
+**J10** is a 3-pin male header on the carrier, bottom middle (x −8, z 11), pins **GND, GPIO8 (up), GPIO9 (down)**. A 3-wire cable goes from there to the button board that sits in a
+printed channel just behind the front wall, below the display window.
+- **Why GPIO8 + GPIO9:** the only free pins, and both already have a pull-up on the SuperMini (GPIO8 through the blue LED's resistor, GPIO9 through the BOOT resistor) → no external
+  parts, no strapping risk at boot. GPIO2 stays free. Pressing the GPIO8 button lights the blue LED (only while pressed).
+- **Do not hold a button while powering up** (GPIO9 low = flash mode).
+
+**Button board (spec; still to be laid out):** 18 × 8 mm, 1.6 mm, standing vertically in the housing channel (its plane parallel to the front wall), **2 × 6 mm tactile switches with
+their centres 10 mm apart** (they must line up with the two caps at x −6.5 and 3.5, z 18 in the housing), and **3 solder pads at the bottom edge** for the cable (GND, SW_UP, SW_DOWN).
+Suggested connections: switch pad 1 → signal, pad 2 → GND; GND is the shared wire.
 - ESPHome:
 ```yaml
 binary_sensor:
@@ -93,8 +96,7 @@ binary_sensor:
     name: "Target temperature down"
     filters: [delayed_on: 20ms]
 ```
-Then in HA: `number.set_value` on the target-temperature helper, ±0.5 °C per press.
-- Buy one 1×3 male header (or a 3-pin JST/Dupont cable) plus 2 tactile buttons; the housing already has room for them (see `docs/enclosure-v2.md`).
+Then in HA: `number.set_value` on a target-temperature helper, ±0.5 °C per press.
 
 ## Direct-mount sensors instead of sockets? (decision pending, round 74; note: since round 75 the board has NO assembly at all, so this would bring it back)
 Question: which sensors could PCBWay solder onto the board instead of plugging in the breakouts? Short answer: **three of the four sensor chips can be placed by machine,
