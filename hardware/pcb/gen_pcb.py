@@ -317,15 +317,18 @@ def build():
             "J5": (0.0, -3.0, 90, "C"), "J7": (-1.9, 0.0, 0, "R"), "J9": (1.5, 0.0, 0, "L"), "J10": (0.0, 3.6, 90, "C")}
 
     def slabel(s_, x, z, rot, just, size=0.8):
-        t = pcbnew.PCB_TEXT(board)
-        t.SetText(s_)
-        t.SetLayer(pcbnew.F_SilkS)
-        t.SetPosition(V(x, z))
-        t.SetTextSize(VECTOR2I(mm(size), mm(size)))
-        t.SetTextThickness(mm(0.13))
-        t.SetTextAngleDegrees(rot)
-        t.SetHorizJustify({"L": pcbnew.GR_TEXT_H_ALIGN_LEFT, "R": pcbnew.GR_TEXT_H_ALIGN_RIGHT, "C": pcbnew.GR_TEXT_H_ALIGN_CENTER}[just])
-        board.Add(t)
+        for layer, mirror in ((pcbnew.F_SilkS, False), (pcbnew.B_SilkS, True)):     # the same label front and back (back mirrored)
+            t = pcbnew.PCB_TEXT(board)
+            t.SetText(s_)
+            t.SetLayer(layer)
+            t.SetPosition(V(x, z))
+            t.SetTextSize(VECTOR2I(mm(size), mm(size)))
+            t.SetTextThickness(mm(0.13))
+            t.SetTextAngleDegrees(rot)
+            t.SetMirrored(mirror)
+            _j = {"L": "R", "R": "L", "C": "C"}[just] if mirror else just      # mirroring flips the text direction: swap the anchor side
+            t.SetHorizJustify({"L": pcbnew.GR_TEXT_H_ALIGN_LEFT, "R": pcbnew.GR_TEXT_H_ALIGN_RIGHT, "C": pcbnew.GR_TEXT_H_ALIGN_CENTER}[_j])
+            board.Add(t)
 
     for ref, names in PIN_LABELS.items():
         x, z, d = SOCKETS[ref]
@@ -352,6 +355,7 @@ def build():
                                      ("C3", "C3 100nF", 10.2, 21.0, 0), ("C5", "C5 100nF", -38.9, 21.3, 0),
                                      ("C6", "C6 100nF", -38.9, 38.8, 0)):
         text(pcbnew.F_SilkS, _txt, _x, _z, 0.9, _rot)
+        text(pcbnew.B_SilkS, _txt, _x, _z, 0.9, _rot, True)
     text(pcbnew.Dwgs_User, "WeAct 2.13 e-paper", 5, 28.0, 1.2)
     text(pcbnew.Dwgs_User, "EPD header end", -31.0, 45.0, 0.8)
     # USB end of the SuperMini is at +x: the ESP32's own USB-C and its plug leave to the right
