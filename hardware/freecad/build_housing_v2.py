@@ -39,6 +39,7 @@ P = dict(
     socket_h=8.5, hdr_body=2.9,     # female socket body (spec sheet: 8.5 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
     carrier_t=1.6,
     post_r=3.0, post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
+    # post_r 3.0 = Ø6 shoulder. Tried Ø7: the post at (6, 55.5) then touches the display glass (checked, 0.9 mm3), so Ø6 is the maximum here.
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
     radar_t=1.0, bh_t=1.6, bh_chip_h=0.9, bh_sensor_u=12.0, bh_win_d=5.0,
     disp_pcb_t=1.6, panel_t=1.5, panel_w=57.4, panel_h=27.6, panel_dx_hdr=1.1,

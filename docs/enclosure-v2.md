@@ -58,10 +58,11 @@ the same number of pixels/bytes is sent per refresh, no extra RAM or CPU, and th
 **Bulk capacitors:** C1/C2 are through-hole Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall, in the forehead gap; their tops end 4.5 mm behind the wall's inner face. A 17 mm tall 470 µF would
 poke through the front wall (16 mm is all there is) – see `hardware/pcb/README.md` for what to buy.
 
-**Six mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole) carry the PCB: (−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right
-middle, and two more added round 80: **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the display, right of the BH1750**. The display area was the largest unsupported
-span, so these two stiffen exactly there; the strip left of the module is 10 mm wide (C5/C6 sit lower, at z 26/34) and the band above the window ends at z 52.2, so the post fits
-without touching the window, the modules or the corner brackets (all checked). The cover's six posts clamp the board from behind with a 0.2 mm gap – that is what really holds it
+**Six mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole; the pin only locates - the shoulder and the cover post carry the load) carry the PCB: (−40.5, 8.0), (−6.0, 18.0)
+and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the display, right of the BH1750**.
+The display area was the largest unsupported span, so these two stiffen exactly there.
+**Ø6 is the maximum:** a Ø7 shoulder was tried and the post above the display then touches the glass (0.9 mm³, checked), and Ø3 holes would not fit at the two posts that sit
+1.7 mm from a board edge. Bigger pins add no strength anyway - they only locate. The cover's six posts clamp the board from behind with a 0.2 mm gap – that is what really holds it
 (no screws).
 
 **Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
