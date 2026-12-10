@@ -310,16 +310,37 @@ def build():
         t.SetTextAngleDegrees(rot)
         t.SetHorizJustify({"L": pcbnew.GR_TEXT_H_ALIGN_LEFT, "R": pcbnew.GR_TEXT_H_ALIGN_RIGHT, "C": pcbnew.GR_TEXT_H_ALIGN_CENTER}[just])
         board.Add(t)
+    # ---- silkscreen pin labels. Rule that keeps them readable: a label runs AWAY from its row (rotated 90 degrees for a horizontal
+    # row, upright for a vertical row), so it only occupies 0.8 mm along a 2.54 mm pitch and can never hit its neighbour.
+    # Pin 1 is the square pad; the paper test still prints "number + name" for every pin.
+    SILK = {"J1": (0.0, -3.0, 90, "C"), "J2": (0.0, 2.6, 90, "C"), "J3": (1.5, 0.0, 0, "L"), "J4": (-1.9, 0.0, 0, "R"),
+            "J5": (0.0, -3.0, 90, "C"), "J7": (-1.9, 0.0, 0, "R"), "J9": (1.5, 0.0, 0, "L"), "J10": (0.0, 3.6, 90, "C")}
+
+    def slabel(s_, x, z, rot, just, size=0.8):
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(s_)
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetPosition(V(x, z))
+        t.SetTextSize(VECTOR2I(mm(size), mm(size)))
+        t.SetTextThickness(mm(0.13))
+        t.SetTextAngleDegrees(rot)
+        t.SetHorizJustify({"L": pcbnew.GR_TEXT_H_ALIGN_LEFT, "R": pcbnew.GR_TEXT_H_ALIGN_RIGHT, "C": pcbnew.GR_TEXT_H_ALIGN_CENTER}[just])
+        board.Add(t)
+
     for ref, names in PIN_LABELS.items():
         x, z, d = SOCKETS[ref]
+        dx, dz, rot, just = SILK.get(ref, (1.9, 0.0, 0, "L"))
         for i, nm in enumerate(names):
             if d == "down":
-                label("%d %s" % (i + 1, nm), x + 2.0, z - 2.54 * i)
-            elif d == "left":                               # row towards -x, labels in the gap between the two ESP rows
-                dz = -3.2 if ref == "J2" else 3.2
-                label("%d %s" % (i + 1, nm), x - 2.54 * i, z + dz, 90, "C")
-            else:                                           # row towards +x: labels above the row (J5, clear of the module)
-                label("%d %s" % (i + 1, nm), x + 2.54 * i, z + 3.2, 90, "C")
+                slabel(nm, x + dx, z - 2.54 * i + dz, rot, just)
+            else:
+                slabel(nm, x + (2.54 * i if d == "right" else -2.54 * i) + dx, z + dz, rot, just)
+    # the e-paper 2x4 socket: pin numbers outside each column (its names are long; the paper test and the module itself label them)
+    for _pad in range(1, 9):
+        _col = 0 if _pad % 2 == 0 else -2.54
+        _row = (8 - _pad) // 2 if _pad % 2 == 0 else (7 - _pad) // 2
+        slabel(str(_pad), EPD_ORIGIN[0] + _col + (2.2 if _col == 0 else -2.2), EPD_ORIGIN[1] - 2.54 * _row,
+               0, "L" if _col == 0 else "R", size=0.8)
     for pad, nm in EPD_LABELS.items():
         col, row = (0, (8 - pad) // 2) if pad % 2 == 0 else (-2.54, (7 - pad) // 2)
         label("%d %s" % (pad, nm), EPD_ORIGIN[0] + col + (1.8 if col == 0 else -1.8), EPD_ORIGIN[1] - 2.54 * row, 0, "L" if col == 0 else "R")
@@ -331,11 +352,6 @@ def build():
                                      ("C3", "C3 100nF", 10.2, 21.0, 0), ("C5", "C5 100nF", -38.9, 21.3, 0),
                                      ("C6", "C6 100nF", -38.9, 38.8, 0)):
         text(pcbnew.F_SilkS, _txt, _x, _z, 0.9, _rot)
-    # labels next to the expansion header pads, on the board itself: which header pin is which ESP32 pin
-    _jx, _jz, _jd = SOCKETS["J10"]
-    for _i, _nm in enumerate(PIN_LABELS["J10"]):
-        text(pcbnew.F_SilkS, _nm, _jx + 2.54 * _i, _jz - 2.6, 0.9)
-    text(pcbnew.F_SilkS, "free ESP32 pins", _jx + 3.8, _jz + 2.6, 0.8)
     text(pcbnew.Dwgs_User, "WeAct 2.13 e-paper", 5, 28.0, 1.2)
     text(pcbnew.Dwgs_User, "EPD header end", -31.0, 45.0, 0.8)
     # USB end of the SuperMini is at +x: the ESP32's own USB-C and its plug leave to the right
@@ -352,7 +368,9 @@ def build():
             c.SetEnd(V(x + d / 2, z))
             board.Add(c)
     text(pcbnew.Dwgs_User, "+ on square pad (C1, C2)", 0.0, 60.0, 0.9)
-    text(pcbnew.B_SilkS, "Sniffy carrier v0.1 (Apache-2.0)", 20.0, 40.0, 1.2, 0, True)
+    text(pcbnew.B_SilkS, "Sniffy v1.0", 20.0, 38.5, 1.6, 0, True)
+    text(pcbnew.B_SilkS, "Created by: xs4free", 20.0, 35.0, 1.0, 0, True)
+    text(pcbnew.B_SilkS, "2026-12-11", 20.0, 31.5, 1.0, 0, True)
     text(pcbnew.B_SilkS, "Power: ESP32 USB-C", 28.0, 22.0, 0.9, 0, True)
 
     ls_cu = pcbnew.LSET()

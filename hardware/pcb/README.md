@@ -30,6 +30,14 @@ The earlier carrier USB-C (J8 with fuse and CC resistors, rounds 72–74) is gon
 - No fuse on the carrier: the cable/charger protects. Keep the **antenna keep-out** under the SuperMini's PCB antenna (both layers, no copper, tracks or vias); the antenna now faces the PCB across ≈ 8 mm of air.
 - Flashing: first flash on the bench or through the same cable before closing the case; later updates go over the air or through the cable.
 
+## Silkscreen labels (round 92)
+Every socket pin carries the module's own pin **name** on the board's silkscreen, so the board can be probed without the paper drawing: LD2410C `TX RX OUT GND VCC`, BH1750
+`VCC GND SCL SDA ADDR`, SHT40 `VIN GND SCL SDA`, SCD40 `SDA SCL VCC GND`, ESP32 `5V GND 3V3 4 3 2 1 0` (J1) and `5 6 7 8 9 10 20 21` (J2), J10 `3V3 GND IO2 IO8 IO9`, and
+the e-paper socket numbered `1…8` (its names are too long to sit between the pads; they are on the paper test and on the module itself). The capacitors show `C1 470uF`,
+`C2 220uF`, `C3/C5/C6 100nF`. Pin 1 is always the square pad.
+- **No label touches another one:** each label runs away from its row (rotated 90° beside a horizontal row, upright beside a vertical one), so it only occupies 0.8 mm of a
+  2.54 mm pitch. KiCad's silk checks are part of the DRC run and must stay at zero — the current board passes `pcb drc` with 0 violations and 0 unconnected items.
+
 ## Layout (round 73): `gen_pcb.py`, `export_fab.py`
 ![front (the side facing the front wall: sockets)](../../docs/images/pcb-v2-layout-front.png)
 ![back (copper only; seen from behind, so mirrored)](../../docs/images/pcb-v2-layout-back.png)
@@ -86,7 +94,7 @@ touching the sockets:
 | 4 | **GPIO8** | J2 pin 4 | has a pull-up through the on-board blue LED's resistor |
 | 5 | **GPIO9** | J2 pin 5 | BOOT pin; low at reset = flash mode |
 
-The silkscreen prints **3V3 / GND / IO2 / IO8 / IO9** next to the pads and the paper test repeats them, so there is no guessing. All five are routed (DRC 0/0); IO2 needed one hand-placed track, because J1 pin 6 is boxed in by the antenna keep-out.
+The silkscreen prints **3V3 / GND / IO2 / IO8 / IO9** next to the pads (see "Silkscreen labels") and the paper test repeats them, so there is no guessing. All five are routed (DRC 0/0); IO2 needed one hand-placed track, because J1 pin 6 is boxed in by the antenna keep-out.
 - For buttons: GPIO8 and GPIO9 already have pull-ups, so a plain switch to GND works; add a 10 kΩ pull-up on GPIO2. Do **not** hold a button while powering up.
 - The 2.54 mm pitch also takes a Dupont/JST housing if you prefer a plug over soldering.
 - ESPHome example: `pin: {number: GPIO8, mode: INPUT, inverted: true}` with a `delayed_on: 20ms` filter.
