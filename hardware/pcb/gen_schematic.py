@@ -62,8 +62,9 @@ PARTS = {
            "I2C pull-up, DNP (breakouts have their own)", ""),
     # Every free ESP32-C3 pin on one labelled header, for whatever comes later (buttons, a sensor...): GPIO2, GPIO8, GPIO9 + GND.
     # GPIO8 is pulled up through the on-board blue LED's resistor and GPIO9 has the module's BOOT resistor, so a plain button to GND works without extra parts.
-    "J10": ("Connector_Generic:Conn_01x04", "Expansion: IO2, IO8, IO9, GND", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-            {1: "IO2", 2: "IO8", 3: "IO9", 4: "GND"}, False, "male header with the three free GPIOs and GND, labelled on the silkscreen", ""),
+    "J10": ("Connector_Generic:Conn_01x05", "Expansion: 3V3, GND, IO2, IO8, IO9", "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+            {1: "+3V3", 2: "GND", 3: "IO2", 4: "IO8", 5: "IO9"}, False,
+            "male header: 3V3 and GND first (so a module can be fed), then the three free GPIOs; labelled on the silkscreen", ""),
 }
 # schematic position of every part (mm, on a 2.54 mm grid)
 POS = {"J1": (50.8, 60.96), "J2": (50.8, 106.68), "J3": (139.7, 40.64), "J4": (139.7, 76.2), "J5": (139.7, 111.76),

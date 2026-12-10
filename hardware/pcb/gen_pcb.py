@@ -66,14 +66,14 @@ SOCKETS = {
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
     "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
     "J5": (RADAR_P1X, 69.8, "right"),     # LD2410C: header along the top edge; pad edge 3.6 mm from the LEFT corner -> the TX pin centre is 4.87 mm in
-    "J10": (-8.0, 11.0, "right"),        # expansion header: IO2, IO8, IO9, GND - bottom middle, in the free area
+    "J10": (-8.0, 11.0, "right"),        # expansion header: 3V3, GND, IO2, IO8, IO9 (5 pins) - bottom middle, in the free area
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
     "J9": (-23.6, 12.8, "down"),          # SHT40
 }
 PIN_LABELS = {                            # the modules' own pin names (documentation layer only: for the 1:1 paper test)
     "J1": ["5V", "GND", "3V3", "4", "3", "2", "1", "0"], "J2": ["5", "6", "7", "8", "9", "10", "20", "21"],
     "J3": ["SDA", "SCL", "VCC", "GND"], "J4": ["VCC", "GND", "SCL", "SDA", "ADDR"], "J5": ["TX", "RX", "OUT", "GND", "VCC"],
-    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"], "J10": ["IO2", "IO8", "IO9", "GND"],
+    "J7": ["GND", "3V3", "SDA", "SCL"], "J9": ["VIN", "GND", "SCL", "SDA"], "J10": ["3V3", "GND", "IO2", "IO8", "IO9"],
 }
 EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GND", 8: "VCC"}   # by the module's pad number
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
@@ -368,6 +368,20 @@ def build():
         for (x, zz) in ((x0, z0), (x1, z0), (x1, z1), (x0, z1)):
             o.Append(mm(100 + x), mm(100 - zz))
         board.Add(z)
+    # IO2 has to escape from J1 pin 6, which is boxed in by the antenna keep-out: lay that one track by hand (the router keeps pre-routed copper)
+    def preroute(netname, segs, layer=pcbnew.F_Cu, w=0.25, pair=False):
+        n = board.FindNet(netname)
+        for seg in segs:
+            a, b = seg
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(a)
+            t.SetEnd(b)
+            t.SetWidth(mm(w))
+            t.SetLayer(layer)
+            t.SetNet(n)
+            board.Add(t)
+    _io2 = [(28.5, 71.22), (28.5, 72.45), (-4.2, 72.45), (-4.2, 11.0), (-2.92, 11.0)]   # down the left of J4 and into J10 pin 3
+    preroute("IO2", [(V(a[0], a[1]), V(b[0], b[1])) for a, b in zip(_io2[:-1], _io2[1:])], pair=True)
     keepout(*ANTENNA, True)
     # no tracks within 0.3 mm of the board edge or the slots (Freerouting does not know the edge clearance)
     e = 0.3
@@ -441,7 +455,7 @@ def route(board, path):
         raise SystemExit("Freerouting not found: " + FREEROUTING)
     if os.path.exists(ses):
         os.remove(ses)
-    r = subprocess.run([FREEROUTING, "-de", dsn, "-do", ses, "-mp", "120", "-mt", "8"], capture_output=True, text=True, timeout=1800)
+    r = subprocess.run([FREEROUTING, "-de", dsn, "-do", ses, "-mp", "300", "-mt", "8"], capture_output=True, text=True, timeout=1800)
     tail = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()][-12:]
     print("\n".join("   freerouting: " + l for l in tail))
     assert os.path.exists(ses), "Freerouting wrote no session file"

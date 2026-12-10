@@ -31,7 +31,7 @@ Order the bare PCB (Gerbers only, no assembly). Parts to buy yourself, in additi
 | 4 | female header 2.54 mm: 2 × 1×4 and 2 × 1×5 | SCD40 (J3), SHT40 (J9), BH1750 (J4), LD2410C (J5) |
 | 1 | 2×4 female header 2.54 mm | e-paper (J6) |
 | 1 | 1×4 male header 2.54 mm | J7, optional I²C expansion |
-| 1 | 1×4 male header 2.54 mm | J10, the free ESP32 pins (IO2/IO8/IO9/GND) |
+| 1 | 1×5 male header 2.54 mm | J10, the free ESP32 pins + power (3V3/GND/IO2/IO8/IO9) |
 | – | Male pin headers on the modules (ESP32: **component side**, plastic on the USB-C side) | all other modules as in v1 |
 | 1 | USB-A→C cable with a straight plug (≈ 12 × 6.5 mm overmould) | goes into the ESP32 through the side wall |
 Not fitted: R1, R2 (4.7 kΩ pull-ups, the breakouts have their own).

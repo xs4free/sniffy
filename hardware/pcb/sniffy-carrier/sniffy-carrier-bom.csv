@@ -10,5 +10,5 @@
 "J6","WeAct 2.13 e-paper (2x4 header)","sniffy:PinSocket_2x04_P2.54mm_WeAct_EPD","","1",""
 "J7","I2C expansion","Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","","1",""
 "J9","SHT40 breakout","Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical","","1",""
-"J10","Expansion: IO2, IO8, IO9, GND","Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","","1",""
+"J10","Expansion: 3V3, GND, IO2, IO8, IO9","Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical","","1",""
 "R1,R2","4k7 axial (vertical)","Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical","","2","DNP"

@@ -75,17 +75,18 @@ If a module still disagrees, tell me which pad: it is one line in `PARTS` / `SOC
   Separately, every module needs its own **male** header soldered on (they usually come with the breakout; the e-paper needs a 2×4 male, the ESP32 two 1×8 male).
 
 ## Expansion header J10 (round 87)
-The three ESP32-C3 pins that were left over are on one **labelled 1×4 male header (J10)**, bottom middle of the board (x −8, z 11), so something can be added later without
+The three ESP32-C3 pins that were left over, plus **3V3 and GND**, are on one **labelled 1×5 male header (J10)**, bottom middle of the board (x −8, z 11), so something can be added later without
 touching the sockets:
 
 | J10 pin | ESP32 pin | SuperMini header | Note |
 |---|---|---|---|
-| 1 | **GPIO2** | J1 pin 6 | strapping pin: pulled up, keep it high at boot |
-| 2 | **GPIO8** | J2 pin 4 | has a pull-up through the on-board blue LED's resistor |
-| 3 | **GPIO9** | J2 pin 5 | BOOT pin; low at reset = flash mode |
-| 4 | GND | – | reference / button common |
+| 1 | **3V3** | J1 pin 3 | 3.3 V from the SuperMini's regulator |
+| 2 | GND | J1 pin 2 | |
+| 3 | **GPIO2** | J1 pin 6 | strapping pin: pulled up, keep it high at boot |
+| 4 | **GPIO8** | J2 pin 4 | has a pull-up through the on-board blue LED's resistor |
+| 5 | **GPIO9** | J2 pin 5 | BOOT pin; low at reset = flash mode |
 
-The silkscreen prints **IO2 / IO8 / IO9 / GND** next to the pads and the paper test repeats them, so there is no guessing. All four are routed (DRC 0/0).
+The silkscreen prints **3V3 / GND / IO2 / IO8 / IO9** next to the pads and the paper test repeats them, so there is no guessing. All five are routed (DRC 0/0); IO2 needed one hand-placed track, because J1 pin 6 is boxed in by the antenna keep-out.
 - For buttons: GPIO8 and GPIO9 already have pull-ups, so a plain switch to GND works; add a 10 kΩ pull-up on GPIO2. Do **not** hold a button while powering up.
 - The 2.54 mm pitch also takes a Dupont/JST housing if you prefer a plug over soldering.
 - ESPHome example: `pin: {number: GPIO8, mode: INPUT, inverted: true}` with a `delayed_on: 20ms` filter.
