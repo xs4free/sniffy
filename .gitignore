@@ -21,3 +21,4 @@ hardware/pcb/sniffy-carrier/route-unrouted.kicad_pcb
 hardware/pcb/sniffy-carrier/drc.json
 hardware/freecad/raw_v2.log
 hardware/freecad/build_v2.log
+hardware/pcb/sniffy-button/drc.json
