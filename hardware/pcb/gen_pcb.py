@@ -64,7 +64,7 @@ RADAR_P1X = RADAR_X0 + 3.6 + 1.27
 SOCKETS = {
     "J1": (ESP_P1X, ESP_ZTOP, "left"), "J2": (ESP_P1X, ESP_ZBOT, "left"),      # power row on TOP, GPIO row below; both read leftwards from the USB end (owner, round 77)
     "J3": (10.2, 13.4, "down"),           # SCD40: pin 1 at the top (ASSUMED direction, verify on paper)
-    "J4": (-2.6, 68.7, "down"),           # BH1750: chip faces the Ø5 light hole at x = -13.3
+    "J4": (-1.5, 68.7, "down"),           # BH1750: pin row 1.3 mm from the module's header edge (caliper), chip behind the Ø5 light hole at x = -12.2
     "J5": (RADAR_P1X, 69.8, "right"),     # LD2410C: header along the top edge; pad edge 3.6 mm from the LEFT corner -> the TX pin centre is 4.87 mm in
     "J10": (-8.0, 11.0, "right"),        # expansion header: 3V3, GND, IO2, IO8, IO9 (5 pins) - bottom middle, in the free area
     "J7": (-14.0, 14.7, "down"),          # I2C expansion (Qwiic order), free area next to the SHT40 tongue
@@ -79,7 +79,7 @@ EPD_LABELS = {1: "BUSY", 2: "RES", 3: "D/C", 4: "CS", 5: "SCL", 6: "SDA", 7: "GN
 EPD_ORIGIN = (-28.9, 40.55)               # custom e-paper footprint origin (right column, top row)
 # THT parts, standing on the FRONT face in free spots, soldered from the back: ref -> (x, z of the pad midpoint, body diameter, height above the PCB)
 THT = {
-    "C1": (4.4, 64.0, 8.0, 11.5), "C2": (14.2, 66.0, 6.3, 11.2),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
+    "C1": (4.9, 64.0, 8.0, 11.5), "C2": (14.2, 66.0, 6.3, 11.2),   # in the forehead gap between BH1750 and ESP32 (body D8, 3.5 mm pitch, <=11.5 mm tall)                       # bulk electrolytics between the BH1750 and the ESP32 (body d assumed; see BOM)
     "C3": (10.2, 18.0, 5.0, 6.5), "C5": (-38.9, 26.0, 5.0, 6.5), "C6": (-38.9, 34.0, 5.0, 6.5),   # 100 nF radial ceramic (common D5 bodies at 2.5 mm pitch), C5/C6 in the left strip, clear of the pivot gusset (z 34.5..43.5)
     "R1": (-7.5, 5.5, 2.5, 7.0), "R2": (-1.5, 5.5, 2.5, 7.0),
                                                    # 10k pull-up for GPIO2, right under the ESP32 module (outside the antenna keep-out)                         # DNP I2C pull-ups
