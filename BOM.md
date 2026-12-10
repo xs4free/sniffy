@@ -32,7 +32,8 @@ Order the bare PCB (Gerbers only, no assembly). Parts to buy yourself, in additi
 | 1 | 2×4 female header 2.54 mm | e-paper (J6) |
 | 1 | 1×4 male header 2.54 mm | J7, optional I²C expansion |
 | 1 | 1×3 male header 2.54 mm | J10, the two target-temperature buttons (optional for now) |
-| 2 | Tactile push button, 6 mm, cap standing ~1 mm proud | for J10; housing openings are reserved, see `docs/enclosure-v2.md` |
+| 2 | Tactile push button 6 × 6 × 5 mm | on the button board (`hardware/pcb/sniffy-button/`), with 3 wires to J10 |
+| 1 | Button board PCB 19.5 × 8 mm | `hardware/pcb/sniffy-button/fab/sniffy-button-gerbers.zip` (order it together with the carrier via panelization, or as a tiny separate order) |
 | – | Male pin headers on the modules (ESP32: **component side**, plastic on the USB-C side) | all other modules as in v1 |
 | 1 | USB-A→C cable with a straight plug (≈ 12 × 6.5 mm overmould) | goes into the ESP32 through the side wall |
 Not fitted: R1, R2 (4.7 kΩ pull-ups, the breakouts have their own).

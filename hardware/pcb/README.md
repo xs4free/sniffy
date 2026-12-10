@@ -81,9 +81,12 @@ printed channel just behind the front wall, below the display window.
   parts, no strapping risk at boot. GPIO2 stays free. Pressing the GPIO8 button lights the blue LED (only while pressed).
 - **Do not hold a button while powering up** (GPIO9 low = flash mode).
 
-**Button board (spec; still to be laid out):** 18 × 8 mm, 1.6 mm, standing vertically in the housing channel (its plane parallel to the front wall), **2 × 6 mm tactile switches with
-their centres 10 mm apart** (they must line up with the two caps at x −6.5 and 3.5, z 18 in the housing), and **3 solder pads at the bottom edge** for the cable (GND, SW_UP, SW_DOWN).
-Suggested connections: switch pad 1 → signal, pad 2 → GND; GND is the shared wire.
+**Button board (`gen_button_board.py` → `sniffy-button/`, fab zip included):** 19.5 × 8 mm, 1.6 mm, **two 6 × 6 × 5 mm tactile switches 10 mm apart** (pad1 = signal, pad2 = GND),
+**no copper traces** — the three wires are soldered straight to the switch legs: GND to pad 2 of either switch (plus a short link between the two pad-2 pairs), SW_UP to pad 1 of SW1,
+SW_DOWN to pad 1 of SW2. The board only holds the switches at the exact spacing that matches the two printed caps. `python3 hardware/pcb/gen_button_board.py` writes the board and
+`hardware/pcb/sniffy-button/fab/sniffy-button-gerbers.zip`; DRC is clean (the switch footprint's silk is trimmed by the board edge, which is only cosmetic).
+The 19.5 mm width is what the 6.5 mm pad pitch + 2 mm pads + 0.5 mm edge clearance need; it is why the caps sit at x −6.9 and +3.1 in the housing.
+
 - ESPHome:
 ```yaml
 binary_sensor:
