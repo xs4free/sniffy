@@ -97,9 +97,9 @@ Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 
 
 ## Target-temperature buttons (round 84)
 Two printed caps in the front wall, **below the display window** at x −6.9 and 3.1, z 18 (Ø4.8 holes, Ø8 heads standing 1.2 mm proud). Behind the wall stands the **button board**
-(19.5 × 8 mm, two 6×6×5 mm tactiles 10 mm apart) in a printed channel: a shelf (z 12.7…13.5), two side fins with 1 mm lips at the back, and the two caps in front. The board slides in from above, is stopped by the shelf
+(19.5 × 8 mm, two 6×6×5 mm tactiles 10 mm apart, 3 solder pads for the cable) in a printed channel: a shelf (z 12.7…13.5), two side fins with 1 mm lips at the back, and the two caps in front. The board slides in from above, is stopped by the shelf
 and the lips, and is held in x by the fins; the caps' flanges (Ø6.5, inside the wall) press the switch nubs, so the switch springs push the caps back out — travel ≈ 0.3 mm.
-The cable (3 wires, soldered to the switch legs) runs down to J10 on the carrier (~40 mm). The channel was shifted 0.4 mm left so it clears J7 on one side and the SCD40 module on the other.
+The 3-wire cable is soldered into the board's three pads and runs down to J10 on the carrier (~40 mm). The channel was shifted 0.4 mm left so it clears J7 on one side and the SCD40 module on the other.
 - Printed parts: `sniffy2_button_cap1.stl`, `sniffy2_button_cap2.stl` (stand on their heads, no support, ≈0.5 g each).
 - The "Sniffy" name moved down (z 12 → 8) to keep clear of the caps.
 - Nothing here is needed for the first build: leave the board and caps out and the two holes are simply blank (the caps can also be printed later).

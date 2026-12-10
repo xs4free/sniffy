@@ -81,11 +81,12 @@ printed channel just behind the front wall, below the display window.
   parts, no strapping risk at boot. GPIO2 stays free. Pressing the GPIO8 button lights the blue LED (only while pressed).
 - **Do not hold a button while powering up** (GPIO9 low = flash mode).
 
-**Button board (`gen_button_board.py` → `sniffy-button/`, fab zip included):** 19.5 × 8 mm, 1.6 mm, **two 6 × 6 × 5 mm tactile switches 10 mm apart** (pad1 = signal, pad2 = GND),
-**no copper traces** — the three wires are soldered straight to the switch legs: GND to pad 2 of either switch (plus a short link between the two pad-2 pairs), SW_UP to pad 1 of SW1,
-SW_DOWN to pad 1 of SW2. The board only holds the switches at the exact spacing that matches the two printed caps. `python3 hardware/pcb/gen_button_board.py` writes the board and
-`hardware/pcb/sniffy-button/fab/sniffy-button-gerbers.zip`; DRC is clean (the switch footprint's silk is trimmed by the board edge, which is only cosmetic).
-The 19.5 mm width is what the 6.5 mm pad pitch + 2 mm pads + 0.5 mm edge clearance need; it is why the caps sit at x −6.9 and +3.1 in the housing.
+**Button board (`gen_button_board.py` → `sniffy-button/`, fab zip included):** 19.5 × 8 mm, 1.6 mm, **two 6 × 6 × 5 mm tactile switches 10 mm apart**, with **three through-hole
+solder pads** in the strip between them (2 mm pitch): **1 = SW_DN, 2 = GND, 3 = SW_UP**. The copper is routed: each switch's signal pad goes straight across to its solder pad, and GND
+runs from both switches' GND pads to the middle pad; the two pads of each switch contact are also linked, which doubles as a mechanical joint.
+A 3-wire cable is soldered into the pads (a 3-pin housing also fits the 2 mm pitch), so nothing is soldered to the switch legs any more. The switches use a copy of the KiCad
+`SW_PUSH_6mm` footprint with **1.4 mm pads** (`sniffy.pretty`) so that everything fits; switch 1 is turned 180° so its signal row faces the solder pads.
+`python3 hardware/pcb/gen_button_board.py` writes the board, checks the pad rows and nets and the Gerber zip; DRC: 0 errors, 0 unconnected.
 
 - ESPHome:
 ```yaml

@@ -64,7 +64,7 @@ P = dict(
     pry_w=10.0, pry_h=1.5, pry_d=1.0,
     # Target-temperature buttons (round 84): a small (18 x 8 mm) button board stands vertically in the gap below the display window,
     # in a printed channel; two printed caps go through the front wall and press its tactile switches.
-    btn_x=(-6.9, 3.1), btn_z=18.0,          # shifted 0.4 mm left so the channel clears J7 on the left and the SCD40 on the right          # cap / switch centres (front view)
+    btn_x=(-6.9, 3.1), btn_z=17.35,         # switches sit 1.6 mm and 6.1 mm from one board edge -> centre 3.85 mm from the top edge of a board at z 13.2..21.2          # cap / switch centres (front view)
     btn_hole=4.8, btn_cap_d=8.0, btn_flange_d=6.5, btn_flange_t=0.8,
     bb_w=19.5, bb_h=8.0, bb_t=1.6,           # the button board (19.5 mm: the switches' pad span + 0.5 mm edge clearance)
     btn_sw=6.0, btn_sw_h=5.0,                # tactile switch body (6 x 6 x 5 mm) on the board's front face
@@ -195,7 +195,7 @@ bb_y0 = t_front + 1.2 + btn_sw_h         # front face of the button board
 bb_y1 = bb_y0 + bb_t
 bb_x = (-(bb_w / 2) - 1.0, (bb_w / 2) - 1.0)   # centred on the two caps (x -10 and 0 -> centre -5)
 bb_x = (-1.9 - bb_w / 2 - 0.2, -1.9 + bb_w / 2 + 0.2)
-bb_z = (14.0, 20.5)                    # 6.5 mm tall: above the J10 socket (12.3) and below the display module (21.75)
+bb_z = (13.2, 21.2)                    # 8 mm tall: shelf above the J10 socket (12.3), top 0.55 mm below the display module (21.75)
 win_hw, win_hh = frame_w / 2 - win_inset, frame_h / 2 - win_inset
 jz, jx = GEO["esp_usb"]["z"], GEO["esp_usb"]["x_mouth"]   # the SuperMini's USB-C: centre height and mouth position
 # the SuperMini's USB-C stands on its component face (which faces the PCB): the connector is esp_top tall, so the plug is centred esp_t + esp_top/2 behind the module PCB's back face
