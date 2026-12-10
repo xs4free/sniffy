@@ -135,9 +135,9 @@ Facts and limits:
 | J4 BH1750 GY-302 | ADDR, SDA, SCL, GND, VCC | **verified** (owner's photo) |
 | J6 WeAct 2.13″ **2×4 header** (replaces the cable) | pads 1…8 = BUSY, RES, D/C, CS, SCL, SDA, GND, VCC (same order as the white connector) | **verified** (owner's photo, round 72) |
 | J9 SHT40 breakout | SDA, SCL, GND, VIN | silkscreen order from the owner's photo (`docs/measurements.md`); check the direction |
-| J1/J2 ESP32-C3 SuperMini | left: 5V, GND, 3V3, 4, 3, 2, 1, 0 / right: 5, 6, 7, 8, 9, 10, 20, 21 (component side, USB up) | ASSUMED (common Tenstar pinout) |
-| J3 SCD40 breakout | VCC, GND, SCL, SDA | ASSUMED – differs between breakouts |
-| J5 HLK-LD2410C | TX, RX, OUT, GND, VCC (5 V) | ASSUMED |
+| J1/J2 ESP32-C3 SuperMini | power row: 5V, GND, 3V3, 4, 3, 2, 1, 0 / GPIO row: 5, 6, 7, 8, 9, 10, 20, 21 | **verified** on the paper test (round 77: power row on top, both rows leftwards from the USB end) |
+| J3 SCD40 breakout | SDA, SCL, VCC, GND (read top to bottom in the front view) | **verified** on the paper test (round 77) |
+| J5 HLK-LD2410C | TX, RX, OUT, GND, VCC, TX at the left end | **verified** (rounds 76/79: header 3.6 mm from the left corner, measured to the pad edge) |
 The v1 bring-up (dupont) is the cheapest way to confirm these. Change a pin in `PARTS` in `gen_schematic.py`, re-run both scripts.
 
 ## Architecture (decided: A)
@@ -153,7 +153,7 @@ The other options (B hub board, C all-SMD) are kept for reference: B gains littl
 Superseded by the layout section above: the ESP32 is now on the front in the forehead strip (D55), not behind the display on the back.
 
 ## Next steps
-1. Paper test (above) and the three ASSUMED pin orders (ESP32 rows, SCD40, LD2410C); measure a real socket + module stack (the housing assumes 15.5 mm carrier-to-wall).
+1. ~~Paper test and the pin orders~~ done (rounds 76–90, all five modules and the ESP32 rows verified). Still worth doing once you have the sockets in hand: measure a real socket + module stack (the housing assumes 8.5 + 2.9 mm).
 2. ~~Housing around this board~~ done: [`docs/enclosure-v2.md`](../../docs/enclosure-v2.md) (`freecad/build_housing_v2.py`, reads `board_geometry.json`).
 3. Order: `fab/sniffy-carrier-gerbers.zip` as a **bare board** at PCBWay (2 layers, 1.6 mm, HASL lead-free; say in the notes that the board has **milled slots** and that no assembly is wanted). Nothing else to upload:
    no BOM, no position file, no stencil. Buy the through-hole parts in the table above (470 µF and 220 µF radial electrolytics, 3 × 100 nF radial ceramic) and the 2.54 mm sockets.

@@ -111,7 +111,7 @@ Last updated: 2026-10-31
 | O2 | ~~Display module retention in y~~ → resolved by D29 | |
 
 | O3 | ~~v2 PCB architecture~~ → decided (D40); remaining: board outline from housing v0.3 | see `hardware/pcb/README.md` |
-| O4 | Verify pin orders: ESP32-C3 SuperMini rows, SCD40 breakout, LD2410C header | before ordering any PCB |
+| O4 | ~~Verify pin orders: ESP32-C3 SuperMini rows, SCD40 breakout, LD2410C header~~ → **resolved** (rounds 76–90, paper test: all modules + ESP rows confirmed; BH1750 offset corrected) | closed |
 | O5 | Direct-mount SHT40 (and maybe SCD40) by PCBWay instead of sockets | pending a real PCBWay quote and their answer on DFN/LGA support; BH1750 stays pluggable (light-tunnel depth), see `hardware/pcb/README.md` |
 | O6 | **TODO before ordering the PCB: do the paper test together (owner + assistant)** | Print `hardware/pcb/sniffy-carrier/fab/sniffy-carrier-paper-test.pdf` at 100 %, hold the real modules against it (instructions in `hardware/pcb/README.md`, "Paper test"). Verify: ESP32 header rows J1/J2 (now swapped, SuperMini component side down), SCD40, LD2410C pin orders, the direction of the 1×N sockets (J3, J4, J5, J9), and measure a real socket + module stack (assumed 11.4 mm; housing assumes 15.5 mm carrier-to-wall). Planned: soon, together. |
 
