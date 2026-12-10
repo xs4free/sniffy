@@ -10,7 +10,7 @@ Goal of v2: no dupont wires or home-made splitters. You order **one bare PCB** (
 own header (J6); an I²C expansion header in Qwiic order (J7); bulk and decoupling capacitors and optional I²C pull-ups (not fitted, the breakouts have their own).
 **Power:** the ESP32's USB-C → its 5V pin → the `+5V` rail (LD2410C); 3V3 comes from the SuperMini's regulator. The same cable also flashes and updates the ESP32 (USB serial/JTAG), so nothing has to come out of the case.
 
-| Ref | Part (all through-hole, standing on the front face, soldered from the back) | Why |
+| Ref | Part (all through-hole, standing on the front face, soldered from the back; the value is printed in the board's silkscreen and appears on the paper test) | Why |
 |---|---|---|
 | C1 | 470 µF 10 V radial electrolytic, Ø8 (pitch 3.5), ≤ 12 mm tall (Panasonic), **+ on the square pad** | 3V3 bulk (a Ø16 × 17 mm cap does not fit) |
 | C2 | 220 µF 10 V radial electrolytic, Ø6.3 (pitch 2.5), ≤ 12 mm tall (Panasonic), + on the square pad | 5 V bulk at the radar (a Ø17 body does not fit next to C1) |

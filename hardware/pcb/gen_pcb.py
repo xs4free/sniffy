@@ -326,6 +326,11 @@ def build():
     text(pcbnew.Dwgs_User, "FRONT SIDE - every part is on this side (the back has only copper and solder joints)", 0, 76.0, 1.2)
     text(pcbnew.Dwgs_User, "Paper test: place a module over its drawing, pins pointing DOWN into the holes.", 0, 74.0, 1.0)
     text(pcbnew.Dwgs_User, "ESP32 (right): plain side towards you - USB-C faces the board, so USB end is DOWN/here: ", 0, 52.0, 1.0)
+    # values next to the through-hole parts, on the board's own silkscreen (they also show up on the paper test)
+    for _ref, _txt, _x, _z, _rot in (("C1", "C1 470uF", 5.5, 58.2, 0), ("C2", "C2 220uF", 19.2, 66.0, 90),
+                                     ("C3", "C3 100nF", 10.2, 21.0, 0), ("C5", "C5 100nF", -38.9, 21.3, 0),
+                                     ("C6", "C6 100nF", -38.9, 38.8, 0)):
+        text(pcbnew.F_SilkS, _txt, _x, _z, 0.9, _rot)
     # labels next to the expansion header pads, on the board itself: which header pin is which ESP32 pin
     _jx, _jz, _jd = SOCKETS["J10"]
     for _i, _nm in enumerate(PIN_LABELS["J10"]):
