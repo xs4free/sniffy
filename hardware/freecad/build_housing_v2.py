@@ -52,7 +52,7 @@ P = dict(
     # USB-C plug overmould: 11 mm wide and 7 mm thick (owner measured two cables: 11 x 6 and 11 x 7). The notch gets a generous margin so
     # any of them fits without touching the wall.
     plug_w=11.0, plug_t=7.0, plug_len=25.0,
-    notch_w_margin=2.0, notch_front_margin=1.5,     # notch: plug width + 2 x 2 mm in z, front edge 1.5 mm in front of the plug's front face
+    notch_w_margin=2.0, notch_front_margin=1.5, notch_r=3.0,   # rounded front corners of the USB opening     # notch: plug width + 2 x 2 mm in z, front edge 1.5 mm in front of the plug's front face
     # engraved name + peeking dog (identical to v0.2)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,
     logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=15.0,
@@ -236,7 +236,28 @@ cuts.append(box(radar_x - radar_recess_w / 2, radar_x + radar_recess_w / 2, rada
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
 
 # USB-C plug opening in the right side wall, open to the back edge (no roof to bridge). The plug sits ABOVE the stand's pivot, so it never meets the stand arm; it passes behind the front wall (y > 4)
-cuts.append(box(inner_x - 4.0, W / 2 + 0.1, plug_y0 - notch_front_margin, Ds + 0.1, jz - plug_w / 2 - notch_w_margin, jz + plug_w / 2 + notch_w_margin))   # also takes the rounded cavity corner out of the plug's way
+# shape: a port-like opening - rounded front corners (R) and a 45-degree lead-in at the outside surface, so it reads as a connector
+_NY0, _NZ0 = plug_y0 - notch_front_margin, jz - plug_w / 2 - notch_w_margin
+_NY1, _NZ1 = Ds + 1.0, jz + plug_w / 2 + notch_w_margin
+
+def _port_profile(x, d=0.0, r=notch_r):
+    """closed (y, z) profile at plane x: rectangle with the two front corners rounded, grown by d on every side"""
+    y0, y1, z0, z1, rr = _NY0 - d, _NY1, _NZ0 - d, _NZ1 + d, r + d
+    pts = []
+    for i in range(7):                                   # bottom-front corner: 180 -> 270 degrees
+        a = math.pi * (1.0 + 0.5 * i / 6)
+        pts.append(V(x, y0 + rr + rr * math.cos(a), z0 + rr + rr * math.sin(a)))
+    pts.append(V(x, y1, z0))
+    pts.append(V(x, y1, z1))
+    pts.append(V(x, y0 + rr, z1))
+    for i in range(7):                                   # top-front corner: 90 -> 180 degrees
+        a = math.pi * (0.5 + 0.5 * i / 6)
+        pts.append(V(x, y0 + rr + rr * math.cos(a), z1 - rr + rr * math.sin(a)))
+    return Part.Face(Part.makePolygon(pts + [pts[0]]))
+
+_x_in, _x_out = inner_x - 4.0, W / 2 - 0.6
+cuts.append(_port_profile(_x_in).extrude(V(_x_out - _x_in, 0, 0)))                        # straight part through the wall
+cuts.append(Part.makeLoft([_port_profile(_x_out), _port_profile(W / 2 + 0.1, d=0.9)], True, True))   # 45-degree lead-in
 # vents (front-to-back slits). Front cavity (between the front wall and the PCB): intake at the bottom, outlet at the top.
 def slot_columns(x0, x1):
     n = int((x1 - x0 + (slot_pitch - slot)) / slot_pitch)
@@ -566,8 +587,8 @@ report.append("PLUG nearest point is %.1f mm from the pivot axis (the stand arm'
 report.append("DISPLAY SUPPORT: wall %.1f x %.1f x %.1f mm at x %.1f, pegs into the module holes at z %s (assumed O3, from the module's u=69/v=3 and v=27), pins into the carrier"
               % (_sup_t, carrier_y0 - _ymod, max(_sup_z) - min(_sup_z) + 8.0, _sup_x, _sup_z))
 report.append("PLUG y %.2f .. %.2f at z %.1f (centred on the SuperMini's USB-C, behind the front wall)" % (plug_y0, plug_y1, jz))
-report.append("USB-C NOTCH in the right wall: %.1f mm wide (plug %.0f + 2 x %.1f), from y %.2f to the back edge (plug front face at y %.2f); %.2f mm of side wall stays at the front"
-              % (plug_w + 2 * notch_w_margin, plug_w, notch_w_margin, plug_y0 - notch_front_margin, plug_y0, plug_y0 - notch_front_margin))
+report.append("USB-C PORT in the right wall: %.1f mm wide (plug %.0f + 2 x %.1f) with R%.0f front corners and a 45-degree lead-in at the outside, from y %.2f to the back edge (plug front face at y %.2f); %.2f mm of side wall stays at the front"
+              % (plug_w + 2 * notch_w_margin, plug_w, notch_w_margin, notch_r, plug_y0 - notch_front_margin, plug_y0, plug_y0 - notch_front_margin))
 # tilt: the plug turns with the body about the pivot and must not hit the (v0.2) stand arm. Body frame -> stand frame: z + 5 (gap_bottom); arm: y 2..18 at x 46..49.2
 _gap_b, _arm_in, _arm_t = 5.0, W / 2 - arm_preload, 3.2
 _pz = _gap_b + pivot_z
