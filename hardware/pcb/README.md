@@ -30,6 +30,12 @@ The earlier carrier USB-C (J8 with fuse and CC resistors, rounds 72–74) is gon
 - No fuse on the carrier: the cable/charger protects. Keep the **antenna keep-out** under the SuperMini's PCB antenna (both layers, no copper, tracks or vias); the antenna now faces the PCB across ≈ 8 mm of air.
 - Flashing: first flash on the bench or through the same cable before closing the case; later updates go over the air or through the cable.
 
+## Ordered: v1.0, 2026-12-11
+**This is the revision that is being ordered** (bare board, no assembly). The file that goes to the fab is
+`hardware/pcb/sniffy-carrier/fab/sniffy-carrier-gerbers.zip`, sha256 `b8152f591785aceb…` (full hash in git). Board data: **87.4 × 70.2 mm, 2 layers, 1.6 mm, HASL lead-free,
+6 × Ø2.2 mounting holes, two 1 mm milled slots** around the SCD40/SHT40 tongues. Ask the fab to keep the slots (say so in the order notes; it is not an extra option).
+Anything changed after this point is a **new revision**: bump the version, re-run `gen_pcb.py` and `export_fab.py`, and re-check the paper test.
+
 ## Silkscreen labels (round 92)
 Every socket pin carries the module's own pin **name** on the board's silkscreen, so the board can be probed without the paper drawing: LD2410C `TX RX OUT GND VCC`, BH1750
 `VCC GND SCL SDA ADDR`, SHT40 `VIN GND SCL SDA`, SCD40 `SDA SCL VCC GND`, ESP32 `5V GND 3V3 4 3 2 1 0` (J1) and `5 6 7 8 9 10 20 21` (J2), J10 `3V3 GND IO2 IO8 IO9`, and
