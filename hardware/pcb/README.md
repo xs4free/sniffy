@@ -32,8 +32,9 @@ The earlier carrier USB-C (J8 with fuse and CC resistors, rounds 72–74) is gon
 
 ## Ordered: v1.0, 2026-12-11
 **This is the revision that is being ordered** (bare board, no assembly). The file that goes to the fab is
-`hardware/pcb/sniffy-carrier/fab/sniffy-carrier-gerbers.zip`, sha256 `b8152f591785aceb…` (full hash in git). Board data: **87.4 × 70.2 mm, 2 layers, 1.6 mm, HASL lead-free,
+`hardware/pcb/sniffy-carrier/fab/sniffy-carrier-gerbers.zip`, sha256 `b8152f591785acebe51014df2f7b9bea…`. Board data: **87.4 × 70.2 mm, 2 layers, 1.6 mm, HASL lead-free,
 6 × Ø2.2 mounting holes, two 1 mm milled slots** around the SCD40/SHT40 tongues. Ask the fab to keep the slots (say so in the order notes; it is not an extra option).
+Re-running `gen_pcb.py` routes the board again and therefore produces a *different* zip (the checksum above then no longer matches) - copy this zip aside before re-running the scripts.
 Anything changed after this point is a **new revision**: bump the version, re-run `gen_pcb.py` and `export_fab.py`, and re-check the paper test.
 
 ## Silkscreen labels (round 92)
