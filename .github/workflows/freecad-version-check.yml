@@ -33,6 +33,10 @@ jobs:
   try:
     needs: check
     if: needs.check.outputs.newer == 'true'
+    # cad.yml declares a 'release' job with contents: write, and a caller cannot grant a called workflow less than its
+    # jobs request - even when that job is skipped (it only runs on v* tags). Hence the same permission here.
+    permissions:
+      contents: write
     uses: ./.github/workflows/cad.yml
     with:
       freecad_version: ${{ needs.check.outputs.latest }}
