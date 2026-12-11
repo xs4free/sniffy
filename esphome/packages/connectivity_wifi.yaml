@@ -9,5 +9,14 @@ wifi:
   # output_power: 8.5dB
 
 # Provisioning: Bluetooth (ESPHome app / esp-web-tools) and over the USB serial line.
+# The board has no button to authorise provisioning with, so this internal sensor is always on: improv accepts the
+# provisioning request without a physical confirmation (only while the device is in provisioning mode).
+binary_sensor:
+  - platform: template
+    id: improv_authorizer
+    internal: true
+    lambda: "return true;"
+
 improv_ble:
+  authorizer: improv_authorizer
 improv_serial:
