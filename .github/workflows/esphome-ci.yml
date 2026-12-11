@@ -19,13 +19,17 @@ jobs:
       - name: Validate (no secrets, no user changes needed) and compile
         working-directory: esphome
         run: |
-          # a made-for-ESPHome device must validate with an untouched checkout: no secrets.yaml at all
-          if grep -rn "!secret\|password:\|psk:" *.yaml packages/*.yaml; then
+          # a made-for-ESPHome device must validate with an untouched checkout: no secrets.yaml at all.
+          # Check the *resolved* config (comments stripped) so documentation comments do not trip the gate.
+          esphome config sniffy.yaml > config.log
+          if grep -qE "!secret|(^|\s)(password|psk):" config.log; then
             echo "::error::the published configuration must not contain secrets or passwords"
+            grep -nE "!secret|(^|\s)(password|psk):" config.log
             exit 1
           fi
-          esphome config sniffy.yaml > config.log
-          grep -q "improv_ble" config.log && grep -q "improv_serial" config.log
+          for k in improv_ble improv_serial dashboard_import update_firmware; do
+            grep -q "$k" config.log || { echo "::error::$k missing from the resolved config"; exit 1; }
+          done
           esphome compile sniffy.yaml
       - name: Keep the compiled firmware (for the release job)
         if: startsWith(github.ref, 'refs/tags/v')
