@@ -1,9 +1,22 @@
-# Wi-Fi (ESP32-C3 / C6 / S3).
+# Wi-Fi for ESP32-C3 / C6 / S3, provisioned by the user - no credentials in this repository
+# (a "made for ESPHome" rule: the published config must not contain secrets, not even dummy Wi-Fi values).
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
   reboot_timeout: 0s     # IMPORTANT: default reboots after 15 min without Wi-Fi; Sniffy must keep measuring/displaying offline
-  # Deliberately NO fallback access point: an open/known-password AP is attack surface.
+  # Deliberately NO fallback access point: an open/known-password AP is attack surface. The user provisions the real
+  # network through improv (Bluetooth or the USB cable), so nothing has to be compiled in.
   # Some C3 SuperMini boards have a weak antenna and brown out/drop Wi-Fi at full TX power.
   # If you see disconnects, try lowering power (and keep the antenna away from metal):
   # output_power: 8.5dB
+
+# Provisioning: Bluetooth (ESPHome app / esp-web-tools) and over the USB serial line.
+# The board has no button to authorise provisioning with, so this internal sensor is always on: improv accepts the
+# provisioning request without a physical confirmation (only while the device is in provisioning mode).
+binary_sensor:
+  - platform: template
+    id: improv_authorizer
+    internal: true
+    lambda: "return true;"
+
+improv_ble:
+  authorizer: improv_authorizer
+improv_serial:

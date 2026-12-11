@@ -151,6 +151,7 @@ button:
   # Only press in fresh outdoor air (~420 ppm) after >3 min of stable readings.
   - platform: template
     name: "CO2 forced calibration (420 ppm)"
+    id: button_co2_forced_calibration_420_ppm
     entity_category: config
     disabled_by_default: true
     on_press:
@@ -159,6 +160,7 @@ button:
           id: scd40
   - platform: template
     name: "CO2 sensor factory reset"
+    id: button_co2_sensor_factory_reset
     entity_category: config
     disabled_by_default: true
     on_press:

@@ -11,6 +11,12 @@ substitutions:
   min_refresh_s: "120"             # never refresh the e-paper faster than this
   display_rotation: "270"           # module is mounted with the header end at -X (content upside down at 90); if the picture is upside down use "90"
 
+# Lets a user "take control" of the device in the ESPHome dashboard: it imports this file as a package (the substitutions
+# below stay editable in their own config). Paths are case-sensitive.
+dashboard_import:
+  package_import_url: github://xs4free/sniffy/esphome/sniffy.yaml@main
+  import_full_config: false
+
 packages:
   board: !include packages/board_esp32c3_supermini.yaml
   connectivity: !include packages/connectivity_wifi.yaml
