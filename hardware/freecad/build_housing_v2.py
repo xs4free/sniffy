@@ -264,7 +264,14 @@ def _port_profile(x, d=0.0, r=notch_r):
 
 _x_in, _x_out = inner_x - 1.0, W / 2 - 0.6
 cuts.append(_port_profile(_x_in).extrude(V(_x_out - _x_in, 0, 0)))                        # through the wall
-cuts.append(Part.makeLoft([_port_profile(_x_out), _port_profile(W / 2 + 0.1, d=0.9)], True, True))   # 45-degree lead-in outside
+try:                                                                                     # 45-degree lead-in on the outside surface
+    _lead = Part.makeLoft([_port_profile(_x_out).OuterWire, _port_profile(W / 2 + 0.1, d=0.9).OuterWire], True)
+    if _lead.isNull() or not _lead.Solids:
+        raise ValueError("loft produced no solid")
+    cuts.append(_lead)
+except Exception as _e:                                                                  # older kernels: straight cut, still a rounded hole
+    print("NOTE: no lead-in on the USB port (%s)" % _e)
+    cuts.append(_port_profile(_x_out).extrude(V(W / 2 + 0.1 - _x_out, 0, 0)))
 # vents (front-to-back slits). Front cavity (between the front wall and the PCB): intake at the bottom, outlet at the top.
 def slot_columns(x0, x1):
     n = int((x1 - x0 + (slot_pitch - slot)) / slot_pitch)

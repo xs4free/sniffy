@@ -65,9 +65,10 @@ jobs:
           set -o pipefail
           freecadcmd build_housing_v2.py > raw_v2.log 2>&1 || true
           parts=$(tr '\r' '\n' < raw_v2.log | grep -o 'valid=True' | wc -l)
-          tr '\r' '\n' < raw_v2.log | sed -E 's/^.*\([0-9]+ %\)[[:space:]]*//' | grep -v -E '^\s*$' | tee build_v2.log
+          # '|| true': grep -v exits 1 on an empty log, which killed the step before it could say why
+          tr '\r' '\n' < raw_v2.log | sed -E 's/^.*\([0-9]+ %\)[[:space:]]*//' | grep -v -E '^\s*$' | tee build_v2.log || true
           echo "valid parts: $parts"
-          if [ "$parts" -lt 2 ]; then echo "::error::expected 2 valid v2 parts, got $parts"; exit 1; fi
+          if [ "$parts" -lt 2 ]; then echo "::error::expected 2 valid v2 parts, got $parts"; tail -40 raw_v2.log; exit 1; fi
           if grep -E 'valid=False|CHECK|BLOCKED|HITS|Traceback|Exception' build_v2.log; then
             echo "::error::a v2 model check failed (see the lines above)"; exit 1
           fi
@@ -76,6 +77,7 @@ jobs:
         run: python hardware/tools/check_printability.py
 
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: sniffy-stl
           path: |
@@ -84,6 +86,8 @@ jobs:
             hardware/freecad/sniffy_housing_v2.FCStd
             hardware/freecad/build.log
             hardware/freecad/build_v2.log
+            hardware/freecad/raw.log
+            hardware/freecad/raw_v2.log
           if-no-files-found: error
 
   release:
