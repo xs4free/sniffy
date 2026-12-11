@@ -692,4 +692,7 @@ _sp = disp_support.copy()
 _sp.rotate(V(0, 0, 0), V(1, 0, 0), -90)                      # y up, carrier side on the bed: the pegs at the module end point up
 _b = _sp.BoundBox
 export("sniffy2_disp_support", _sp, 0, (-(_b.XMin + _b.XMax) / 2, -_b.YMin, -_b.ZMin))
+# CI counts these lines ("valid=True") to make sure every part was built - keep them
+for _n_, _s_ in (("shell", shell), ("cover", cover), ("disp_support", disp_support)):
+    report.append("PART %s valid=%s volume %.0f mm3 (%.0f g PLA)" % (_n_, _s_.isValid(), _s_.Volume, _s_.Volume * 1.24e-3))
 print("\n".join(report))
