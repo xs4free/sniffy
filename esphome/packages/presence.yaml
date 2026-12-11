@@ -17,17 +17,22 @@ binary_sensor:
       device_class: occupancy
     has_moving_target:
       name: "Moving target"
+      id: binary_sensor_moving_target
     has_still_target:
       name: "Still target"
+      id: binary_sensor_still_target
 
 sensor:
   - platform: ld2410
     moving_distance:
       name: "Moving distance"
+      id: sensor_moving_distance
     still_distance:
       name: "Still distance"
+      id: sensor_still_distance
     detection_distance:
       name: "Detection distance"
+      id: sensor_detection_distance
 
 switch:
   # Security: the module's BLE interface is useless here and must stay off.
@@ -42,4 +47,5 @@ text_sensor:
   - platform: ld2410
     version:
       name: "LD2410 firmware"
+      id: text_sensor_ld2410_firmware
       entity_category: diagnostic

@@ -5,10 +5,12 @@ debug:
 sensor:
   - platform: wifi_signal
     name: "Wi-Fi signal"
+    id: sensor_wi_fi_signal
     update_interval: 60s
     entity_category: diagnostic
   - platform: internal_temperature
     name: "ESP32 temperature"
+    id: sensor_esp32_temperature
     update_interval: 60s
     entity_category: diagnostic
 
@@ -16,8 +18,10 @@ text_sensor:
   - platform: debug
     reset_reason:
       name: "Last reset reason"
+      id: text_sensor_last_reset_reason
       entity_category: diagnostic
   - platform: version
     name: "ESPHome version"
+    id: text_sensor_esphome_version
     hide_timestamp: true
     entity_category: diagnostic

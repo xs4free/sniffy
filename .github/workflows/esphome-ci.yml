@@ -16,16 +16,48 @@ jobs:
       - name: Install the pinned ESPHome (esphome/requirements.txt)
         run: pip install -r esphome/requirements.txt
       - run: esphome version
-      - name: Create dummy (non-secret) CI secrets
+      - name: Validate (no secrets, no user changes needed) and compile
         working-directory: esphome
         run: |
-          cat > secrets.yaml <<'S'
-          api_encryption_key: "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
-          wifi_ssid: "ci"
-          wifi_password: "ci-dummy-pass"
-          S
-      - name: Validate and compile
-        working-directory: esphome
-        run: |
-          esphome config sniffy.yaml
+          # a made-for-ESPHome device must validate with an untouched checkout: no secrets.yaml at all
+          if grep -rn "!secret\|password:\|psk:" *.yaml packages/*.yaml; then
+            echo "::error::the published configuration must not contain secrets or passwords"
+            exit 1
+          fi
+          esphome config sniffy.yaml > config.log
+          grep -q "improv_ble" config.log && grep -q "improv_serial" config.log
           esphome compile sniffy.yaml
+      - name: Keep the compiled firmware (for the release job)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v7
+        with:
+          name: sniffy-firmware
+          path: esphome/.esphome/build/*/.pioenvs/*/firmware.bin
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: sniffy-firmware
+          path: fw
+      - name: Publish the OTA binary and the update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          V="${TAG#v}"
+          bin="$(find fw -name firmware.bin | head -1)"
+          cp "$bin" sniffy-ota.bin
+          md5="$(md5sum sniffy-ota.bin | cut -d' ' -f1)"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/sniffy-ota.bin"
+          printf '{"version": "%s", "url": "%s", "md5": "%s"}\n' "$V" "$url" "$md5" > manifest.json
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sniffy $V" --generate-notes
+          gh release upload "$TAG" sniffy-ota.bin manifest.json --clobber
+          echo "published $TAG: sniffy-ota.bin (md5 $md5) + manifest.json"

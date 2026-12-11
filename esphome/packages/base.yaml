@@ -3,14 +3,24 @@ esphome:
   friendly_name: ${friendly_name}
   comment: "Sniffy multi-sensor room sensor"
 
+# No API key and no OTA password in this file: the published configuration has to work unchanged for anyone who takes the
+# device over, and ESPHome requires "no secrets, no passwords" for a made-for-ESPHome device. Add your own
+# `api: encryption: key:` (and `ota: password:`) in your local copy AFTER taking control if you want them.
 api:
-  encryption:
-    key: !secret api_encryption_key
   reboot_timeout: 0s        # IMPORTANT: default reboots after 15 min without HA; we keep running locally
 
 ota:
   - platform: esphome
-    encryption:          # bare block: OTA uploads are authenticated + encrypted with the API key (Noise), no separate password
+
+# Firmware updates from Home Assistant's "Firmware" entity: this reads a small JSON manifest that the release workflow
+# (see .github/workflows/esphome-ci.yml) publishes with every tag. The manifest has "version" and "url" (OTA binary) + "md5".
+http_request:
+
+update:
+  - platform: http_request
+    name: "Firmware"
+    id: update_firmware
+    source: https://github.com/xs4free/sniffy/releases/latest/download/manifest.json
 
 safe_mode:               # after repeated failed boots, start in a minimal OTA-only mode (recovery without USB)
 
@@ -19,9 +29,11 @@ safe_mode:               # after repeated failed boots, start in a minimal OTA-o
 sensor:
   - platform: uptime
     name: "Uptime"
+    id: sensor_uptime
     entity_category: diagnostic
 
 button:
   - platform: restart
     name: "Restart"
+    id: button_restart
     entity_category: config

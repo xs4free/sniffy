@@ -4,10 +4,13 @@ number:
   - platform: ld2410
     timeout:
       name: "Radar presence timeout"
+      id: number_radar_presence_timeout
     max_move_distance_gate:
       name: "Radar max move gate"
+      id: number_radar_max_move_gate
     max_still_distance_gate:
       name: "Radar max still gate"
+      id: number_radar_max_still_gate
     g0: {move_threshold: {name: "Radar g0 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g0 still threshold", disabled_by_default: true}}
     g1: {move_threshold: {name: "Radar g1 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g1 still threshold", disabled_by_default: true}}
     g2: {move_threshold: {name: "Radar g2 move threshold", disabled_by_default: true}, still_threshold: {name: "Radar g2 still threshold", disabled_by_default: true}}
@@ -22,20 +25,25 @@ select:
   - platform: ld2410
     distance_resolution:
       name: "Radar distance resolution"
+      id: select_radar_distance_resolution
 
 button:
   - platform: ld2410
     query_params:
       name: "Radar read settings"
+      id: button_radar_read_settings
     restart:
       name: "Radar restart"
+      id: button_radar_restart
       disabled_by_default: true
     factory_reset:
       name: "Radar factory reset"
+      id: button_radar_factory_reset
       disabled_by_default: true
 
 switch:
   - platform: ld2410
     engineering_mode:
       name: "Radar engineering mode"
+      id: switch_radar_engineering_mode
       disabled_by_default: true
