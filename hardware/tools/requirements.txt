@@ -2,7 +2,7 @@
 # Pinned for Python 3.11 (the FreeCAD conda environment in CI); Dependabot (.github/dependabot.yml) proposes updates and CI
 # builds and checks the model with them. Resolved with `uv pip install` on Python 3.11.
 numpy==2.4.6
-trimesh==5.2.1
+trimesh==5.2.2
 shapely==2.2.0
 scipy==1.17.1
 networkx==3.6.1
