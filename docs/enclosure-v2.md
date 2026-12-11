@@ -72,7 +72,7 @@ those holes (no glue). Position assumes Ø3 holes 66 × 24 mm apart (u = 69 mm f
 ## USB-C
 There is no USB-C port on the PCB any more: **the cable plugs into the ESP32's own USB-C**, which points at the right wall at the height z = 63.6. The SuperMini is fitted **component side down**
 (header soldered on the component side), so its USB-C sits between the module and the PCB and its flat side with the header tails faces the front wall. The plug goes through a **closed, rounded hole in the right wall** — no slot, no cable channel: the overmould passes through the wall and the cable stays outside.
-The hole is **13 × 9 mm** (plug 11 × 7 + 1 mm all round) with **R2.5 corners** and a **45° lead-in** on the outside, centred at y 8.85 / z 63.6. In print orientation its roof is a
+The hole is **13 × 9 mm** (plug 11 × 7 + 1 mm all round) with **R2.5 corners** and a **45° lead-in** on the outside, centred at y 8.85 / z 63.6 (if the CAD kernel cannot build the lead-in loft, the script falls back to a straight cut and says so). In print orientation its roof is a
 9 mm bridge, which is fine (the checker allows 15 mm) - that is why it can be a real hole instead of a slot.
 
 Why up there: a straight plug cannot leave downwards (the stand's base is only ~10 mm below the body) and a plug lower on the side would hit the stand arm as soon as the body tilts.
