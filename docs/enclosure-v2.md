@@ -31,7 +31,7 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 | PCB back face | 19.1 | 1.6 mm board |
 | cover posts end | 19.3 | 0.2 mm gap: the board floats 0.2 mm between shoulders and cover |
 | USB-C plug (11 × 7 mm, owner's cables) | 5.35 … 12.35 | centred on the SuperMini's USB-C (3.4 mm tall) on its component face |
-| USB-C notch in the right wall | 15 mm wide, from y 3.85 to the back edge | plug 11 + 2 × 2 mm margin, 1.5 mm in front of the plug |
+| USB-C port in the right wall | closed 13 × 9 mm hole, R2.5 corners, 45° lead-in, centred at y 8.85, z 63.6 | plug 11 × 7 + 1 mm all round; the cable stays outside the case |
 | cover inner face | 28.0 | cover plate 28 … 30 |
 
 The script prints these as `GAP` lines. Wall-side surface of every module, with the model's numbers:
@@ -71,8 +71,10 @@ those holes (no glue). Position assumes Ø3 holes 66 × 24 mm apart (u = 69 mm f
 
 ## USB-C
 There is no USB-C port on the PCB any more: **the cable plugs into the ESP32's own USB-C**, which points at the right wall at the height z = 63.6. The SuperMini is fitted **component side down**
-(header soldered on the component side), so its USB-C sits between the module and the PCB and its flat side with the header tails faces the front wall. The plug passes through a **notch in the right wall,
-open to the back edge** (no roof to bridge, so it prints without supports), at y = 4.55 … 11.05, i.e. behind the front wall.
+(header soldered on the component side), so its USB-C sits between the module and the PCB and its flat side with the header tails faces the front wall. The plug goes through a **closed, rounded hole in the right wall** — no slot, no cable channel: the overmould passes through the wall and the cable stays outside.
+The hole is **13 × 9 mm** (plug 11 × 7 + 1 mm all round) with **R2.5 corners** and a **45° lead-in** on the outside, centred at y 8.85 / z 63.6. In print orientation its roof is a
+9 mm bridge, which is fine (the checker allows 15 mm) - that is why it can be a real hole instead of a slot.
+
 Why up there: a straight plug cannot leave downwards (the stand's base is only ~10 mm below the body) and a plug lower on the side would hit the stand arm as soon as the body tilts.
 **Above the pivot the plug stays clear of the arm at every angle** (checked −40…+40° in 5° steps; plug 19.2 mm from the pivot axis). The same cable powers, flashes and updates the ESP32.
 Only the two left corner brackets of the ESP32 exist: the right ones would be in the plug's way.
