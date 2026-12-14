@@ -70,19 +70,6 @@ P = dict(
 )
 globals().update(P)
 
-# ----------------------------------------------------------------------------- appearance variants (SNIFFY_VARIANT=base|soft|bezel|accent)
-# base = as ordered (R6, 1.0 chamfer)
-# soft  = R8 corners, 1.6 chamfer, rounded screen window, bezel line
-# plate = 5 mm 45-degree chamfer around the front face (the front reads as a smaller, floating plate)
-# roof  = 4 mm chamfer around the top and bottom faces (a plinth and a roof line)
-VARIANT = os.environ.get("SNIFFY_VARIANT", "base")
-if VARIANT != "base":
-    R = 8.0
-    edge_ch = 1.6
-FRAME = VARIANT == "frame"
-BEZEL = VARIANT in ("soft", "frame")            # 0.45 mm deep, 1.6 mm wide line around the screen
-ROUND_WINDOW = VARIANT in ("soft", "frame")
-
 
 
 # ----------------------------------------------------------------------------- helpers (from v0.2)
@@ -209,8 +196,7 @@ DET_ANGLES = [a_ for a_ in range(-int(det_range), int(det_range) + 1, int(det_st
 
 # ----------------------------------------------------------------------------- FRONT SHELL
 outer = outline(0, Ds, 0)
-
-inner = fillet_y(box(-inner_x, inner_x, t_front, Ds + 1, wall, H - wall), 6.0 - wall)   # cavity stays as designed whatever the outer radius is
+inner = fillet_y(box(-inner_x, inner_x, t_front, Ds + 1, wall, H - wall), R - wall)
 shell = outer.cut(inner)
 
 ribs = []
@@ -240,35 +226,14 @@ shell = fuse_all(shell, ribs)
 cuts = []
 # display window = the visible frame (measured) minus win_inset, centred on the front, with a 45-degree bevel on the outside:
 # the glass sits ~2 mm behind the wall, so a straight 2 mm tunnel would hide the edges when seen from the side
-def rect_wire(y, hw, hh, zc, r=0.0):
-    if r <= 0:
-        return Part.makePolygon([V(-hw, y, zc - hh), V(hw, y, zc - hh), (V(hw, y, zc + hh)), V(-hw, y, zc + hh), V(-hw, y, zc - hh)])
-    pts = []
-    for cx, cz, a0 in ((hw - r, zc - hh + r, -90), (hw - r, zc + hh - r, 0), (-hw + r, zc + hh - r, 90), (-hw + r, zc - hh + r, 180)):
-        for i in range(7):
-            a = math.radians(a0 + 90 * i / 6)
-            pts.append(V(cx + r * math.cos(a), y, cz + r * math.sin(a)))
-    return Part.makePolygon(pts + [pts[0]])
-_wr = 4.0 if ROUND_WINDOW else 0.0
-cuts.append(Part.makeLoft([rect_wire(-0.01, win_hw + win_bevel + 0.01, win_hh + win_bevel + 0.01, frame_zc, _wr + 0.01),
-                           rect_wire(win_bevel, win_hw, win_hh, frame_zc, _wr)], True, True))
+def rect_wire(y, hw, hh, zc):
+    return Part.makePolygon([V(-hw, y, zc - hh), V(hw, y, zc - hh), V(hw, y, zc + hh), V(-hw, y, zc + hh), V(-hw, y, zc - hh)])
+cuts.append(Part.makeLoft([rect_wire(-0.01, win_hw + win_bevel + 0.01, win_hh + win_bevel + 0.01, frame_zc), rect_wire(win_bevel, win_hw, win_hh, frame_zc)], True, True))
 cuts.append(box(-win_hw, win_hw, win_bevel - 0.01, t_front + 0.6, frame_zc - win_hh, frame_zc + win_hh))
-if BEZEL:                     # cosmetic frame around the screen: 1.6 mm wide, 0.45 mm deep (reads as a bezel line)
-    _b, _d = 1.6, 0.45
-    _x0, _x1 = win_hw + 0.6, win_hw + 0.6 + _b
-    _z0, _z1 = frame_zc - win_hh - 0.6 - _b, frame_zc + win_hh + 0.6 + _b
-    cuts += [box(-_x1, _x1, -0.01, _d, frame_zc + win_hh + 0.6, _z1), box(-_x1, _x1, -0.01, _d, _z0, frame_zc - win_hh - 0.6),
-             box(-_x1, -_x0, -0.01, _d, _z0, _z1), box(_x0, _x1, -0.01, _d, _z0, _z1)]
 # radar thin skin (recess from the inside leaving radar_skin of plastic)
 cuts.append(box(radar_x - radar_recess_w / 2, radar_x + radar_recess_w / 2, radar_skin, t_front + 0.6, strip_zc - radar_recess_h / 2, strip_zc + radar_recess_h / 2))
 # light window: a real through hole over the BH1750 chip
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
-if FRAME:                      # a recessed band along the two sides and the bottom of the front face (the front reads as a framed plate)
-    _fw, _fd = 4.0, 0.6
-    # the band follows the sides and closes under the engraved name (which sits at z 4.7..11.3), never across it
-    cuts += [box(-W / 2 + 1.6, -W / 2 + 1.6 + _fw, -0.01, _fd, 3.7, H - 3.0),
-             box(W / 2 - 1.6 - _fw, W / 2 - 1.6, -0.01, _fd, 3.7, H - 3.0),
-             box(-W / 2 + 1.6, W / 2 - 1.6, -0.01, _fd, 1.9, 3.7)]
 
 # USB-C plug opening in the right side wall, open to the back edge (no roof to bridge). The plug sits ABOVE the stand's pivot, so it never meets the stand arm; it passes behind the front wall (y > 4)
 # USB-C port: a closed, rounded hole through the side wall - the plug's overmould goes through it and the cable stays outside,

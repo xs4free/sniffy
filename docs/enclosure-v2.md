@@ -103,21 +103,6 @@ There are **no buttons in the housing** any more: the separate button board and 
 ESP32 pins (GPIO2, GPIO8, GPIO9) plus GND are on header J10 on the carrier instead, in the free area below the display; if something is added there later it can be wired through
 the existing vent gap, or the front wall below the window can get a hole then.
 
-## Appearance options (round 101)
-Three form variants are implemented as `SNIFFY_VARIANT` presets in `build_housing_v2.py`; all of them leave the cavity, the PCB, the port, the stand interface and the cover
-untouched (only the outside of the shell changes), and all three pass the model checks:
-
-| preset | what changes |
-|---|---|
-| `base` (default, as ordered) | R6 corners, 1.0 mm edge chamfer, square window |
-| `soft` | **R8 corners**, 1.6 mm edge chamfer, **rounded screen window (R4)** and a 0.45 mm deep, 1.6 mm wide **bezel line** around the window |
-| `frame` | `soft` plus a **recessed band** (4 mm wide, 0.6 mm deep) along both front sides and under the name, so the front reads as a framed plate |
-
-![form options](images/housing2-form-options.png)
-![colour options](images/housing2-colour-options.png)
-
-Print-only option (no code change): the shell and the cover in **two colours** (`images/housing2-colour-options.png` shows mono, grey cover, graphite cover and ivory + slate).
-
 ## Airflow
 The front cavity (between the wall and the PCB) is a chimney: **intake slits in the bottom wall** (under the SHT40 and SCD40), **outlet slits in the top wall** (above radar, BH1750 and ESP32);
 269 mm² in, 296 mm² out. The PCB's two slots around the sensor tongues let a little air through to the back, which has its own slits in the top/bottom walls and 3 + 3 rows in the cover.
