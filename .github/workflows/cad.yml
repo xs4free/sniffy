@@ -17,6 +17,11 @@ on:
 permissions:
   contents: read
 
+# a newer push makes an older run pointless: cancel it instead of queueing 20 minutes of work
+concurrency:
+  group: cad-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -46,6 +51,9 @@ jobs:
         run: python -m pip install -r hardware/tools/requirements.txt
 
       - name: Build all parts and run the model checks (collisions, fits, tilt, retention, snaps)
+        # The v0.2 (dupont) housing is frozen: it is still verified on every push to main and every tag, but not on pull
+        # requests - that build is 16 of the 22 minutes and nothing in the v2 work touches it.
+        if: github.event_name != 'pull_request'
         working-directory: hardware/freecad
         run: |
           set -o pipefail
