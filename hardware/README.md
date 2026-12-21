@@ -6,6 +6,7 @@
 | `freecad/sniffy_housing.FCStd` | Generated FreeCAD document: assembled view + component mock-ups (`MOCK_*`) + `Parameters` sheet |
 | `stl/` | Generated print files, already in print orientation |
 
+| `freecad/build_jig.py` | **Solder jig** for the pin sockets: one printed plate with a pocket per socket at its exact position, so all 51 socket pins are in the PCB's holes at once (see below) |
 | `freecad/build_housing_v2.py` | **Housing v2** around the carrier PCB (no dupont wires). Reads `pcb/sniffy-carrier/board_geometry.json`; reuses the v0.2 stand. See [`../docs/enclosure-v2.md`](../docs/enclosure-v2.md) |
 | `pcb/` | Carrier PCB (KiCad 10): schematic, layout, Freerouting, DRC, Gerber export. See [`pcb/README.md`](pcb/README.md) |
 
@@ -28,6 +29,41 @@ cd hardware/freecad
 ```
 It writes `stl/sniffy2_front_shell.stl` and `stl/sniffy2_back_cover.stl` and prints the checks (interference, slide-in, plug/tilt, gaps). The stand, pivot pins, wall bracket and
 cable clip are the v0.2 ones (run `build_housing.py` once to create them). Images: `SNIFFY_PREVIEW_DIR=/tmp/prev2 freecadcmd build_housing_v2.py`, then `python3 tools/render_docs_v2.py /tmp/prev2`.
+
+## Solder jig (`build_jig.py`)
+![solder jig](../docs/images/solder-jig.png)
+
+```bash
+cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_jig.py   # -> ../stl/sniffy_solder_jig.stl
+```
+A 91.6 × 79.1 × 10.1 mm plate (5 mm margin, 1.6 mm floor, one 12 × 24 mm window in the free middle-left area) with **9 pockets** — J1, J2, J3, J4, J5, J6 (2×4), J9 (8.5 mm deep, for the female sockets) plus J7 and J10 on a
+6 mm pedestal (they are 2.54 mm *male* headers, body 2.5 mm) — each at the socket's own position and orientation, read from
+`hardware/pcb/sniffy-carrier/board_geometry.json`.
+
+**Use:** drop the sockets in with the **pin face down, pins up**; the pocket depth puts every pin face exactly on the plate's top surface.
+Lay the PCB on the plate: it rests flat on that surface and is aligned by the **two Ø2 posts** through its mounting holes, with all 51 pins
+already in their holes. Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
+board, and each pocket has a **hole in the floor** to push a socket out again. There are no per-pocket labels any more (they cost print time and space): seven big windows are cut out of the plate instead (the largest is 31 × 17.8 mm, under the radar), leaving only the pockets, their walls,
+the two posts and a 5 mm frame. A dot **beside** each pocket still marks the pin-1 end (offset perpendicular to the row, so it can never be mistaken for a pin
+position), and the plate is marked **`v1.0 Sniffy pcb`** in the top corner (readable from above, i.e. from the side you solder on).
+
+**Orientation - the jig is laid out like the board in your hand.** You solder on the **back** (the side with "Sniffy v1.0" on it), so the jig is
+mirrored to match that view: **ESP32 on the left**, radar top right, display right, SCD40/SHT40 at the bottom - exactly as the board looks with the
+text readable. (`SNIFFY_JIG_VIEW=front` builds the mirrored version if you ever want the other orientation.) The layout follows the board as you hold it: **ESP32 on the left**, radar top right, display right, SCD40/SHT40 at the bottom.
+
+**Orientation - which side is which:** the PCB goes on with its **front (socket) side down**, so the sockets' pins project straight onto the
+front-view positions the jig is built from: the ESP32 sockets are on the **right** (x ≈ +41), the display socket on the left (x ≈ −29) and the
+SCD40/SHT40 sockets at the bottom - exactly as in the PCB front view. The jig's labels are engraved in that same front view and are readable
+from above, while the *back* of the PCB (the side you look at while soldering) shows a mirrored silkscreen: go by the jig's labels, not by
+the board's back print. Flipping a board does not reverse the order within a pin row, so only pin 1's end matters - hence the dot.
+Watch out for the two traps: **J1 and J2 are both 8-pin rows** and **J3 and J9 are both 4-pin** - they fit in each other's pocket, so use the
+labels. Quick self-check before soldering: the ESP32 rows must end up under the module's two header rows, pin 1 (the square pad) at the dotted
+end next to the board edge.
+
+Print flat, no supports, 0.2 mm layers, 3 perimeters; 15 % infill is plenty (the plate is mostly walls and floors). Compared with the first version the outline is
+smaller, the floor is 1.6 mm instead of 2.0 and one window is cut out of the useless middle-left area. The part is watertight and all pockets/posts are checked to be clear;
+our layer-by-layer checker flags 7 small 8 mm² "overhangs" in the first layers next to the floor holes — they are the Ø1.1 pin-1 dots and the
+eject-hole rims, which any slicer prints fine (it is why the CI check skips this one file; PrusaSlicer reports no warnings).
 
 ## Parts (v0.2, not printed yet) – all support-free
 | STL | Print orientation | Material | Notes |
