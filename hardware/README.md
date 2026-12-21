@@ -65,6 +65,21 @@ smaller, the floor is 1.6 mm instead of 2.0 and one window is cut out of the use
 our layer-by-layer checker flags 7 small 8 mm² "overhangs" in the first layers next to the floor holes — they are the Ø1.1 pin-1 dots and the
 eject-hole rims, which any slicer prints fine (it is why the CI check skips this one file; PrusaSlicer reports no warnings).
 
+## Header soldering jigs (`build_header_jigs.py`)
+![header jigs](../docs/images/header-jigs.png)
+
+```bash
+cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_header_jigs.py   # -> ../stl/sniffy_header_jig_*.stl
+```
+One small plate per module (SCD40, SHT40, BH1750, LD2410C, DISPLAY, ESP32), so the **male headers** are soldered on straight:
+the header body drops into a **2.9 mm pocket** in the plate (pins up), which holds it square without a clamp; the module then lies
+flat on the plate with its holes over the pins, located by three thin walls along its outline, and you solder from above.
+Pockets are at the module's exact hole positions (from `board_geometry.json`), each has a small hole in its floor for a stray
+solder blob, and the plate is marked with the module name.
+
+Print flat (as exported: floor on the bed), no supports, 0.2 mm layers — each jig is 4.4 mm thick and prints in a few minutes;
+the six fit on one plate. Checks: every pin inside its pocket, watertight, and our layer checker reports **no** unsupported features.
+
 ## Parts (v0.2, not printed yet) – all support-free
 | STL | Print orientation | Material | Notes |
 |---|---|---|---|
