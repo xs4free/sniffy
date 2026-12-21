@@ -36,7 +36,7 @@ cable clip are the v0.2 ones (run `build_housing.py` once to create them). Image
 ```bash
 cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_jig.py   # -> ../stl/sniffy_solder_jig.stl
 ```
-A 95.6 × 83.1 × 10.5 mm plate with **9 pockets** — J1, J2, J3, J4, J5, J6 (2×4), J9 (8.5 mm deep, for the female sockets) plus J7 and J10 on a
+A 91.6 × 79.1 × 10.1 mm plate (5 mm margin, 1.6 mm floor, one 12 × 24 mm window in the free middle-left area) with **9 pockets** — J1, J2, J3, J4, J5, J6 (2×4), J9 (8.5 mm deep, for the female sockets) plus J7 and J10 on a
 6 mm pedestal (they are 2.54 mm *male* headers, body 2.5 mm) — each at the socket's own position and orientation, read from
 `hardware/pcb/sniffy-carrier/board_geometry.json`.
 
@@ -60,7 +60,8 @@ Watch out for the two traps: **J1 and J2 are both 8-pin rows** and **J3 and J9 a
 labels. Quick self-check before soldering: the ESP32 rows must end up under the module's two header rows, pin 1 (the square pad) at the dotted
 end next to the board edge.
 
-Print flat, no supports, 0.2 mm layers, 3 perimeters (≈2–3 h, ≈40 g). The part is watertight and all pockets/posts are checked to be clear;
+Print flat, no supports, 0.2 mm layers, 3 perimeters; 15 % infill is plenty (the plate is mostly walls and floors). Compared with the first version the outline is
+smaller, the floor is 1.6 mm instead of 2.0 and one window is cut out of the useless middle-left area. The part is watertight and all pockets/posts are checked to be clear;
 our layer-by-layer checker flags 7 small 8 mm² "overhangs" in the first layers next to the floor holes — they are the Ø1.1 pin-1 dots and the
 eject-hole rims, which any slicer prints fine (it is why the CI check skips this one file; PrusaSlicer reports no warnings).
 

@@ -35,7 +35,7 @@ FONT = os.path.join(here, "fonts", "DejaVuSans-Bold.ttf")
 P = dict(
     socket_h=8.5,        # female socket body height (pin face to the far end) -> pocket depth
     hdr_h=2.5,           # male pin header body height (J7, J10)
-    plate_floor=2.0,     # material under the pockets
+    plate_floor=1.6,     # material under the pockets (the PCB is flat, so 1.6 mm is plenty)
     clr=0.25,            # pocket clearance per side
     body_w=2.5, hdr_w=2.5,
     epd_w=5.08, epd_l=10.16,
@@ -43,7 +43,7 @@ P = dict(
     post_at=(5, 0),             # which mounting holes (indexes into GEO["holes"]): far apart
     eject_r=1.8,
     view="back",         # "back": the jig is laid out as seen from the side you solder on (the board's text side); "front": mirrored                # hole in each pocket floor, to push a socket out again
-    margin=7.0,
+    margin=5.0,
     label_size=2.6, label_depth=0.3,
 )
 globals().update(P)
@@ -98,6 +98,7 @@ x_hi = max(s[1] + s[3] for s in slots) + margin
 z_lo = min(s[2] - s[4] for s in slots) - margin
 z_hi = max(s[2] + s[4] for s in slots) + margin
 y_floor = socket_h + plate_floor
+OPEN = [(-20.0, -8.0, 22.0, 46.0)]   # windows in the plate (front view; mirrored with the rest)
 
 plate = box(x_lo, x_hi, z_lo, z_hi, y_floor, 0.0)
 report = []
@@ -142,9 +143,11 @@ for ref, cx, cz, hx, hz, depth, pins in slots:
     labels.append((ref, cx, cz + hz + 2.2, 0, 2.2))
 
 # name the groups (they are engraved after the mirror, see below)
-for _txt, _x, _z, _rot in (("ESP32", 46.5, 63.6, 90), ("DISPLAY", -28.9, 54.0, 0), ("RADAR", -36.0, 76.0, 0),
+for _txt, _x, _z, _rot in (("ESP32", 46.5, 63.6, 90), ("DISPLAY", -28.9, 52.5, 0), ("RADAR", -36.0, 72.0, 0),
                            ("SCD40 / SHT40", 2.0, -0.5, 0), ("EXP", -8.0, 20.0, 0)):
     labels.append((_txt, _x, _z, _rot, 2.6))
+for (x0, x1, z0, z1) in OPEN:
+    cuts.append(box(x0, x1, z0, z1, -0.1, y_floor + 1.0))
 plate = plate.cut(cuts)
 
 # alignment posts through two mounting holes (tapered tip, so the PCB slides on)
@@ -181,6 +184,22 @@ for i in range(len(slots)):
         a, b = slots[i], slots[j]
         if (abs(a[1] - b[1]) < a[3] + b[3] + 1.0) and (abs(a[2] - b[2]) < a[4] + b[4] + 1.0):
             report.append("POCKETS TOO CLOSE: %s and %s" % (a[0], b[0])); bad += 1
+for (x0, x1, z0, z1) in OPEN:
+    for ref, cx, cz, hx, hz, depth, pins in slots:
+        if not (x1 < cx - hx - 0.8 or x0 > cx + hx + 0.8 or z1 < cz - hz - 0.8 or z0 > cz + hz + 0.8):
+            report.append("OPENING %s touches pocket %s" % ((x0, x1, z0, z1), ref)); bad += 1
+    for idx in post_at:
+        px_, pz_ = GEO["holes"][idx]
+        if x0 - 1.0 < px_ < x1 + 1.0 and z0 - 1.0 < pz_ < z1 + 1.0:
+            report.append("OPENING %s touches post %d" % ((x0, x1, z0, z1), idx)); bad += 1
+for (x0, x1, z0, z1) in OPEN:
+    for (t_, lx_, lz_, r_, sz_) in labels:
+        w_ = 0.62 * sz_ * len(t_) / 2 + 1.0
+        h_ = 0.9 * sz_ + 1.0
+        if (r_ == 90):
+            w_, h_ = h_, w_
+        if not (x1 < lx_ - w_ or x0 > lx_ + w_ or z1 < lz_ - h_ or z0 > lz_ + h_):
+            report.append("OPENING %s touches label %s" % ((x0, x1, z0, z1), t_)); bad += 1
 for idx in post_at:
     px_, pz_ = GEO["holes"][idx]
     for ref, cx, cz, hx, hz, depth, pins in slots:
