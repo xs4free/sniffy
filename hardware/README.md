@@ -46,6 +46,12 @@ already in their holes. Solder the tails on the back in one pass. The **Ø7.6 sc
 board, and each pocket has a **hole in the floor** to push a socket out again. Every pocket is labelled (`J1`, `J2`, …) and a dot **beside** the pocket marks the pin-1 end (offset perpendicular to the row, so it can never be
 mistaken for a pin position).
 
+**Orientation - the text on the back is NOT a reference:** the back silkscreen ("Sniffy v1.0", "Created by…") is printed mirrored, so it only
+reads correctly when you hold the board in your hand. Lying on the jig it looks upside down, and if you turn the board until that text reads
+nicely you have it **180° wrong** (the ESP32 then appears on the left). The two alignment posts settle it: they sit at (6, 55.5) and
+(−40.5, 8), and after a 180° turn those positions (−6, −55.5) and (40.5, −8) are not mounting holes at all, so the board physically only fits
+one way. Use the group names engraved in the jig (`ESP32`, `DISPLAY`, `RADAR`, `SCD40 / SHT40`, `EXP`), not the back of the PCB.
+
 **Orientation - which side is which:** the PCB goes on with its **front (socket) side down**, so the sockets' pins project straight onto the
 front-view positions the jig is built from: the ESP32 sockets are on the **right** (x ≈ +41), the display socket on the left (x ≈ −29) and the
 SCD40/SHT40 sockets at the bottom - exactly as in the PCB front view. The jig's labels are engraved in that same front view and are readable

@@ -141,6 +141,12 @@ for ref, cx, cz, hx, hz, depth, pins in slots:
     if t is not None:
         cuts.append(t)
 
+# name the groups, so the orientation is obvious without reading the (mirrored) back silkscreen of the PCB
+for _txt, _x, _z, _rot in (("ESP32", 46.5, 63.6, 90), ("DISPLAY", -28.9, 54.0, 0), ("RADAR", -36.0, 76.0, 0),
+                           ("SCD40 / SHT40", 2.0, -0.5, 0), ("EXP", -8.0, 20.0, 0)):
+    _t = engrave(_txt, _x, _z, size=2.6, rot=_rot)
+    if _t is not None:
+        cuts.append(_t)
 plate = plate.cut(cuts)
 
 # alignment posts through two mounting holes (tapered tip, so the PCB slides on)
