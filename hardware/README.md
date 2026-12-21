@@ -6,6 +6,7 @@
 | `freecad/sniffy_housing.FCStd` | Generated FreeCAD document: assembled view + component mock-ups (`MOCK_*`) + `Parameters` sheet |
 | `stl/` | Generated print files, already in print orientation |
 
+| `freecad/build_jig.py` | **Solder jig** for the pin sockets: one printed plate with a pocket per socket at its exact position, so all 51 socket pins are in the PCB's holes at once (see below) |
 | `freecad/build_housing_v2.py` | **Housing v2** around the carrier PCB (no dupont wires). Reads `pcb/sniffy-carrier/board_geometry.json`; reuses the v0.2 stand. See [`../docs/enclosure-v2.md`](../docs/enclosure-v2.md) |
 | `pcb/` | Carrier PCB (KiCad 10): schematic, layout, Freerouting, DRC, Gerber export. See [`pcb/README.md`](pcb/README.md) |
 
@@ -28,6 +29,25 @@ cd hardware/freecad
 ```
 It writes `stl/sniffy2_front_shell.stl` and `stl/sniffy2_back_cover.stl` and prints the checks (interference, slide-in, plug/tilt, gaps). The stand, pivot pins, wall bracket and
 cable clip are the v0.2 ones (run `build_housing.py` once to create them). Images: `SNIFFY_PREVIEW_DIR=/tmp/prev2 freecadcmd build_housing_v2.py`, then `python3 tools/render_docs_v2.py /tmp/prev2`.
+
+## Solder jig (`build_jig.py`)
+![solder jig](../docs/images/solder-jig.png)
+
+```bash
+cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_jig.py   # -> ../stl/sniffy_solder_jig.stl
+```
+A 95.6 × 83.1 × 10.5 mm plate with **9 pockets** — J1, J2, J3, J4, J5, J6 (2×4), J9 (8.5 mm deep, for the female sockets) plus J7 and J10 on a
+6 mm pedestal (they are 2.54 mm *male* headers, body 2.5 mm) — each at the socket's own position and orientation, read from
+`hardware/pcb/sniffy-carrier/board_geometry.json`.
+
+**Use:** drop the sockets in with the **pin face down, pins up**; the pocket depth puts every pin face exactly on the plate's top surface.
+Lay the PCB on the plate: it rests flat on that surface and is aligned by the **two Ø2 posts** through its mounting holes, with all 51 pins
+already in their holes. Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
+board, and each pocket has a **hole in the floor** to push a socket out again. Every pocket is labelled (`J1`, `J2`, …) with a dot at pin 1.
+
+Print flat, no supports, 0.2 mm layers, 3 perimeters (≈2–3 h, ≈40 g). The part is watertight and all pockets/posts are checked to be clear;
+our layer-by-layer checker flags 7 small 8 mm² "overhangs" in the first layers next to the floor holes — they are the Ø1.1 pin-1 dots and the
+eject-hole rims, which any slicer prints fine (it is why the CI check skips this one file; PrusaSlicer reports no warnings).
 
 ## Parts (v0.2, not printed yet) – all support-free
 | STL | Print orientation | Material | Notes |

@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Sniffy soldering jig for the pin sockets - one 3D-printed part.
+
+    cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_jig.py
+
+How it works
+------------
+A flat plate with one rectangular pocket per socket, at that socket's exact position and orientation on the carrier PCB
+(read from `hardware/pcb/sniffy-carrier/board_geometry.json`). Drop the sockets in with the pin face down and the pins
+pointing up: the pockets are 8.5 mm deep, so every pin face ends up exactly on the plate's top surface. The PCB then rests
+flat on that surface (aligned by two posts through its mounting holes) with all 42 socket pins already in their holes, and
+the tails are soldered on the back in one go.
+
+J7 and J10 are 2.54 mm *male* pin headers (body 2.5 mm, pins 2.9 mm); their pockets get a 6.0 mm pedestal so their pin face
+also lands on the plate's top surface.
+
+Coordinates: the PCB's front view (x right, z up, y = up in print); y = 0 is the plate's top surface, the plate hangs below.
+"""
+import json
+import math
+import os
+
+import FreeCAD as App
+import Mesh
+import Part
+from FreeCAD import Vector as V
+
+try:
+    here = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    here = os.getcwd()
+GEO = json.load(open(os.path.join(here, "..", "pcb", "sniffy-carrier", "board_geometry.json")))
+FONT = os.path.join(here, "fonts", "DejaVuSans-Bold.ttf")
+
+P = dict(
+    socket_h=8.5,        # female socket body height (pin face to the far end) -> pocket depth
+    hdr_h=2.5,           # male pin header body height (J7, J10)
+    plate_floor=2.0,     # material under the pockets
+    clr=0.25,            # pocket clearance per side
+    body_w=2.5, hdr_w=2.5,
+    epd_w=5.08, epd_l=10.16,
+    post_r=1.0, post_h=7.0,     # alignment posts, through the PCB's O2.2 mounting holes
+    post_at=(5, 0),             # which mounting holes (indexes into GEO["holes"]): far apart
+    eject_r=1.8,                # hole in each pocket floor, to push a socket out again
+    margin=7.0,
+    label_size=2.6, label_depth=0.3,
+)
+globals().update(P)
+
+FEMALE = {"J1": 8, "J2": 8, "J3": 4, "J4": 5, "J5": 5, "J9": 4}
+MALE = {"J7": 4, "J10": 5}
+
+
+def box(x0, x1, z0, z1, y0, y1):
+    x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
+    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
+
+
+def cyl(x, z, r, y0, y1):
+    return Part.makeCylinder(r, y1 - y0, V(x, y0, z), V(0, 1, 0))
+
+
+def socket_slot(ref, n, male=False):
+    """(cx, cz, hx, hz, pins) for a 1 x n socket in its own orientation"""
+    x, z, d, _ = GEO["sockets"][ref]
+    step, half_w = 2.54, (hdr_w if male else body_w) / 2 + clr
+    half_l = n * step / 2 + clr
+    if d == "down":
+        return x, z - step * (n - 1) / 2, half_w, half_l, [(x, z - step * i) for i in range(n)]
+    if d == "left":
+        return x - step * (n - 1) / 2, z, half_l, half_w, [(x - step * i, z) for i in range(n)]
+    if d == "right":
+        return x + step * (n - 1) / 2, z, half_l, half_w, [(x + step * i, z) for i in range(n)]
+    raise ValueError(d)
+
+
+def epd_slot():
+    x0, z0 = GEO["epd_origin"]
+    step = 2.54
+    pins = [(x0 + dx, z0 - step * r) for dx in (0.0, -step) for r in range(4)]
+    return x0 - step / 2, z0 - 1.5 * step, epd_w / 2 + clr, epd_l / 2 + clr, pins
+
+
+slots = []      # (ref, cx, cz, hx, hz, depth, pins)
+for ref, n in FEMALE.items():
+    cx, cz, hx, hz, pins = socket_slot(ref, n)
+    slots.append((ref, cx, cz, hx, hz, socket_h, pins))
+cx, cz, hx, hz, pins = epd_slot()
+slots.append(("J6", cx, cz, hx, hz, socket_h, pins))
+for ref, n in MALE.items():
+    cx, cz, hx, hz, pins = socket_slot(ref, n, male=True)
+    slots.append((ref, cx, cz, hx, hz, socket_h - hdr_h, pins))
+
+x_lo = min(s[1] - s[3] for s in slots) - margin
+x_hi = max(s[1] + s[3] for s in slots) + margin
+z_lo = min(s[2] - s[4] for s in slots) - margin
+z_hi = max(s[2] + s[4] for s in slots) + margin
+y_floor = socket_h + plate_floor
+
+plate = box(x_lo, x_hi, z_lo, z_hi, y_floor, 0.0)
+report = []
+
+
+def engrave(text, x, z, size=label_size, depth=label_depth, rot=0):
+    """engraved text on the top surface (y = 0), rotated in the x-z plane"""
+    wires = Part.makeWireString(text, FONT, size, 0)
+    faces = [Part.Face(w) for ch in wires for w in ch]
+    if not faces:
+        return None
+    bb = faces[0].BoundBox
+    for f_ in faces[1:]:
+        bb.add(f_.BoundBox)
+    cx, cz = (bb.XMin + bb.XMax) / 2, (bb.YMin + bb.YMax) / 2
+    solids = []
+    for f_ in faces:
+        g = f_.copy()
+        g.translate(V(-cx, -cz, 0))
+        g.rotate(V(0, 0, 0), V(0, 0, 1), rot)
+        g.rotate(V(0, 0, 0), V(1, 0, 0), 90)          # XY -> XZ
+        g.translate(V(x, 0, z))
+        solids.append(g.extrude(V(0, depth + 0.01, 0)))
+    return solids[0].multiFuse(solids[1:]) if len(solids) > 1 else solids[0]
+
+
+cuts = []
+for ref, cx, cz, hx, hz, depth, pins in slots:
+    cuts.append(box(cx - hx, cx + hx, cz - hz, cz + hz, -0.1, depth))                 # the pocket, cut down from the top face
+    if depth >= socket_h - 0.01:                                                      # eject hole through the floor
+        cuts.append(cyl(cx, cz, eject_r, y_floor - 0.1, y_floor + 0.1))
+    else:                                                                             # pedestal: a blind hole from below, to push the header out
+        cuts.append(cyl(cx, cz, eject_r, depth + 0.1, y_floor + 0.1))
+    px, pz = pins[0]                                                                  # pin-1 dot, 2.2 mm outside the first pin
+    cuts.append(cyl(px, pz - math.copysign(2.0, cz - pz if abs(cz - pz) > 0.1 else 2.0), 0.55, -0.1, 0.55))
+    t = engrave(ref, cx, cz + hz + 2.2, size=2.2)
+    if t is not None:
+        cuts.append(t)
+
+plate = plate.cut(cuts)
+
+# alignment posts through two mounting holes (tapered tip, so the PCB slides on)
+for idx in post_at:
+    px_, pz_ = GEO["holes"][idx]
+    plate = plate.fuse(Part.makeCylinder(post_r, post_h, V(px_, 0.0, pz_), V(0, -1, 0)))
+    plate = plate.fuse(Part.makeCone(post_r, post_r - 0.45, 1.0, V(px_, -post_h - 1.0, pz_), V(0, 1, 0)))
+
+# two scallops on the long edges, to get a finger under the PCB
+for sz in (z_lo, z_hi):
+    plate = plate.cut(cyl((x_lo + x_hi) / 2, sz, 8.0, -0.1, 2.0))
+plate = plate.removeSplitter()
+
+# ----------------------------------------------------------------------------- checks
+bad = 0
+for ref, cx, cz, hx, hz, depth, pins in slots:
+    for (px, pz) in pins:                                   # every pin must be inside its pocket
+        if not (cx - hx - 0.01 <= px <= cx + hx + 0.01 and cz - hz - 0.01 <= pz <= cz + hz + 0.01):
+            report.append("PIN OUTSIDE POCKET: %s at (%.2f, %.2f)" % (ref, px, pz)); bad += 1
+for i in range(len(slots)):
+    for j in range(i + 1, len(slots)):
+        a, b = slots[i], slots[j]
+        if (abs(a[1] - b[1]) < a[3] + b[3] + 1.0) and (abs(a[2] - b[2]) < a[4] + b[4] + 1.0):
+            report.append("POCKETS TOO CLOSE: %s and %s" % (a[0], b[0])); bad += 1
+for idx in post_at:
+    px_, pz_ = GEO["holes"][idx]
+    for ref, cx, cz, hx, hz, depth, pins in slots:
+        if abs(px_ - cx) < hx + post_r + 0.5 and abs(pz_ - cz) < hz + post_r + 0.5:
+            report.append("POST %d touches pocket %s" % (idx, ref)); bad += 1
+report.append("JIG %.1f x %.1f x %.1f mm, %d pockets (%.0f pins), plate %.1f thick, pockets %.1f deep"
+              % (x_hi - x_lo, z_hi - z_lo, y_floor, len(slots), sum(len(s[6]) for s in slots), y_floor, socket_h))
+report.append("Pockets: " + ", ".join("%s %dx%.1f" % (s[0], s[3] * 2, s[4] * 2) for s in slots))
+report.append("Alignment posts: " + ", ".join("(%.1f, %.1f)" % tuple(GEO["holes"][i]) for i in post_at))
+report.append("RESULT: " + ("OK - all pins inside their pockets, pockets and posts clear" if not bad else "%d PROBLEM(S)" % bad))
+
+stl_dir = os.path.abspath(os.path.join(here, "..", "stl"))
+os.makedirs(stl_dir, exist_ok=True)
+doc = App.newDocument("SniffyJig")
+pr = plate.copy()
+pr.rotate(V(0, 0, 0), V(1, 0, 0), -90)                      # print orientation: plate flat on the bed, posts up
+_b = pr.BoundBox
+pr.translate(V(-(_b.XMin + _b.XMax) / 2, -(_b.YMin + _b.YMax) / 2, -_b.ZMin))
+o = doc.addObject("Part::Feature", "SolderJig")
+o.Shape = pr
+doc.recompute()
+Mesh.export([o], os.path.join(stl_dir, "sniffy_solder_jig.stl"))
+bb = pr.BoundBox
+report.append("STL sniffy_solder_jig   bbox %.1f x %.1f x %.1f mm   valid=%s"
+              % (bb.XLength, bb.YLength, bb.ZLength, plate.isValid()))
+print("\n".join(report))
