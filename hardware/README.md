@@ -43,7 +43,17 @@ A 95.6 × 83.1 × 10.5 mm plate with **9 pockets** — J1, J2, J3, J4, J5, J6 (2
 **Use:** drop the sockets in with the **pin face down, pins up**; the pocket depth puts every pin face exactly on the plate's top surface.
 Lay the PCB on the plate: it rests flat on that surface and is aligned by the **two Ø2 posts** through its mounting holes, with all 51 pins
 already in their holes. Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
-board, and each pocket has a **hole in the floor** to push a socket out again. Every pocket is labelled (`J1`, `J2`, …) with a dot at pin 1.
+board, and each pocket has a **hole in the floor** to push a socket out again. Every pocket is labelled (`J1`, `J2`, …) and a dot **beside** the pocket marks the pin-1 end (offset perpendicular to the row, so it can never be
+mistaken for a pin position).
+
+**Orientation - which side is which:** the PCB goes on with its **front (socket) side down**, so the sockets' pins project straight onto the
+front-view positions the jig is built from: the ESP32 sockets are on the **right** (x ≈ +41), the display socket on the left (x ≈ −29) and the
+SCD40/SHT40 sockets at the bottom - exactly as in the PCB front view. The jig's labels are engraved in that same front view and are readable
+from above, while the *back* of the PCB (the side you look at while soldering) shows a mirrored silkscreen: go by the jig's labels, not by
+the board's back print. Flipping a board does not reverse the order within a pin row, so only pin 1's end matters - hence the dot.
+Watch out for the two traps: **J1 and J2 are both 8-pin rows** and **J3 and J9 are both 4-pin** - they fit in each other's pocket, so use the
+labels. Quick self-check before soldering: the ESP32 rows must end up under the module's two header rows, pin 1 (the square pad) at the dotted
+end next to the board edge.
 
 Print flat, no supports, 0.2 mm layers, 3 perimeters (≈2–3 h, ≈40 g). The part is watertight and all pockets/posts are checked to be clear;
 our layer-by-layer checker flags 7 small 8 mm² "overhangs" in the first layers next to the floor holes — they are the Ø1.1 pin-1 dots and the

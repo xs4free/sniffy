@@ -129,8 +129,14 @@ for ref, cx, cz, hx, hz, depth, pins in slots:
         cuts.append(cyl(cx, cz, eject_r, y_floor - 0.1, y_floor + 0.1))
     else:                                                                             # pedestal: a blind hole from below, to push the header out
         cuts.append(cyl(cx, cz, eject_r, depth + 0.1, y_floor + 0.1))
-    px, pz = pins[0]                                                                  # pin-1 dot, 2.2 mm outside the first pin
-    cuts.append(cyl(px, pz - math.copysign(2.0, cz - pz if abs(cz - pz) > 0.1 else 2.0), 0.55, -0.1, 0.55))
+    # pin-1 marker: a dot *beside* the pocket at the pin-1 end, offset perpendicular to the row (outside the pocket)
+    px, pz = pins[0]
+    if abs(px - cx) > 0.1:                                  # row runs along x -> dot above or below the pocket
+        dz = (hz + 1.6) * (1 if pz >= cz else -1)
+        cuts.append(cyl(px, cz + dz, 0.6, -0.1, 0.6))
+    else:                                                   # row runs along z -> dot left or right of the pocket
+        dx = (hx + 1.6) * (1 if px >= cx else -1)
+        cuts.append(cyl(cx + dx, pz, 0.6, -0.1, 0.6))
     t = engrave(ref, cx, cz + hz + 2.2, size=2.2)
     if t is not None:
         cuts.append(t)
