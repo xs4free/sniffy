@@ -99,7 +99,7 @@ z_lo = min(s[2] - s[4] for s in slots) - margin
 z_hi = max(s[2] + s[4] for s in slots) + margin
 y_floor = socket_h + plate_floor
 OPEN = [(-8.0, 12.0, 20.0, 38.0), (16.0, 40.0, 20.0, 48.0), (3.0, 18.0, 41.0, 51.0),
-        (-44.0, -29.0, 17.0, 26.0), (-22.0, -13.0, 20.0, 27.0), (16.5, 42.0, 3.0, 16.0)]   # windows in the plate (front view; mirrored with the rest)
+        (-44.0, -29.0, 17.0, 26.0), (-22.0, -13.0, 20.0, 27.0), (16.5, 42.0, 3.0, 16.0), (-38.5, -30.0, 46.2, 64.0)]   # below the radar, between the frame and the display pocket   # windows in the plate (front view; mirrored with the rest)
 
 plate = box(x_lo, x_hi, z_lo, z_hi, y_floor, 0.0)
 report = []
