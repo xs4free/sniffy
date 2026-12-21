@@ -43,13 +43,13 @@ A 91.6 × 79.1 × 10.1 mm plate (5 mm margin, 1.6 mm floor, one 12 × 24 mm wind
 **Use:** drop the sockets in with the **pin face down, pins up**; the pocket depth puts every pin face exactly on the plate's top surface.
 Lay the PCB on the plate: it rests flat on that surface and is aligned by the **two Ø2 posts** through its mounting holes, with all 51 pins
 already in their holes. Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
-board, and each pocket has a **hole in the floor** to push a socket out again. Every pocket is labelled (`J1`, `J2`, …) and a dot **beside** the pocket marks the pin-1 end (offset perpendicular to the row, so it can never be
-mistaken for a pin position).
+board, and each pocket has a **hole in the floor** to push a socket out again. There are no per-pocket labels any more (they cost print time and space): six big windows are cut out of the plate instead, leaving only the pockets, their walls,
+the two posts and a 5 mm frame. A dot **beside** each pocket still marks the pin-1 end (offset perpendicular to the row, so it can never be mistaken for a pin
+position), and the plate is marked **`v1.0 Sniffy pcb`** in the top corner (readable from above, i.e. from the side you solder on).
 
 **Orientation - the jig is laid out like the board in your hand.** You solder on the **back** (the side with "Sniffy v1.0" on it), so the jig is
 mirrored to match that view: **ESP32 on the left**, radar top right, display right, SCD40/SHT40 at the bottom - exactly as the board looks with the
-text readable. (`SNIFFY_JIG_VIEW=front` builds the mirrored version if you ever want the other orientation.) The group names (`ESP32`, `DISPLAY`,
-`RADAR`, `SCD40 / SHT40`, `EXP`) are engraved readable from above, so they never look mirrored.
+text readable. (`SNIFFY_JIG_VIEW=front` builds the mirrored version if you ever want the other orientation.) The layout follows the board as you hold it: **ESP32 on the left**, radar top right, display right, SCD40/SHT40 at the bottom.
 
 **Orientation - which side is which:** the PCB goes on with its **front (socket) side down**, so the sockets' pins project straight onto the
 front-view positions the jig is built from: the ESP32 sockets are on the **right** (x ≈ +41), the display socket on the left (x ≈ −29) and the

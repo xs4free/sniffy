@@ -98,7 +98,8 @@ x_hi = max(s[1] + s[3] for s in slots) + margin
 z_lo = min(s[2] - s[4] for s in slots) - margin
 z_hi = max(s[2] + s[4] for s in slots) + margin
 y_floor = socket_h + plate_floor
-OPEN = [(-20.0, -8.0, 22.0, 46.0)]   # windows in the plate (front view; mirrored with the rest)
+OPEN = [(-8.0, 12.0, 20.0, 38.0), (16.0, 40.0, 20.0, 48.0), (3.0, 18.0, 41.0, 51.0),
+        (-44.0, -29.0, 17.0, 26.0), (-22.0, -13.0, 20.0, 27.0), (16.5, 42.0, 3.0, 16.0)]   # windows in the plate (front view; mirrored with the rest)
 
 plate = box(x_lo, x_hi, z_lo, z_hi, y_floor, 0.0)
 report = []
@@ -140,12 +141,7 @@ for ref, cx, cz, hx, hz, depth, pins in slots:
     else:                                                   # row runs along z -> dot left or right of the pocket
         dx = (hx + 1.6) * (1 if px >= cx else -1)
         cuts.append(cyl(cx + dx, pz, 0.6, -0.1, 0.6))
-    labels.append((ref, cx, cz + hz + 2.2, 0, 2.2))
 
-# name the groups (they are engraved after the mirror, see below)
-for _txt, _x, _z, _rot in (("ESP32", 46.5, 63.6, 90), ("DISPLAY", -28.9, 52.5, 0), ("RADAR", -36.0, 72.0, 0),
-                           ("SCD40 / SHT40", 2.0, -0.5, 0), ("EXP", -8.0, 20.0, 0)):
-    labels.append((_txt, _x, _z, _rot, 2.6))
 for (x0, x1, z0, z1) in OPEN:
     cuts.append(box(x0, x1, z0, z1, -0.1, y_floor + 1.0))
 plate = plate.cut(cuts)
@@ -163,15 +159,12 @@ plate = plate.removeSplitter()
 
 if VIEW == "back":
     plate = plate.mirror(V(0, 0, 0), V(1, 0, 0))          # the board is laid on the jig with its back (text) side up
-    labels = [(t, -x, z, -r, sz) for (t, x, z, r, sz) in labels]
 
-_lab = []
-for (t, x, z, r, sz) in labels:
-    g_ = engrave(t, x, z, size=sz, rot=r)
-    if g_ is not None:
-        _lab.append(g_)
-if _lab:
-    plate = plate.cut(_lab[0].multiFuse(_lab[1:]) if len(_lab) > 1 else _lab[0])
+# one marking only: which PCB this jig is for (engraved after the mirror, so it reads from above)
+VER_X, VER_Z, VER_TXT, VER_SIZE = 22.0, (z_hi - 1.9), "v1.0 Sniffy pcb", 2.4
+_ver = engrave(VER_TXT, -VER_X, VER_Z, size=VER_SIZE)
+if _ver is not None:
+    plate = plate.cut(_ver)
 
 # ----------------------------------------------------------------------------- checks
 bad = 0
@@ -192,14 +185,9 @@ for (x0, x1, z0, z1) in OPEN:
         px_, pz_ = GEO["holes"][idx]
         if x0 - 1.0 < px_ < x1 + 1.0 and z0 - 1.0 < pz_ < z1 + 1.0:
             report.append("OPENING %s touches post %d" % ((x0, x1, z0, z1), idx)); bad += 1
-for (x0, x1, z0, z1) in OPEN:
-    for (t_, lx_, lz_, r_, sz_) in labels:
-        w_ = 0.62 * sz_ * len(t_) / 2 + 1.0
-        h_ = 0.9 * sz_ + 1.0
-        if (r_ == 90):
-            w_, h_ = h_, w_
-        if not (x1 < lx_ - w_ or x0 > lx_ + w_ or z1 < lz_ - h_ or z0 > lz_ + h_):
-            report.append("OPENING %s touches label %s" % ((x0, x1, z0, z1), t_)); bad += 1
+for (x0, x1, z0, z1) in OPEN:                                   # a window may not touch the version text either
+    if not (x1 < VER_X - 30 or x0 > VER_X + 30 or z1 < VER_Z - 4 or z0 > VER_Z + 4):
+        report.append("OPENING %s touches the version text" % ((x0, x1, z0, z1),)); bad += 1
 for idx in post_at:
     px_, pz_ = GEO["holes"][idx]
     for ref, cx, cz, hx, hz, depth, pins in slots:
@@ -209,6 +197,7 @@ report.append("JIG %.1f x %.1f x %.1f mm, %d pockets (%.0f pins), plate %.1f thi
               % (x_hi - x_lo, z_hi - z_lo, y_floor, len(slots), sum(len(s[6]) for s in slots), y_floor, socket_h))
 report.append("Pockets: " + ", ".join("%s %dx%.1f" % (s[0], s[3] * 2, s[4] * 2) for s in slots))
 report.append("Alignment posts: " + ", ".join("(%.1f, %.1f)" % tuple(GEO["holes"][i]) for i in post_at))
+report.append("Marking: '%s' at (%.1f, %.1f), size %.1f" % (VER_TXT, -VER_X, VER_Z, VER_SIZE))
 report.append("RESULT: " + ("OK - all pins inside their pockets, pockets and posts clear" if not bad else "%d PROBLEM(S)" % bad))
 
 stl_dir = os.path.abspath(os.path.join(here, "..", "stl"))
