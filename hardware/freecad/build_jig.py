@@ -41,11 +41,13 @@ P = dict(
     epd_w=5.08, epd_l=10.16,
     post_r=1.0, post_h=7.0,     # alignment posts, through the PCB's O2.2 mounting holes
     post_at=(5, 0),             # which mounting holes (indexes into GEO["holes"]): far apart
-    eject_r=1.8,                # hole in each pocket floor, to push a socket out again
+    eject_r=1.8,
+    view="back",         # "back": the jig is laid out as seen from the side you solder on (the board's text side); "front": mirrored                # hole in each pocket floor, to push a socket out again
     margin=7.0,
     label_size=2.6, label_depth=0.3,
 )
 globals().update(P)
+VIEW = os.environ.get("SNIFFY_JIG_VIEW", view)
 
 FEMALE = {"J1": 8, "J2": 8, "J3": 4, "J4": 5, "J5": 5, "J9": 4}
 MALE = {"J7": 4, "J10": 5}
@@ -122,7 +124,7 @@ def engrave(text, x, z, size=label_size, depth=label_depth, rot=0):
     return solids[0].multiFuse(solids[1:]) if len(solids) > 1 else solids[0]
 
 
-cuts = []
+cuts, labels = [], []
 for ref, cx, cz, hx, hz, depth, pins in slots:
     cuts.append(box(cx - hx, cx + hx, cz - hz, cz + hz, -0.1, depth))                 # the pocket, cut down from the top face
     if depth >= socket_h - 0.01:                                                      # eject hole through the floor
@@ -137,16 +139,12 @@ for ref, cx, cz, hx, hz, depth, pins in slots:
     else:                                                   # row runs along z -> dot left or right of the pocket
         dx = (hx + 1.6) * (1 if px >= cx else -1)
         cuts.append(cyl(cx + dx, pz, 0.6, -0.1, 0.6))
-    t = engrave(ref, cx, cz + hz + 2.2, size=2.2)
-    if t is not None:
-        cuts.append(t)
+    labels.append((ref, cx, cz + hz + 2.2, 0, 2.2))
 
-# name the groups, so the orientation is obvious without reading the (mirrored) back silkscreen of the PCB
+# name the groups (they are engraved after the mirror, see below)
 for _txt, _x, _z, _rot in (("ESP32", 46.5, 63.6, 90), ("DISPLAY", -28.9, 54.0, 0), ("RADAR", -36.0, 76.0, 0),
                            ("SCD40 / SHT40", 2.0, -0.5, 0), ("EXP", -8.0, 20.0, 0)):
-    _t = engrave(_txt, _x, _z, size=2.6, rot=_rot)
-    if _t is not None:
-        cuts.append(_t)
+    labels.append((_txt, _x, _z, _rot, 2.6))
 plate = plate.cut(cuts)
 
 # alignment posts through two mounting holes (tapered tip, so the PCB slides on)
@@ -159,6 +157,18 @@ for idx in post_at:
 for sz in (z_lo, z_hi):
     plate = plate.cut(cyl((x_lo + x_hi) / 2, sz, 8.0, -0.1, 2.0))
 plate = plate.removeSplitter()
+
+if VIEW == "back":
+    plate = plate.mirror(V(0, 0, 0), V(1, 0, 0))          # the board is laid on the jig with its back (text) side up
+    labels = [(t, -x, z, -r, sz) for (t, x, z, r, sz) in labels]
+
+_lab = []
+for (t, x, z, r, sz) in labels:
+    g_ = engrave(t, x, z, size=sz, rot=r)
+    if g_ is not None:
+        _lab.append(g_)
+if _lab:
+    plate = plate.cut(_lab[0].multiFuse(_lab[1:]) if len(_lab) > 1 else _lab[0])
 
 # ----------------------------------------------------------------------------- checks
 bad = 0
