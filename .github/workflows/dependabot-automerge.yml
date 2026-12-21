@@ -1,0 +1,62 @@
+name: Dependabot auto-merge
+# Squash-merges a Dependabot pull request as soon as the CI that ran on it is green and the PR has no conflicts.
+# It triggers when a build workflow finishes (that is the moment we know CI passed), so nothing is merged before CI:
+#  - the PR must come from a dependabot/ branch and be authored by the bot, not a draft and MERGEABLE (no conflicts);
+#  - every check on the PR must be finished and none may have failed (skipped/neutral count as fine);
+#  - then the same squash merge we do by hand, and the branch is deleted.
+# CAD build and ESPHome build are path-filtered, so a PR touching only one of them simply has fewer checks.
+on:
+  workflow_run:
+    workflows: ["CAD build", "ESPHome build"]
+    types: [completed]
+
+permissions:
+  contents: write      # merge + delete the branch
+  pull-requests: write # read/write the PR
+  actions: read        # read the run/check information
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Squash-merge when every check on the PR is green
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          pr="$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$pr" ]; then echo "no open pull request for $BRANCH"; exit 0; fi
+          echo "pull request #$pr ($BRANCH)"
+
+          # GitHub computes 'mergeable' lazily; ask a few times before giving up
+          for attempt in 1 2 3 4 5; do
+            info="$(gh pr view "$pr" --repo "$REPO" --json author,mergeable,isDraft,isCrossRepository \
+                    --jq '"\(.author.login) \(.mergeable) \(.isDraft) \(.isCrossRepository)"')"
+            read -r author mergeable draft fork <<<"$info"
+            [ "$mergeable" = "UNKNOWN" ] || break
+            echo "mergeable unknown, retry $attempt"; sleep 10
+          done
+          echo "author=$author mergeable=$mergeable draft=$draft fork=$fork"
+
+          [ "$author" = "app/dependabot" ] || { echo "not a Dependabot PR - leaving it alone"; exit 0; }
+          [ "$draft" = "false" ] || { echo "draft PR"; exit 0; }
+          [ "$fork" = "false" ] || { echo "PR from a fork"; exit 0; }
+          [ "$mergeable" = "MERGEABLE" ] || { echo "not mergeable ($mergeable: conflicts or a changing base) - left open"; exit 0; }
+
+          blocked="$(gh pr checks "$pr" --repo "$REPO" --json state \
+                     --jq '[.[]|select(.state != "SUCCESS" and .state != "SKIPPED" and .state != "NEUTRAL")]|length')"
+          if [ "$blocked" != "0" ]; then
+            gh pr checks "$pr" --repo "$REPO" || true
+            echo "CI is not green yet - leaving the PR open"
+            exit 0
+          fi
+
+          gh pr merge "$pr" --repo "$REPO" --squash --delete-branch \
+            --subject "$(gh pr view "$pr" --repo "$REPO" --json title --jq .title) (#$pr)"
+          echo "merged #$pr"

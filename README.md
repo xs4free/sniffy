@@ -71,7 +71,7 @@ BOM.md       Bill of materials with sourcing
 
 ## CI and versions
 - `esphome-ci.yml` compiles the firmware with the pinned ESPHome (`esphome/requirements.txt`); `cad.yml` builds the housing and runs all model and printability checks with the pinned FreeCAD (`hardware/freecad/freecad-version.txt`).
-- **Dependabot** opens weekly pull requests for GitHub Actions, ESPHome and the Python tool packages; a weekly workflow does the same for FreeCAD (conda-forge) after test-building with the new version. Each pull request runs the matching CI before you merge.
+- **Dependabot (PR's worden automatisch gesquasht zodra de CI groen is en er geen conflicten zijn, zie `.github/workflows/dependabot-automerge.yml`)** opens weekly pull requests for GitHub Actions, ESPHome and the Python tool packages; a weekly workflow does the same for FreeCAD (conda-forge) after test-building with the new version. Each pull request runs the matching CI before you merge.
 
 ## Security
 Per-device API encryption key (also encrypts OTA updates) and Wi-Fi credentials via `secrets.yaml` (never committed). See [plan §9](docs/PROJECT_PLAN.md). Please report security issues privately through GitHub's security advisories.
