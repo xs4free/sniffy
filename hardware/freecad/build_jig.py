@@ -42,7 +42,7 @@ P = dict(
     end_m=1.27,                     # male header: half a pitch beyond the end pin (body = n x 2.54)
     epd_w=5.0, epd_l=11.0,          # 2x4 female socket: 5.0 across the two rows, 11.0 along the four pins (measured)
     post_r=1.0, post_h=1.6, post_tip=0.7,   # alignment posts; total height = PCB thickness (1.6 mm), never above the board
-    post_at=(5, 0),             # which mounting holes (indexes into GEO["holes"]): far apart
+    post_at=tuple(range(6)),    # an alignment post in every mounting hole of the PCB (indexes into GEO["holes"])
     eject_r=1.8,
     view="back",         # "back": the jig is laid out as seen from the side you solder on (the board's text side); "front": mirrored                # hole in each pocket floor, to push a socket out again
     margin=5.0,
@@ -101,7 +101,7 @@ z_lo = min(s[2] - s[4] for s in slots) - margin
 z_hi = max(s[2] + s[4] for s in slots) + margin
 y_floor = socket_h + plate_floor
 OPEN = [(-8.0, 12.0, 20.0, 38.0), (16.0, 40.0, 20.0, 48.0), (3.0, 18.0, 41.0, 51.0),
-        (-44.0, -29.0, 17.0, 26.0), (-22.0, -13.0, 20.0, 27.0), (16.5, 42.0, 3.0, 16.0), (-38.5, -7.5, 46.2, 64.0)]   # below the radar, up to 1.4 mm before the BH1750 (J4) pocket   # windows in the plate (front view; mirrored with the rest)
+        (-44.0, -29.0, 17.0, 26.0), (-22.0, -13.0, 20.0, 27.0), (16.5, 41.2, 3.0, 16.0), (-38.5, -7.5, 46.2, 64.0)]   # the (16.5, 41.2, …) window stops 1.3 mm short of the post at (42.5, 12.0)   # below the radar, up to 1.4 mm before the BH1750 (J4) pocket   # windows in the plate (front view; mirrored with the rest)
 
 plate = box(x_lo, x_hi, z_lo, z_hi, y_floor, 0.0)
 report = []
