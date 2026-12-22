@@ -37,9 +37,11 @@ P = dict(
     hdr_h=2.5,           # male pin header body height (J7, J10)
     plate_floor=1.6,     # material under the pockets (the PCB is flat, so 1.6 mm is plenty)
     clr=0.25,            # pocket clearance per side
-    body_w=2.5, hdr_w=2.5,
-    epd_w=5.08, epd_l=10.16,
-    post_r=1.0, post_h=7.0,     # alignment posts, through the PCB's O2.2 mounting holes
+    body_w=2.5, hdr_w=2.5,          # header body thickness: 1 row 2.5 mm, 2 rows 5 mm (measured)
+    end_f=1.7,                      # female socket: body extends 1.7 mm beyond the outermost pin centre (8-pin 21 mm, 5-pin 13.5, 4-pin 11)
+    end_m=1.27,                     # male header: half a pitch beyond the end pin (body = n x 2.54)
+    epd_w=5.0, epd_l=11.0,          # 2x4 female socket: 5.0 across the two rows, 11.0 along the four pins (measured)
+    post_r=1.0, post_h=1.6, post_tip=0.7,   # alignment posts; total height = PCB thickness (1.6 mm), never above the board
     post_at=(5, 0),             # which mounting holes (indexes into GEO["holes"]): far apart
     eject_r=1.8,
     view="back",         # "back": the jig is laid out as seen from the side you solder on (the board's text side); "front": mirrored                # hole in each pocket floor, to push a socket out again
@@ -66,7 +68,7 @@ def socket_slot(ref, n, male=False):
     """(cx, cz, hx, hz, pins) for a 1 x n socket in its own orientation"""
     x, z, d, _ = GEO["sockets"][ref]
     step, half_w = 2.54, (hdr_w if male else body_w) / 2 + clr
-    half_l = n * step / 2 + clr
+    half_l = (n - 1) * step / 2 + (end_m if male else end_f) + clr
     if d == "down":
         return x, z - step * (n - 1) / 2, half_w, half_l, [(x, z - step * i) for i in range(n)]
     if d == "left":
@@ -149,8 +151,8 @@ plate = plate.cut(cuts)
 # alignment posts through two mounting holes (tapered tip, so the PCB slides on)
 for idx in post_at:
     px_, pz_ = GEO["holes"][idx]
-    plate = plate.fuse(Part.makeCylinder(post_r, post_h, V(px_, 0.0, pz_), V(0, -1, 0)))
-    plate = plate.fuse(Part.makeCone(post_r, post_r - 0.45, 1.0, V(px_, -post_h - 1.0, pz_), V(0, 1, 0)))
+    plate = plate.fuse(Part.makeCylinder(post_r, post_h - post_tip, V(px_, 0.0, pz_), V(0, -1, 0)))
+    plate = plate.fuse(Part.makeCone(post_r - 0.45, post_r, post_tip, V(px_, -post_h, pz_), V(0, 1, 0)))
 
 # two scallops on the long edges, to get a finger under the PCB
 for sz in (z_lo, z_hi):

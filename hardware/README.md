@@ -36,13 +36,15 @@ cable clip are the v0.2 ones (run `build_housing.py` once to create them). Image
 ```bash
 cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_jig.py   # -> ../stl/sniffy_solder_jig.stl
 ```
-A 91.6 × 79.1 × 10.1 mm plate (5 mm margin, 1.6 mm floor, one 12 × 24 mm window in the free middle-left area) with **9 pockets** — J1, J2, J3, J4, J5, J6 (2×4), J9 (8.5 mm deep, for the female sockets) plus J7 and J10 on a
-6 mm pedestal (they are 2.54 mm *male* headers, body 2.5 mm) — each at the socket's own position and orientation, read from
-`hardware/pcb/sniffy-carrier/board_geometry.json`.
+A 92.4 × 79.5 × 10.1 mm plate (5 mm margin, 1.6 mm floor, windows cut out of the free areas) with **9 pockets**, each at the socket's
+own position and orientation (from `hardware/pcb/sniffy-carrier/board_geometry.json`):
+- the **female sockets** J1, J2, J3, J4, J5, J6 (2×4), J9: **8.5 mm deep** and sized from the measured bodies — a 1×N socket is
+  (n−1)×2.54 + 2×1.7 mm long (8-pin 21 mm, 5-pin 13.5, 4-pin 11), the 2×4 is 11 × 5 mm, and 2.5 mm thick (5 mm for two rows) — + 0.25 mm clearance per side;
+- the **male headers** J7 and J10 on a 6 mm pedestal (body 2.5 mm; length n×2.54).
 
 **Use:** drop the sockets in with the **pin face down, pins up**; the pocket depth puts every pin face exactly on the plate's top surface.
 Lay the PCB on the plate: it rests flat on that surface and is aligned by the **two Ø2 posts** through its mounting holes, with all 51 pins
-already in their holes. Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
+already in their holes. The posts are **1.6 mm tall = the PCB thickness** (they never stand up above the board and cannot snap off). Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
 board, and each pocket has a **hole in the floor** to push a socket out again. There are no per-pocket labels any more (they cost print time and space): seven big windows are cut out of the plate instead (the largest is 31 × 17.8 mm, under the radar), leaving only the pockets, their walls,
 the two posts and a 5 mm frame. A dot **beside** each pocket still marks the pin-1 end (offset perpendicular to the row, so it can never be mistaken for a pin
 position), and the plate is marked **`v1.0 Sniffy pcb`** in the top corner (readable from above, i.e. from the side you solder on).
@@ -72,12 +74,15 @@ eject-hole rims, which any slicer prints fine (it is why the CI check skips this
 cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_header_jigs.py   # -> ../stl/sniffy_header_jig_*.stl
 ```
 One small plate per module (SCD40, SHT40, BH1750, LD2410C, DISPLAY, ESP32), so the **male headers** are soldered on straight:
-the header body drops into a **2.9 mm pocket** in the plate (pins up), which holds it square without a clamp; the module then lies
-flat on the plate with its holes over the pins, located by three thin walls along its outline, and you solder from above.
+the header **stands on its long pins in an 8.1 mm deep pocket**, which puts the plastic body flush with the plate surface and holds it
+square without a clamp; the short 2.9 mm pins stick up, the module lies flat on the plate with its holes over them, and you solder from above.
+The locator walls are on every edge **except the one the header sits on** (so: right/top/bottom for the SCD40, left/right for the ESP32, …),
+offset by 0.3 mm clearance; the ESP32's USB end gets 0.6 mm extra for its USB-C socket, and the **e-paper jig is U-shaped**: the plate is
+open from 20 mm left of the module to its right end (where the white FPC connector and parts sit underneath), leaving 5 mm rails top and bottom.
 Pockets are at the module's exact hole positions (from `board_geometry.json`), each has a small hole in its floor for a stray
 solder blob, and the plate is marked with the module name.
 
-Print flat (as exported: floor on the bed), no supports, 0.2 mm layers — each jig is 4.4 mm thick and prints in a few minutes;
+Print flat (as exported: floor on the bed), no supports, 0.2 mm layers — each jig is 9.6 mm thick (8.1 mm pocket + 1.5 mm floor) and prints in ~15 minutes;
 the six fit on one plate. Checks: every pin inside its pocket, watertight, and our layer checker reports **no** unsupported features.
 
 ## Parts (v0.2, not printed yet) – all support-free

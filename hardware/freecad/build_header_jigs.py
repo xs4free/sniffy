@@ -29,10 +29,15 @@ MOD, SOCK = GEO["modules"], GEO["sockets"]
 FONT = os.path.join(here, "fonts", "DejaVuSans-Bold.ttf")
 
 P = dict(
-    hdr_h=2.9,          # male header body height -> pocket depth
-    hdr_w=2.5,          # male header body width (across the pin row)
+    # A 2.54 mm male header is 11 mm tall: the long pins are 5.6 mm, the plastic body 2.5 mm and the short pins 2.9 mm.
+    # The body rests against the PCB, so the long pins + body = 8.1 mm sit in the pocket and the short pins stick up 2.9 mm
+    # to pass through the module PCB and be soldered.
+    pin_depth=8.1,      # pocket depth from the plate top to the pin tips (= long pins + body)
+    hdr_w=2.5,          # header body width (across the pin row)
     floor=1.5,          # plate material under the pockets
     clr=0.25,           # pocket clearance per side
+    fit=0.3,            # clearance between a module edge and its locator wall
+    usb_over=0.6,       # the ESP32-C3's USB-C socket sticks this much out beyond the PCB at the USB end
     wall_t=1.6, wall_h=1.4,   # locator walls along the module outline
     margin=5.0,         # plate material around the module
     label_size=2.4, label_depth=0.4,
@@ -108,7 +113,7 @@ doc = App.newDocument("SniffyHeaderJigs")
 
 for name, refs in GROUPS.items():
     mx0, mz0, mx1, mz1 = MOD[name]
-    y0 = hdr_h + floor
+    y0 = pin_depth + floor
 
     # plate around the module
     plate = box(mx0 - margin, mx1 + margin, mz0 - margin, mz1 + margin, y0, 0.0)
@@ -118,34 +123,57 @@ for name, refs in GROUPS.items():
     for ref in refs:
         pins, d, n = rows(ref)
         cx, cz, hx, hz = slot_rect(pins, d, n, ref)
-        cuts.append(box(cx - hx, cx + hx, cz - hz, cz + hz, -0.1, hdr_h))
+        cuts.append(box(cx - hx, cx + hx, cz - hz, cz + hz, -0.1, pin_depth))
         for (px, pz) in pins:                          # a pin-hole in the pocket floor keeps a stray solder blob out of the way
-            cuts.append(Part.makeCylinder(0.7, 0.6, V(px, hdr_h - 0.2, pz), V(0, 1, 0)))
+            cuts.append(Part.makeCylinder(0.7, 0.6, V(px, pin_depth - 0.2, pz), V(0, 1, 0)))
 
-    # three locator walls on the module outline, open on the header side; they only rise wall_h above the plate top
-    open_side = None
-    for ref in refs:
-        pins, d, n = rows(ref)
-        open_side = d
+    # locator walls: on every module edge EXCEPT the one(s) the header sits on, offset by `fit` (plus the USB-C overhang at the
+    # ESP32's USB end), so the module drops in without pinching.
     def wall(x0, x1, z0, z1):
         return box(x0, x1, z0, z1, -wall_h, 0.0)
-    if open_side in ("left", "right"):
-        xa = mx0 if open_side == "right" else mx1          # the header is on the left/right edge
-        cuts_walls = [wall(xb0, xb0 + wall_t, mz0 - wall_t, mz1 + wall_t) for xb0 in (xa - wall_t if open_side == "right" else xa,)]
-        walls = ([wall(mx0 - wall_t, mx0, mz0 - wall_t, mz1 + wall_t)] if open_side == "right" else [wall(mx1, mx1 + wall_t, mz0 - wall_t, mz1 + wall_t)])
-        walls += [wall(mx0 - wall_t, mx1 + wall_t, mz0 - wall_t, mz0), wall(mx0 - wall_t, mx1 + wall_t, mz1, mz1 + wall_t)]
-    else:                                                   # header on the top/bottom edge
-        walls = [wall(mx0 - wall_t, mx1 + wall_t, mz1, mz1 + wall_t)] if open_side == "down" else \
-                [wall(mx0 - wall_t, mx1 + wall_t, mz0 - wall_t, mz0)]
-        walls += [wall(mx0 - wall_t, mx0, mz0 - wall_t, mz1 + wall_t), wall(mx1, mx1 + wall_t, mz0 - wall_t, mz1 + wall_t)]
+
+    hdr_edges = set()
+    for ref in refs:                                       # the pocket's nearest edge is the header edge
+        pins, d, n = rows(ref)
+        cx, cz, hx, hz = slot_rect(pins, d, n, ref)
+        dist = {"left": cx - mx0, "right": mx1 - cx, "bottom": cz - mz0, "top": mz1 - cz}
+        k = min(dist, key=dist.get)
+        if dist[k] < 4.0:
+            hdr_edges.add(k)
+    usb = usb_over if name == "ESP32-C3 SuperMini" else 0.0
+    off = {"left": fit, "right": fit + usb, "bottom": fit, "top": fit}
+    xl, xr = mx0 - fit - wall_t, mx1 + fit + usb + wall_t
+
+    def wall_side(side):
+        if side == "left":
+            return wall(mx0 - off["left"] - wall_t, mx0 - off["left"], mz0 - fit - wall_t, mz1 + fit + wall_t)
+        if side == "right":
+            return wall(mx1 + off["right"], mx1 + off["right"] + wall_t, mz0 - fit - wall_t, mz1 + fit + wall_t)
+        if side == "bottom":
+            return wall(xl, xr, mz0 - off["bottom"] - wall_t, mz0 - off["bottom"])
+        return wall(xl, xr, mz1 + off["top"], mz1 + off["top"] + wall_t)
+
+    walls = [wall_side(side) for side in ("left", "right", "bottom", "top") if side not in hdr_edges]
 
     plate = plate.cut(cuts).fuse(walls)
+    if name == "WeAct 2.13 e-paper":
+        # 20 mm from the left edge the white FPC connector and other parts sit on the module's underside: open the plate from
+        # there to the right end, leaving 5 mm rails along the top and bottom edges for the module to rest on (U shape)
+        plate = plate.cut(box(mx0 + 20.0, mx1 + margin + 1.0, mz0 + 5.0, mz1 - 5.0, -wall_h - 1.0, y0 + 1.0))   # also through the walls
 
     tag = SHORT.get(name, name).replace(" ", "_")
     t = engrave("%s hdr" % SHORT.get(name, name), (mx0 + mx1) / 2, mz1 + margin - 2.4)
     if t is not None:
         plate = plate.cut(t)
     plate = plate.removeSplitter()
+
+    for w_ in walls:                                      # a wall must never cut into a pocket
+        wx0, wx1, wz0, wz1 = w_.BoundBox.XMin, w_.BoundBox.XMax, w_.BoundBox.ZMin, w_.BoundBox.ZMax
+        for ref in refs:
+            pins, d, n = rows(ref)
+            cx, cz, hx, hz = slot_rect(pins, d, n, ref)
+            if not (wx1 <= cx - hx + 0.01 or wx0 >= cx + hx - 0.01 or wz1 <= cz - hz + 0.01 or wz0 >= cz + hz - 0.01):
+                report.append("WALL OVERLAPS POCKET: %s %s" % (name, ref)); bad += 1
 
     # --- checks: every pin must be inside its pocket; a jig must not be thinner than its pockets
     for ref in refs:
@@ -156,8 +184,8 @@ for name, refs in GROUPS.items():
                 report.append("PIN OUTSIDE POCKET: %s %s" % (name, ref)); bad += 1
     w_ = (mx1 - mx0) + 2 * margin
     h_ = (mz1 - mz0) + 2 * margin
-    report.append("%-22s %-8s plate %5.1f x %5.1f x %.1f mm  pockets %s  valid=%s"
-                  % (name, tag, w_, h_, y0, ",".join(refs), plate.isValid()))
+    report.append("%-22s %-8s plate %5.1f x %5.1f x %.1f mm  pockets %s  walls %s  valid=%s"
+                  % (name, tag, w_, h_, y0, ",".join(refs), "/".join(sorted(set(("left", "right", "bottom", "top")) - hdr_edges)), plate.isValid()))
 
     pr = plate.copy()
     pr.rotate(V(0, 0, 0), V(1, 0, 0), -90)                # print flat: floor on the bed, pocket mouths and walls up
