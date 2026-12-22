@@ -45,8 +45,9 @@ P = dict(
 globals().update(P)
 
 # module -> the sockets that carry its male headers (per board_geometry)
+# The LD2410C radar is not here: it is supplied with the male header already soldered (owner, round 111), so no jig is needed.
 GROUPS = {
-    "SCD40": ["J3"], "SHT40": ["J9"], "BH1750": ["J4"], "LD2410C": ["J5"],
+    "SCD40": ["J3"], "SHT40": ["J9"], "BH1750": ["J4"],
     "WeAct 2.13 e-paper": ["J6"], "ESP32-C3 SuperMini": ["J1", "J2"],
 }
 SHORT = {"WeAct 2.13 e-paper": "DISPLAY", "ESP32-C3 SuperMini": "ESP32"}

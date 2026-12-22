@@ -73,7 +73,8 @@ eject-hole rims, which any slicer prints fine (it is why the CI check skips this
 ```bash
 cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_header_jigs.py   # -> ../stl/sniffy_header_jig_*.stl
 ```
-One small plate per module (SCD40, SHT40, BH1750, LD2410C, DISPLAY, ESP32), so the **male headers** are soldered on straight:
+One small plate per module (SCD40, SHT40, BH1750, DISPLAY, ESP32), so the **male headers** are soldered on straight. The LD2410C radar is
+not included: it comes with its male header already soldered, so it needs no jig (its **socket** pocket in the carrier solder jig stays).
 the header **stands on its long pins in an 8.1 mm deep pocket**, which puts the plastic body flush with the plate surface and holds it
 square without a clamp; the short 2.9 mm pins stick up, the module lies flat on the plate with its holes over them, and you solder from above.
 The locator walls are on every edge **except the one the header sits on** (so: right/top/bottom for the SCD40, left/right for the ESP32, …),
@@ -83,7 +84,7 @@ Pockets are at the module's exact hole positions (from `board_geometry.json`), e
 solder blob, and the plate is marked with the module name.
 
 Print flat (as exported: floor on the bed), no supports, 0.2 mm layers — each jig is 9.6 mm thick (8.1 mm pocket + 1.5 mm floor) and prints in ~15 minutes;
-the six fit on one plate. Checks: every pin inside its pocket, watertight, and our layer checker reports **no** unsupported features.
+the five fit on one plate. Checks: every pin inside its pocket, watertight, and our layer checker reports **no** unsupported features.
 
 ## Parts (v0.2, not printed yet) – all support-free
 | STL | Print orientation | Material | Notes |
