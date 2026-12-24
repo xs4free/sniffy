@@ -59,6 +59,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7          # --generate-notes needs the git repo
       - uses: actions/download-artifact@v8
         with:
           name: sniffy-firmware
