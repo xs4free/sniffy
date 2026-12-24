@@ -111,11 +111,16 @@ jobs:
         with:
           name: sniffy-stl
           path: dist
-      - name: Publish a release with the printable files
+      - name: Publish the printable files to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           cd dist
           zip -r "../sniffy-stl-${GITHUB_REF_NAME}.zip" .
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
+          # The ESPHome workflow creates the same release for a v* tag and its job may finish first;
+          # create only if missing and otherwise add the STLs to the existing release.
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
             "../sniffy-stl-${GITHUB_REF_NAME}.zip" stl/*.stl
