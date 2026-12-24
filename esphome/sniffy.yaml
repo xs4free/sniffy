@@ -13,7 +13,7 @@ substitutions:
   pressure_entity: "sensor.sniffy_pressure_source"
   co2_alert_default: "1000"        # ppm, the CO2 cell on the display inverts above this (adjustable from HA)
   min_refresh_s: "120"             # never refresh the e-paper faster than this
-  display_rotation: "270"           # module is mounted with the header end at -X (content upside down at 90); if the picture is upside down use "90"
+  display_rotation: "90"            # e-paper orientation (header end of the module is at -X): epaper_spi needs 90; if upside down use 270
 
 # Lets a user "take control" of the device in the ESPHome dashboard: it imports this file as a package (the substitutions
 # below stay editable in their own config). Paths are case-sensitive.

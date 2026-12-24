@@ -1,6 +1,8 @@
 name: ESPHome build
 on:
   push:
+    branches: ['**']          # esphome/** changes on any branch
+    tags: ['v*']              # a tag builds and publishes the OTA release (see the release job)
     paths: ["esphome/**", ".github/workflows/esphome-ci.yml"]
   pull_request:
     paths: ["esphome/**"]
@@ -71,8 +73,19 @@ jobs:
           bin="$(find fw -name firmware.bin | head -1)"
           cp "$bin" sniffy-ota.bin
           md5="$(md5sum sniffy-ota.bin | cut -d' ' -f1)"
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/sniffy-ota.bin"
-          printf '{"version": "%s", "url": "%s", "md5": "%s"}\n' "$V" "$url" "$md5" > manifest.json
+          # ESP Web Tools manifest (the format ESPHome's update.http_request reads): name, version, builds[chipFamily, ota{path, md5}].
+          # The ota path is relative to the manifest URL (releases/latest/download/). The version must equal the project version
+          # (esphome: project: version in base.yaml) for the device to report "up to date".
+          cat > manifest.json <<EOF
+          {
+            "name": "Sniffy",
+            "version": "${V}",
+            "builds": [
+              {"chipFamily": "ESP32-C3", "ota": {"path": "sniffy-ota.bin", "md5": "${md5}"}}
+            ]
+          }
+          EOF
+          python3 -c "import json; d=json.load(open('manifest.json')); print('manifest ok:', d['version'], d['builds'][0]['ota']['md5'])"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sniffy $V" --generate-notes
           gh release upload "$TAG" sniffy-ota.bin manifest.json --clobber
           echo "published $TAG: sniffy-ota.bin (md5 $md5) + manifest.json"
