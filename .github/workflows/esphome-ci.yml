@@ -49,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: sniffy-firmware
-          path: esphome/.esphome/build/*/.pioenvs/*/firmware.bin
+          path: esphome/.esphome/build/*/build/firmware.ota.bin   # ESPHome 2026.12 build layout
           if-no-files-found: error
 
   release:
@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           V="${TAG#v}"
-          bin="$(find fw -name firmware.bin | head -1)"
+          bin="$(find fw -name 'firmware.ota.bin' | head -1)"
           cp "$bin" sniffy-ota.bin
           md5="$(md5sum sniffy-ota.bin | cut -d' ' -f1)"
           # ESP Web Tools manifest (the format ESPHome's update.http_request reads): name, version, builds[chipFamily, ota{path, md5}].
