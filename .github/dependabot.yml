@@ -10,7 +10,7 @@ updates:
       actions: { patterns: ["*"] }
   - package-ecosystem: pip
     directory: /esphome
-    schedule: { interval: weekly, day: monday }
+    schedule: { interval: daily }          # ESPHome ships often; bump the pin as soon as a release is out
     commit-message: { prefix: "esphome" }
     labels: [dependencies, esphome]
   - package-ecosystem: pip

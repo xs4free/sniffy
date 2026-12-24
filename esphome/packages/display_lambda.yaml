@@ -1,15 +1,15 @@
 # Display lambda (rendering logic) for Sniffy e-paper display
 # WeAct 2.13" black/white e-paper (250x122, SSD1680 family). Landscape via rotation.
-# TODO(v1 bring-up): confirm the ESPHome model string for your panel revision:
-#   try 2.13inv2 first, then 2.13inv3, 2.13in-ttgo-b74 (see docs/PROJECT_PLAN.md R5).
+# Uses the epaper_spi platform (the old waveshare_epaper component is deprecated and removed in ESPHome 2027.5.0).
+# The WeAct 2.13" mono works with `Waveshare-2.13in-v3`; the alternative model is `GooDisplay-GDEY0213B74-2.13`.
 spi:
   clk_pin: ${pin_epd_clk}
   mosi_pin: ${pin_epd_mosi}
 
 display:
-  - platform: waveshare_epaper
+  - platform: epaper_spi
     id: epd
-    model: 2.13inv2
+    model: Waveshare-2.13in-v3
     cs_pin: ${pin_epd_cs}
     dc_pin: ${pin_epd_dc}
     reset_pin: ${pin_epd_rst}
