@@ -83,6 +83,20 @@ open from 20 mm left of the module to its right end (where the white FPC connect
 Pockets are at the module's exact hole positions (from `board_geometry.json`), each has a small hole in its floor for a stray
 solder blob, and the plate is marked with the module name.
 
+**Orientation: the header is soldered on the module's COMPONENT side, so the module lies in the jig with its component side down.**
+The plate therefore has clearance for the parts on that face (the rim next to the pockets stays as support):
+| jig | parts on the underside → clearance in the plate |
+|---|---|
+| SCD40 | sensor lid 10.1 × 10.1, 6.5 tall, centre 15.6 mm from the header edge → **through opening** 11.2 × 11.2; R1/R2/C1 between header and lid → 1.0 mm recess |
+| SHT40 | chip U1 (0.8) and R1/R2/C1 (0.6) → 1.2 mm recess over the interior (1 mm rim stays) |
+| BH1750 | the sensor faces UP (to the light hole); the three small parts on the other side → 1.2 mm recess |
+| ESP32 | component side down: SMD parts between the two header rows → **2.5 mm recess**; USB-C (3.4 tall, +x end) → **through opening** 6.9 × 15 mm (extends 0.9 into the USB-C) |
+| DISPLAY | white FPC connector and parts from 20 mm → **U-shaped opening** to the right end, 5 mm rails top/bottom |
+
+The ESP32 is soldered with its **header on the component side** (pins pointing the same way as the USB-C): plugged into J1/J2 the component side faces
+the carrier and the USB-C sits in the 11.4 mm gap between the ESP32 PCB and the carrier (socket 8.5 + header 2.9), pointing at the right wall; its flat
+back with the solder joints faces the front wall.
+
 Print flat (as exported: floor on the bed), no supports, 0.2 mm layers — each jig is 9.6 mm thick (8.1 mm pocket + 1.5 mm floor) and prints in ~15 minutes;
 the five fit on one plate. Checks: every pin inside its pocket, watertight, and our layer checker reports **no** unsupported features.
 

@@ -162,6 +162,27 @@ for name, refs in GROUPS.items():
         # there to the right end, leaving 5 mm rails along the top and bottom edges for the module to rest on (U shape)
         plate = plate.cut(box(mx0 + 20.0, mx1 + margin + 1.0, mz0 + 5.0, mz1 - 5.0, -wall_h - 1.0, y0 + 1.0))   # also through the walls
 
+    # --- Clearance for the parts on the face that lies on the plate. The header is soldered on the module's COMPONENT side
+    # (the plastic body rests on it), so the module is placed in the jig with its component side down: every component
+    # then needs room in the plate.
+    if name == "SCD40":
+        # sensor lid 10.1 x 10.1 mm, 6.5 tall, centre 15.6 mm from the header edge (position +-0.3 in z) -> through opening
+        _lx, _lz = mx0 + 15.6, (mz0 + mz1) / 2
+        plate = plate.cut(box(_lx - 5.6, _lx + 5.6, _lz - 5.6, _lz + 5.6, -0.1, y0 + 1.0))
+        # R1, R2, C1 sit between the header and the lid (~0.6 mm tall) -> 1 mm recess
+        plate = plate.cut(box(mx0 + 2.9, _lx - 5.5, mz0 + 1.7, mz1 - 1.7, -0.1, 1.0))
+    elif name == "SHT40":
+        # chip U1 (0.8 tall) and R1/R2/C1 (0.6) face the plate -> 1.2 mm recess, 1 mm rim stays
+        plate = plate.cut(box(mx0 + 1.0, mx1 - 2.9, mz0 + 1.0, mz1 - 1.0, -0.1, 1.2))
+    elif name == "ESP32-C3 SuperMini":
+        # component side down: the SMD parts between the two header rows (up to ~2 mm: regulator, chip, buttons) -> 2.5 mm recess,
+        # the USB-C socket (3.4 mm tall, at the +x end) -> through opening
+        plate = plate.cut(box(mx0 + 0.4, mx1 - 0.3, mz0 + 3.0, mz1 - 3.0, -0.1, 2.5))
+        plate = plate.cut(box(mx1 - 6.9, mx1 + 0.9, mz0 + 4.5, mz1 - 4.5, -0.1, y0 + 1.0))
+    elif name == "BH1750":
+        # the sensor chip faces UP (towards the light hole); the three small parts on the other side face the plate -> 1.2 mm recess
+        plate = plate.cut(box(mx0 + 1.0, mx1 - 2.9, mz0 + 1.0, mz1 - 1.0, -0.1, 1.2))
+
     tag = SHORT.get(name, name).replace(" ", "_")
     t = engrave("%s hdr" % SHORT.get(name, name), (mx0 + mx1) / 2, mz1 + margin - 2.4)
     if t is not None:
