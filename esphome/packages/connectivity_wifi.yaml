@@ -4,9 +4,11 @@ wifi:
   reboot_timeout: 0s     # IMPORTANT: default reboots after 15 min without Wi-Fi; Sniffy must keep measuring/displaying offline
   # Deliberately NO fallback access point: an open/known-password AP is attack surface. The user provisions the real
   # network through improv (Bluetooth or the USB cable), so nothing has to be compiled in.
-  # Some C3 SuperMini boards have a weak antenna and brown out/drop Wi-Fi at full TX power.
-  # If you see disconnects, try lowering power (and keep the antenna away from metal):
-  # output_power: 8.5dB
+  # The ESP32-C3 SuperMini's tiny antenna is over-driven at the default 20 dB TX power: the module connects while it is
+  # loose, but as soon as it is plugged into its sockets (ground plane changes the antenna matching) authentication fails
+  # with "Auth Expired" / 4-way-handshake timeouts. 8.5 dB is the stable setting (ESPHome issue #21869, espressif/arduino-esp32
+  # #6767). A lower TX power is no problem for this sensor: it stands in the room it measures.
+  output_power: 8.5dB
 
 # Provisioning: Bluetooth (ESPHome app / esp-web-tools) and over the USB serial line.
 # The board has no button to authorise provisioning with, so this internal sensor is always on: improv accepts the
