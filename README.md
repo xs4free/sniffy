@@ -44,11 +44,18 @@ Full list with sourcing: [BOM.md](BOM.md) · Wiring: [docs/wiring.md](docs/wirin
 ## Quick start
 ```bash
 git clone <this repo> && cd Sniffy/esphome
-cp secrets.yaml.example secrets.yaml      # fill in API key and Wi-Fi
-$EDITOR sniffy.yaml                        # name, room, altitude
-esphome run sniffy.yaml                    # first flash via USB, then OTA
+$EDITOR sniffy.yaml                        # name, room, altitude (pressure_entity is optional - see the comments there)
+esphome run sniffy.yaml                    # first flash over USB
 ```
+No `secrets.yaml` is needed: there are no Wi-Fi credentials or keys in the config (made-for-ESPHome). After the first boot, provision
+Wi-Fi with **improv**: the ESPHome app (Bluetooth) or <https://web.esphome.io> over the USB cable. Later updates go over the air (OTA) or
+through Home Assistant's "Firmware" entity. (A `secrets.yaml` with your own API key / OTA password is optional, see `esphome/secrets.yaml.example`.)
+
 Alternatively compile in the ESPHome Builder and flash the binary with <https://web.esphome.io>.
+
+**Troubleshooting `esphome run`:** `Entity ID must have exactly one dot in it` means `pressure_entity` in `sniffy.yaml` is empty. Put a real
+Home Assistant entity in hPa (e.g. `sensor.kantoor_pressure`), leave the harmless placeholder, or comment out the `pressure:` line under
+`packages` to use only `altitude_m`.
 
 ## Housing (v0.2, not yet printed)
 ![Sniffy housing v0.2](docs/images/housing-front.png)
