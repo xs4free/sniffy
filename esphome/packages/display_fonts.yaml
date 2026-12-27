@@ -4,11 +4,16 @@
 # plain "fonts/..." was not found there when the device took the package from github://...@main.
 # 3D pixel fonts "PixelFonts" by mcer12 (MIT, esphome/fonts/LICENSE-PixelFonts.txt): outlined letters with a drop shadow, crisp on
 # the e-paper at their native size. The big CO2 digits are the condensed 3D 21 px bold font scaled 3x (fonts/scale_bdf.py):
-# 72 px tall, 42 px per digit. The BDF fonts have no arrows or symbols: those are the MDI icons below.
+# 72 px tall, 42 px per digit. Temperature and humidity use the native 21 px bold (font_val, 24 px glyph height): bigger
+# than the 13 px semibold (font_med) and still fits in the bottom row with an icon and a trend arrow.
+# The BDF fonts have no arrows or symbols: those are the MDI icons below.
 font:
   - file: "../fonts/pixelfont_3d_condensed_21x11_bold_x3.bdf"
     id: font_big
     glyphs: "0123456789"
+  - file: "../fonts/pixelfont_3d_extended_latin_21x11_bold.bdf"
+    id: font_val
+    glyphs: "0123456789.-°%"
   - file: "../fonts/pixelfont_3d_extended_latin_13x7_semibold.bdf"
     id: font_med
     glyphs: "!\"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyzáàâäçéèêëíîïñóôöúùûüß"
