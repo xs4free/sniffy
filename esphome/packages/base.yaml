@@ -14,6 +14,7 @@ api:
 
 ota:
   - platform: esphome
+    id: ota_esphome            # lets your own YAML extend this block with `encryption:` (see esphome/README.md)
   - platform: http_request      # lets the "Firmware" update entity below install from the release manifest
 
 # Firmware updates from Home Assistant's "Firmware" entity: this reads a small JSON manifest that the release workflow
