@@ -23,8 +23,9 @@ def icon(im, name, x, y, ink=0):
 
 
 def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, link=0, clock="Mon 10-11",
-         co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70, temp_alert_on=False, hum_alert_on=True):
-    """Same layout as the display lambda in esphome/packages/display.yaml, including the inverted alert cells."""
+         co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70, temp_alert_on=False, hum_alert_on=True,
+         temp_trend=0, hum_trend=0):
+    """Same layout as the display lambda in esphome/packages/display_lambda.yaml, including the inverted alert cells."""
     big = load("pixelfont_3d_condensed_21x11_bold_x3")
     med = load("pixelfont_3d_extended_latin_13x7_semibold")
     small = load("pixelfont_3d_extended_latin_9x5_thin")
@@ -51,14 +52,18 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     text(6, 15, "%.0f" % co2, big, fg)
     text(px, 75, "ppm", small, fg)
     icon(im, "trend-up" if trend > 0 else ("trend-down" if trend < 0 else "trend-steady"), px, 37, 1 if co2_al else 0)
+    def trend_icon(kind):
+        return "trend-up-small" if kind > 0 else ("trend-down-small" if kind < 0 else "trend-steady-small")
     if t_al:
-        d.rectangle((0, 94, 79, 121), fill=0)
+        d.rectangle((0, 94, 97, 121), fill=0)          # temperature cell x 0..97
     icon(im, "temperature", 2, 98, 1 if t_al else 0)
-    text(26, 102, "%.1f\u00b0" % temp, med, 1 if t_al else 0)
+    icon(im, trend_icon(temp_trend), 26, 98, 1 if t_al else 0)     # 24 px, clear of the text at x 52
+    text(52, 102, "%.1f\u00b0" % temp, med, 1 if t_al else 0)
     if h_al:
-        d.rectangle((82, 94, 151, 121), fill=0)
-    icon(im, "humidity", 84, 98, 1 if h_al else 0)
-    text(108, 102, "%.0f%%" % hum, med, 1 if h_al else 0)
+        d.rectangle((100, 94, 191, 121), fill=0)       # humidity cell x 100..191
+    icon(im, "humidity", 102, 98, 1 if h_al else 0)
+    icon(im, trend_icon(hum_trend), 126, 98, 1 if h_al else 0)     # 24 px, clear of the text at x 152
+    text(152, 102, "%.0f%%" % hum, med, 1 if h_al else 0)
     icon(im, "presence-yes" if present else "presence-no", 216, 90)
     return im
 
@@ -87,7 +92,7 @@ if __name__ == "__main__":
     for name, k in (("display-example.png", 4), ("display-layout-preview.png", 3)):
         im.convert("L").resize((250 * k, 122 * k), Image.NEAREST).save(os.path.join(OUT, name))
         print("wrote", name)
-    draw(co2=1340, trend=1, temp=27.8, hum=24, present=False).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-alert-example.png"))
+    draw(co2=1340, trend=1, temp=27.8, hum=24, present=False, temp_trend=-1, hum_trend=1).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-alert-example.png"))
     print("wrote display-alert-example.png")
     legend().convert("L").resize((249 * 4, (56 * 3 + 4) * 4), Image.NEAREST).save(os.path.join(OUT, "display-icons.png"))
     print("wrote display-icons.png")

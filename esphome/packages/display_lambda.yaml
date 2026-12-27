@@ -67,20 +67,21 @@ display:
       } else {
         it.printf(6, 40, id(font_med), "warming up...");
       }
-      // Temperature with trend arrow
+      // Bottom row (y 94..122): 24 px icon + 24 px trend arrow + value, 2 px apart, so nothing overlaps.
+      // Temperature: 2 + 24 (icon) + 24 (trend) + text "19.6°" 41 px / "-5.2°" 45 px widest -> x 52..97, cell 0..98.
       if (id(temperature).has_state()) {
-        if (t_al) it.filled_rectangle(0, 94, 96, 28);                       // temperature cell (wider for trend icon)
+        if (t_al) it.filled_rectangle(0, 94, 98, 28);                       // temperature cell
         it.image(2, 98, id(icon_temp), t_al ? COLOR_OFF : COLOR_ON, t_al ? COLOR_ON : COLOR_OFF);
         int temp_trend = id(last_temp_trend);
         it.image(26, 98, temp_trend > 0 ? id(icon_temp_up) : (temp_trend < 0 ? id(icon_temp_down) : id(icon_temp_steady)), t_al ? COLOR_OFF : COLOR_ON, t_al ? COLOR_ON : COLOR_OFF);
-        it.printf(50, 102, id(font_med), t_al ? COLOR_OFF : COLOR_ON, "%.1f°", id(temperature).state);
+        it.printf(52, 102, id(font_med), t_al ? COLOR_OFF : COLOR_ON, "%.1f°", id(temperature).state);
       }
-      // Humidity with trend arrow
+      // Humidity: 102 + 24 (icon) + 24 (trend) + text "46%" 31 px / "100%" 37 px widest -> x 152..189, cell 100..192.
       if (id(humidity).has_state()) {
-        if (h_al) it.filled_rectangle(82, 94, 96, 28);                      // humidity cell
-        it.image(84, 98, id(icon_hum), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
+        if (h_al) it.filled_rectangle(100, 94, 92, 28);                     // humidity cell
+        it.image(102, 98, id(icon_hum), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
         int hum_trend = id(last_hum_trend);
-        it.image(108, 98, hum_trend > 0 ? id(icon_hum_up) : (hum_trend < 0 ? id(icon_hum_down) : id(icon_hum_steady)), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
-        it.printf(132, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
+        it.image(126, 98, hum_trend > 0 ? id(icon_hum_up) : (hum_trend < 0 ? id(icon_hum_down) : id(icon_hum_steady)), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
+        it.printf(152, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
       }
       it.image(216, 90, id(presence).state ? id(icon_present) : id(icon_absent));   // 32 x 32, bottom right

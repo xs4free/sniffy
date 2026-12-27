@@ -17,6 +17,9 @@ ICONS = {   # file name: (mdi name, code point, size)
     "presence-no": ("account-off-outline", 0xF0BE7, SIZE),
     "temperature": ("thermometer", 0xF050F, SMALL),     # in front of the temperature value
     "humidity": ("water", 0xF058C, SMALL),              # in front of the humidity value
+    "trend-up-small": ("arrow-top-right-bold-box-outline", 0xF196B, SMALL),      # temp/humidity trend, same 24 px height as the icons
+    "trend-steady-small": ("arrow-right-bold-box-outline", 0xF0736, SMALL),
+    "trend-down-small": ("arrow-bottom-right-bold-box-outline", 0xF1967, SMALL),
     "link-nowifi": ("wifi-off", 0xF05AA, LINK),         # top right: no Wi-Fi
     "link-noha": ("home-assistant + slash", 0xF07D0, LINK),   # top right: Wi-Fi ok, Home Assistant not reachable (slash added below)
 }

@@ -25,9 +25,9 @@ image:
   - {platform: file, file: "icons/link-noha.png",     id: icon_noha,         type: BINARY}    # mdi:home-assistant with a slash (32 px, right middle)
   - {platform: file, file: "icons/temperature.png",   id: icon_temp,         type: BINARY}    # mdi:thermometer (24 px, in front of the temperature)
   - {platform: file, file: "icons/humidity.png",      id: icon_hum,          type: BINARY}    # mdi:water (24 px, in front of the humidity)
-  - {platform: file, file: "icons/trend-up.png",      id: icon_temp_up,      type: BINARY}    # mdi:arrow-top-right-bold-box-outline (temp trend)
-  - {platform: file, file: "icons/trend-steady.png",  id: icon_temp_steady,  type: BINARY}    # mdi:arrow-right-bold-box-outline (temp trend)
-  - {platform: file, file: "icons/trend-down.png",    id: icon_temp_down,    type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline (temp trend)
-  - {platform: file, file: "icons/trend-up.png",      id: icon_hum_up,       type: BINARY}    # mdi:arrow-top-right-bold-box-outline (hum trend)
-  - {platform: file, file: "icons/trend-steady.png",  id: icon_hum_steady,   type: BINARY}    # mdi:arrow-right-bold-box-outline (hum trend)
-  - {platform: file, file: "icons/trend-down.png",    id: icon_hum_down,     type: BINARY}    # mdi:arrow-bottom-right-bold-box-outline (hum trend)
+  - {platform: file, file: "icons/trend-up-small.png",     id: icon_temp_up,      type: BINARY}    # 24 px, same height as the thermometer (temp trend)
+  - {platform: file, file: "icons/trend-steady-small.png", id: icon_temp_steady,  type: BINARY}
+  - {platform: file, file: "icons/trend-down-small.png",   id: icon_temp_down,    type: BINARY}
+  - {platform: file, file: "icons/trend-up-small.png",     id: icon_hum_up,       type: BINARY}    # 24 px, same height as the droplet (hum trend)
+  - {platform: file, file: "icons/trend-steady-small.png", id: icon_hum_steady,   type: BINARY}
+  - {platform: file, file: "icons/trend-down-small.png",   id: icon_hum_down,     type: BINARY}
