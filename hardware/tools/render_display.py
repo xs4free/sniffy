@@ -27,6 +27,7 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
          temp_trend=0, hum_trend=0):
     """Same layout as the display lambda in esphome/packages/display_lambda.yaml, including the inverted alert cells."""
     big = load("pixelfont_3d_condensed_21x11_bold_x3")
+    val = load("pixelfont_3d_extended_latin_21x11_bold")     # font_val: temperature and humidity values
     med = load("pixelfont_3d_extended_latin_13x7_semibold")
     small = load("pixelfont_3d_extended_latin_9x5_thin")
     im = Image.new("1", (250, 122), 1)
@@ -39,8 +40,8 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     t_al = temp_alert_on and (temp < temp_min or temp > temp_max)      # the temperature cell does not invert by default
     h_al = hum_alert_on and (hum < hum_min or hum > hum_max)
     text(6, 1, room, small)
-    if link:                                 # 1 = no Wi-Fi, 2 = Wi-Fi but no Home Assistant (right middle, above the presence icon)
-        icon(im, "link-nowifi" if link == 1 else "link-noha", 216, 52)
+    if link:                                 # 1 = no Wi-Fi, 2 = Wi-Fi but no Home Assistant (right column, above the presence icon)
+        icon(im, "link-nowifi" if link == 1 else "link-noha", 216, 14)
     if clock:                                # date + time, right-aligned, same height as the room name
         right = 249
         text(right - int(d.textlength(clock, font=small)), 1, clock, small)
@@ -55,16 +56,16 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     def trend_icon(kind):
         return "trend-up-small" if kind > 0 else ("trend-down-small" if kind < 0 else "trend-steady-small")
     if t_al:
-        d.rectangle((0, 94, 97, 121), fill=0)          # temperature cell x 0..97
-    icon(im, "temperature", 2, 98, 1 if t_al else 0)
-    icon(im, trend_icon(temp_trend), 26, 98, 1 if t_al else 0)     # 24 px, clear of the text at x 52
-    text(52, 102, "%.1f\u00b0" % temp, med, 1 if t_al else 0)
+        d.rectangle((8, 90, 131, 121), fill=0)         # temperature cell x 8..131, y 90..121
+    icon(im, "temperature", 12, 94, 1 if t_al else 0)
+    icon(im, trend_icon(temp_trend), 38, 94, 1 if t_al else 0)     # 24 px, clear of the text at x 64
+    text(64, 94, "%.1f\u00b0" % temp, val, 1 if t_al else 0)
     if h_al:
-        d.rectangle((100, 94, 191, 121), fill=0)       # humidity cell x 100..191
-    icon(im, "humidity", 102, 98, 1 if h_al else 0)
-    icon(im, trend_icon(hum_trend), 126, 98, 1 if h_al else 0)     # 24 px, clear of the text at x 152
-    text(152, 102, "%.0f%%" % hum, med, 1 if h_al else 0)
-    icon(im, "presence-yes" if present else "presence-no", 216, 90)
+        d.rectangle((132, 90, 241, 121), fill=0)       # humidity cell x 132..241, y 90..121
+    icon(im, "humidity", 132, 94, 1 if h_al else 0)
+    icon(im, trend_icon(hum_trend), 158, 94, 1 if h_al else 0)     # 24 px, clear of the text at x 184
+    text(184, 94, "%.0f%%" % hum, val, 1 if h_al else 0)
+    icon(im, "presence-yes" if present else "presence-no", 216, 50)
     return im
 
 

@@ -29,8 +29,8 @@ display:
       bool t_al = id(temp_alert_on).state && id(temperature).has_state() && (id(temperature).state < id(temp_min).state || id(temperature).state > id(temp_max).state);
       bool h_al = id(hum_alert_on).state && id(humidity).has_state() && (id(humidity).state < id(hum_min).state || id(humidity).state > id(hum_max).state);
       it.printf(6, 1, id(font_small), INK, "${room}");
-      if (link == 1) it.image(216, 52, id(icon_nowifi), INK, PAPER);     // connection symbols, right middle, above the presence icon (32 px)
-      else if (link == 2) it.image(216, 52, id(icon_noha), INK, PAPER);
+      if (link == 1) it.image(216, 14, id(icon_nowifi), INK, PAPER);     // connection symbols, right column (32 px): top = link, middle = presence
+      else if (link == 2) it.image(216, 14, id(icon_noha), INK, PAPER);
       {                               // clock, top right, same height as the room name
         auto tm = id(ha_time).now();
         int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date (weekday + date), 3 time
@@ -71,23 +71,25 @@ display:
       } else {
         it.printf(6, 40, id(font_med), INK, "warming up...");
       }
-      // Bottom row (y 94..122): 24 px icon + 24 px trend arrow + value, 2 px apart, so nothing overlaps.
-      // Temperature: 2 + 24 (icon) + 24 (trend) + text "19.6°" 41 px / "-5.2°" 45 px widest -> x 52..97, cell 0..98.
+      // Bottom row (y 94..118): 24 px icon + 24 px trend arrow + 24 px bold value (font_val, glyphs y 94..117), so the
+      // temperature and humidity are ~1.8x bigger than the old 13 px font. Both groups fit for any CO2 length (the row
+      // does not depend on the CO2 digits); the right column (x 216..247) holds the link and presence icons.
+      // Temperature: 12 (icon 12..35) + 38 (trend 38..61) + text at 64: "20.3°" 64 px / "-5.2°" 62 px -> 64..127, cell 8..131.
       if (id(temperature).has_state()) {
         Color tf = t_al ? PAPER : INK, tb = t_al ? INK : PAPER;
-        if (t_al) it.filled_rectangle(0, 94, 98, 28, tb);                   // temperature cell
-        it.image(2, 98, id(icon_temp), tf, tb);
+        if (t_al) it.filled_rectangle(8, 90, 124, 32, tb);                  // temperature cell (x 8..131, y 90..121)
+        it.image(12, 94, id(icon_temp), tf, tb);
         int temp_trend = id(last_temp_trend);
-        it.image(26, 98, temp_trend > 0 ? id(icon_temp_up) : (temp_trend < 0 ? id(icon_temp_down) : id(icon_temp_steady)), tf, tb);
-        it.printf(52, 102, id(font_med), tf, "%.1f°", id(temperature).state);
+        it.image(38, 94, temp_trend > 0 ? id(icon_temp_up) : (temp_trend < 0 ? id(icon_temp_down) : id(icon_temp_steady)), tf, tb);
+        it.printf(64, 94, id(font_val), tf, "%.1f°", id(temperature).state);
       }
-      // Humidity: 102 + 24 (icon) + 24 (trend) + text "46%" 31 px / "100%" 37 px widest -> x 152..189, cell 100..192.
+      // Humidity: 132 (icon 132..155) + 158 (trend 158..181) + text at 184: "51%" 39 px / "100%" 54 px -> 184..237, cell 132..241.
       if (id(humidity).has_state()) {
         Color hf = h_al ? PAPER : INK, hb = h_al ? INK : PAPER;
-        if (h_al) it.filled_rectangle(100, 94, 92, 28, hb);                 // humidity cell
-        it.image(102, 98, id(icon_hum), hf, hb);
+        if (h_al) it.filled_rectangle(132, 90, 110, 32, hb);                // humidity cell (x 132..241, y 90..121)
+        it.image(132, 94, id(icon_hum), hf, hb);
         int hum_trend = id(last_hum_trend);
-        it.image(126, 98, hum_trend > 0 ? id(icon_hum_up) : (hum_trend < 0 ? id(icon_hum_down) : id(icon_hum_steady)), hf, hb);
-        it.printf(152, 102, id(font_med), hf, "%.0f%%", id(humidity).state);
+        it.image(158, 94, hum_trend > 0 ? id(icon_hum_up) : (hum_trend < 0 ? id(icon_hum_down) : id(icon_hum_steady)), hf, hb);
+        it.printf(184, 94, id(font_val), hf, "%.0f%%", id(humidity).state);
       }
-      it.image(216, 90, id(presence).state ? id(icon_present) : id(icon_absent), INK, PAPER);   // 32 x 32, bottom right
+      it.image(216, 50, id(presence).state ? id(icon_present) : id(icon_absent), INK, PAPER);   // 32 x 32, right middle (y 50..81)
