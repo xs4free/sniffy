@@ -24,7 +24,7 @@ def icon(im, name, x, y, ink=0):
 
 def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, link=0, clock="Mon 10-11",
          co2_alert=1000, temp_min=18, temp_max=26, hum_min=30, hum_max=70, temp_alert_on=False, hum_alert_on=True,
-         temp_trend=0, hum_trend=0):
+         temp_trend=0, hum_trend=0, dark=False):
     """Same layout as the display lambda in esphome/packages/display_lambda.yaml, including the inverted alert cells."""
     big = load("pixelfont_3d_condensed_21x11_bold_x3")
     val = load("pixelfont_3d_extended_latin_21x11_bold")     # font_val: temperature and humidity values
@@ -40,7 +40,9 @@ def draw(co2=712, trend=0, room="Living room", temp=21.4, hum=48, present=True, 
     t_al = temp_alert_on and (temp < temp_min or temp > temp_max)      # the temperature cell does not invert by default
     h_al = hum_alert_on and (hum < hum_min or hum > hum_max)
     text(6, 1, room, small)
-    if link:                                 # 1 = no Wi-Fi, 2 = Wi-Fi but no Home Assistant (right column, above the presence icon)
+    if dark:                                 # screen asleep because it is dark: moon in the top slot of the right column
+        icon(im, "dark-sleep", 216, 14)
+    elif link:                               # 1 = no Wi-Fi, 2 = Wi-Fi but no Home Assistant (right column, above the presence icon)
         icon(im, "link-nowifi" if link == 1 else "link-noha", 216, 14)
     if clock:                                # date + time, right-aligned, same height as the room name
         right = 249
@@ -74,12 +76,13 @@ def legend():
     small = load("pixelfont_3d_extended_latin_9x5_thin")
     cells = [("Rising", "trend-up"), ("Steady", "trend-steady"), ("Falling", "trend-down"), ("Present", "presence-yes"),
              ("Empty", "presence-no"), ("Temp", "temperature"), ("Humidity", "humidity"), ("No Wi-Fi", "link-nowifi"),
-             ("No HA", "link-noha")]
-    cw, ch = 83, 56
-    im = Image.new("1", (cw * 3, ch * 3 + 4), 1)
+             ("No HA", "link-noha"), ("Dark (paused)", "dark-sleep")]
+    cw, ch, cols = 83, 56, 3
+    rows = (len(cells) + cols - 1) // cols
+    im = Image.new("1", (cw * cols, ch * rows + 4), 1)
     d = ImageDraw.Draw(im)
     for i, (cap, name) in enumerate(cells):
-        x0, y0 = (i % 3) * cw, (i // 3) * ch + 2
+        x0, y0 = (i % cols) * cw, (i // cols) * ch + 2
         src = Image.open(os.path.join(ROOT, "esphome", "icons", name + ".png")).convert("L")
         ix, iy = x0 + (cw - src.width) // 2, y0 + (32 - src.height) // 2 + 2
         im.paste(0, (ix, iy), src.point(lambda v: 255 if v > 127 else 0))
@@ -95,8 +98,11 @@ if __name__ == "__main__":
         print("wrote", name)
     draw(co2=1340, trend=1, temp=27.8, hum=24, present=False, temp_trend=-1, hum_trend=1).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-alert-example.png"))
     print("wrote display-alert-example.png")
-    legend().convert("L").resize((249 * 4, (56 * 3 + 4) * 4), Image.NEAREST).save(os.path.join(OUT, "display-icons.png"))
+    lg = legend()
+    lg.convert("L").resize((lg.width * 4, lg.height * 4), Image.NEAREST).save(os.path.join(OUT, "display-icons.png"))
     print("wrote display-icons.png")
     draw(link=1).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-nowifi-example.png"))
     draw(link=2).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-noha-example.png"))
     print("wrote display-nowifi-example.png, display-noha-example.png")
+    draw(dark=True).convert("L").resize((1000, 488), Image.NEAREST).save(os.path.join(OUT, "display-dark-example.png"))
+    print("wrote display-dark-example.png")
