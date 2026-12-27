@@ -1,5 +1,6 @@
 # Refresh logic for Sniffy e-paper display
-# Smart refresh: redraw only when something on the screen would really change. Partial refreshes, a full one every 20.
+# Smart refresh: redraw only when something on the screen would really change. Partial refreshes, a full one every 10
+# (and on changes that leave ghosting: CO2 digit count, alert cells, text length of temperature/humidity).
 
 # Daily counter reset at midnight needs the time from Home Assistant.
 time:
@@ -40,7 +41,7 @@ interval:
   - interval: 5s
     then:
       - lambda: |-
-          // Smart refresh: redraw only when something on the screen would really change. Partial refreshes, a full one every 20.
+          // Smart refresh: redraw only when something on the screen would really change. Partial refreshes, a full one every 10.
           bool have = id(co2).has_state();
           bool never = id(last_refresh) == 0;
           // Dark mode: nobody reads the display in the dark. The lights coming on forces an immediate redraw.
@@ -121,8 +122,23 @@ interval:
           if (id(display_off_deadline) != 0 && now >= id(display_off_deadline) && !lights_on && !changed && !tick && !never && !first_value)
             return;
 
+          // Partial (fast, no flicker) updates leave ghosts of the previous pixels. Force a full refresh when the layout
+          // changes shape: the first CO2 value, another number of CO2 digits, alert cells coming or going, or a
+          // different text length for temperature/humidity (e.g. 9.9 -> 10.0). A full update clears the ghosts.
+          auto ndig = [](float v) { return v >= 1000 ? 4 : (v >= 100 ? 3 : (v >= 10 ? 2 : 1)); };
+          bool reshape = first_value || alerts != id(last_alerts);
+          if (have && !isnan(id(last_co2)) && ndig(id(co2).state) != ndig(id(last_co2))) reshape = true;
+          char buf_a[16], buf_b[16];
+          if (!isnan(temp) && !isnan(id(last_temp))
+              && snprintf(buf_a, sizeof(buf_a), "%.1f", temp) != snprintf(buf_b, sizeof(buf_b), "%.1f", id(last_temp)))
+            reshape = true;
+          if (!isnan(hum) && !isnan(id(last_hum))
+              && snprintf(buf_a, sizeof(buf_a), "%.0f", hum) != snprintf(buf_b, sizeof(buf_b), "%.0f", id(last_hum)))
+            reshape = true;
+
           bool overdue = since >= (uint32_t) (id(refresh_max).state * 60000.0f);
           if (changed || overdue) {
+            if (reshape) id(epd).request_full_update();   // next update clears the ghosts completely
             id(last_trend) = trend;
             id(last_temp_trend) = temp_trend;
             id(last_hum_trend) = hum_trend;

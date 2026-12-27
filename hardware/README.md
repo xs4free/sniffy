@@ -36,15 +36,17 @@ cable clip are the v0.2 ones (run `build_housing.py` once to create them). Image
 ```bash
 cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_jig.py   # -> ../stl/sniffy_solder_jig.stl
 ```
-A 91.6 × 79.1 × 10.1 mm plate (5 mm margin, 1.6 mm floor, one 12 × 24 mm window in the free middle-left area) with **9 pockets** — J1, J2, J3, J4, J5, J6 (2×4), J9 (8.5 mm deep, for the female sockets) plus J7 and J10 on a
-6 mm pedestal (they are 2.54 mm *male* headers, body 2.5 mm) — each at the socket's own position and orientation, read from
-`hardware/pcb/sniffy-carrier/board_geometry.json`.
+A 92.4 × 79.5 × 10.1 mm plate (5 mm margin, 1.6 mm floor, windows cut out of the free areas) with **9 pockets**, each at the socket's
+own position and orientation (from `hardware/pcb/sniffy-carrier/board_geometry.json`):
+- the **female sockets** J1, J2, J3, J4, J5, J6 (2×4), J9: **8.5 mm deep** and sized from the measured bodies — a 1×N socket is
+  (n−1)×2.54 + 2×1.7 mm long (8-pin 21 mm, 5-pin 13.5, 4-pin 11), the 2×4 is 11 × 5 mm, and 2.5 mm thick (5 mm for two rows) — + 0.25 mm clearance per side;
+- the **male headers** J7 and J10 on a 6 mm pedestal (body 2.5 mm; length n×2.54).
 
 **Use:** drop the sockets in with the **pin face down, pins up**; the pocket depth puts every pin face exactly on the plate's top surface.
-Lay the PCB on the plate: it rests flat on that surface and is aligned by the **two Ø2 posts** through its mounting holes, with all 51 pins
-already in their holes. Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
+Lay the PCB on the plate: it rests flat on that surface and is aligned by **six Ø2 posts** — one in every mounting hole of the PCB — with all 51 pins
+already in their holes. The posts are **1.6 mm tall = the PCB thickness** (they never stand up above the board and cannot snap off). Solder the tails on the back in one pass. The **Ø7.6 scallops** on the two long edges let you get a finger under the
 board, and each pocket has a **hole in the floor** to push a socket out again. There are no per-pocket labels any more (they cost print time and space): seven big windows are cut out of the plate instead (the largest is 31 × 17.8 mm, under the radar), leaving only the pockets, their walls,
-the two posts and a 5 mm frame. A dot **beside** each pocket still marks the pin-1 end (offset perpendicular to the row, so it can never be mistaken for a pin
+the six posts and a 5 mm frame. A dot **beside** each pocket still marks the pin-1 end (offset perpendicular to the row, so it can never be mistaken for a pin
 position), and the plate is marked **`v1.0 Sniffy pcb`** in the top corner (readable from above, i.e. from the side you solder on).
 
 **Orientation - the jig is laid out like the board in your hand.** You solder on the **back** (the side with "Sniffy v1.0" on it), so the jig is
@@ -64,6 +66,39 @@ Print flat, no supports, 0.2 mm layers, 3 perimeters; 15 % infill is plenty (the
 smaller, the floor is 1.6 mm instead of 2.0 and one window is cut out of the useless middle-left area. The part is watertight and all pockets/posts are checked to be clear;
 our layer-by-layer checker flags 7 small 8 mm² "overhangs" in the first layers next to the floor holes — they are the Ø1.1 pin-1 dots and the
 eject-hole rims, which any slicer prints fine (it is why the CI check skips this one file; PrusaSlicer reports no warnings).
+
+## Header soldering jigs (`build_header_jigs.py`)
+![header jigs](../docs/images/header-jigs.png)
+
+```bash
+cd hardware/freecad && /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd build_header_jigs.py   # -> ../stl/sniffy_header_jig_*.stl
+```
+One small plate per module (SCD40, SHT40, BH1750, DISPLAY, ESP32), so the **male headers** are soldered on straight. The LD2410C radar is
+not included: it comes with its male header already soldered, so it needs no jig (its **socket** pocket in the carrier solder jig stays).
+the header **stands on its long pins in an 8.1 mm deep pocket**, which puts the plastic body flush with the plate surface and holds it
+square without a clamp; the short 2.9 mm pins stick up, the module lies flat on the plate with its holes over them, and you solder from above.
+The locator walls are on every edge **except the one the header sits on** (so: right/top/bottom for the SCD40, left/right for the ESP32, …),
+offset by 0.3 mm clearance; the ESP32's USB end gets 0.6 mm extra for its USB-C socket, and the **e-paper jig is U-shaped**: the plate is
+open from 20 mm left of the module to its right end (where the white FPC connector and parts sit underneath), leaving 5 mm rails top and bottom.
+Pockets are at the module's exact hole positions (from `board_geometry.json`), each has a small hole in its floor for a stray
+solder blob, and the plate is marked with the module name.
+
+**Orientation: the header is soldered on the module's COMPONENT side, so the module lies in the jig with its component side down.**
+The plate therefore has clearance for the parts on that face (the rim next to the pockets stays as support):
+| jig | parts on the underside → clearance in the plate |
+|---|---|
+| SCD40 | sensor lid 10.1 × 10.1, 6.5 tall, centre 15.6 mm from the header edge → **through opening** 11.2 × 11.2; R1/R2/C1 between header and lid → 1.0 mm recess |
+| SHT40 | chip U1 (0.8) and R1/R2/C1 (0.6) → 1.2 mm recess over the interior (1 mm rim stays) |
+| BH1750 | the sensor faces UP (to the light hole); the three small parts on the other side → 1.2 mm recess |
+| ESP32 | component side down: SMD parts between the two header rows → **2.5 mm recess**; USB-C (3.4 tall, +x end) → **through opening** 6.9 × 15 mm (extends 0.9 into the USB-C) |
+| DISPLAY | white FPC connector and parts from 20 mm → **U-shaped opening** to the right end, 5 mm rails top/bottom |
+
+The ESP32 is soldered with its **header on the component side** (pins pointing the same way as the USB-C): plugged into J1/J2 the component side faces
+the carrier and the USB-C sits in the 11.4 mm gap between the ESP32 PCB and the carrier (socket 8.5 + header 2.9), pointing at the right wall; its flat
+back with the solder joints faces the front wall.
+
+Print flat (as exported: floor on the bed), no supports, 0.2 mm layers — each jig is 9.6 mm thick (8.1 mm pocket + 1.5 mm floor) and prints in ~15 minutes;
+the five fit on one plate. Checks: every pin inside its pocket, watertight, and our layer checker reports **no** unsupported features.
 
 ## Parts (v0.2, not printed yet) – all support-free
 | STL | Print orientation | Material | Notes |

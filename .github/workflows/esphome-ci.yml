@@ -1,6 +1,8 @@
 name: ESPHome build
 on:
   push:
+    branches: ['**']          # esphome/** changes on any branch
+    tags: ['v*']              # a tag builds and publishes the OTA release (see the release job)
     paths: ["esphome/**", ".github/workflows/esphome-ci.yml"]
   pull_request:
     paths: ["esphome/**"]
@@ -16,12 +18,12 @@ jobs:
       - name: Install the pinned ESPHome (esphome/requirements.txt)
         run: pip install -r esphome/requirements.txt
       - run: esphome version
-      - name: Validate (no secrets, no user changes needed) and compile
+      - name: Validate (no secrets, no user changes needed) and generate code - no warnings allowed
         working-directory: esphome
         run: |
           # a made-for-ESPHome device must validate with an untouched checkout: no secrets.yaml at all.
           # Check the *resolved* config (comments stripped) so documentation comments do not trip the gate.
-          esphome config sniffy.yaml > config.log
+          esphome config sniffy.yaml > config.log 2>&1
           if grep -qE "!secret|(^|\s)(password|psk):" config.log; then
             echo "::error::the published configuration must not contain secrets or passwords"
             grep -nE "!secret|(^|\s)(password|psk):" config.log
@@ -30,13 +32,24 @@ jobs:
           for k in improv_ble improv_serial dashboard_import update_firmware; do
             grep -q "$k" config.log || { echo "::error::$k missing from the resolved config"; exit 1; }
           done
-          esphome compile sniffy.yaml
+          # Generate the C++ code too (fast, no compiler): every component's to_code() runs here, which is where ESPHome
+          # reports deprecated components/options. A WARNING would be removed in a future release (e.g. 2027.1 / 2027.5), so
+          # treat it as an error now instead of finding out when a later ESPHome upgrade breaks the build.
+          esphome compile --only-generate sniffy.yaml > generate.log 2>&1
+          if grep -nE "(^|[^A-Za-z])WARNING([^A-Za-z]|$)" config.log generate.log; then
+            echo "::error::ESPHome printed a warning/deprecation - fix it now (see above)"
+            echo "   esphome config / compile --only-generate output is in the job log"
+            exit 1
+          fi
+      - name: Compile the firmware
+        working-directory: esphome
+        run: esphome compile sniffy.yaml
       - name: Keep the compiled firmware (for the release job)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v7
         with:
           name: sniffy-firmware
-          path: esphome/.esphome/build/*/.pioenvs/*/firmware.bin
+          path: esphome/.esphome/build/*/build/firmware.ota.bin   # ESPHome 2026.12 build layout
           if-no-files-found: error
 
   release:
@@ -46,6 +59,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7          # --generate-notes needs the git repo
       - uses: actions/download-artifact@v8
         with:
           name: sniffy-firmware
@@ -57,11 +71,42 @@ jobs:
         run: |
           set -euo pipefail
           V="${TAG#v}"
-          bin="$(find fw -name firmware.bin | head -1)"
+          bin="$(find fw -name 'firmware.ota.bin' | head -1)"
           cp "$bin" sniffy-ota.bin
           md5="$(md5sum sniffy-ota.bin | cut -d' ' -f1)"
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/sniffy-ota.bin"
-          printf '{"version": "%s", "url": "%s", "md5": "%s"}\n' "$V" "$url" "$md5" > manifest.json
+          # ESP Web Tools manifest (the format ESPHome's update.http_request reads): name, version, builds[chipFamily, ota{path, md5}].
+          # The ota path is relative to the manifest URL (releases/latest/download/). The version must equal the project version
+          # (esphome: project: version in base.yaml) for the device to report "up to date".
+          cat > manifest.json <<EOF
+          {
+            "name": "Sniffy",
+            "version": "${V}",
+            "builds": [
+              {"chipFamily": "ESP32-C3", "ota": {"path": "sniffy-ota.bin", "md5": "${md5}"}}
+            ]
+          }
+          EOF
+          python3 -c "import json; d=json.load(open('manifest.json')); print('manifest ok:', d['version'], d['builds'][0]['ota']['md5'])"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sniffy $V" --generate-notes
           gh release upload "$TAG" sniffy-ota.bin manifest.json --clobber
           echo "published $TAG: sniffy-ota.bin (md5 $md5) + manifest.json"
+
+  newest:
+    # Canary: run the same validation + code generation with the *newest* ESPHome on PyPI, which may be newer than the pin
+    # in requirements.txt (Dependabot bumps the pin weekly). A deprecation shows up here first - fail early, not on upgrade.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - name: Install the newest ESPHome from PyPI
+        run: pip install --upgrade esphome && esphome version
+      - name: Validate and generate code, fail on any warning
+        working-directory: esphome
+        run: |
+          esphome config sniffy.yaml > config.log 2>&1
+          esphome compile --only-generate sniffy.yaml > generate.log 2>&1
+          if grep -nE "(^|[^A-Za-z])WARNING([^A-Za-z]|$)" config.log generate.log; then
+            echo "::error::the newest ESPHome prints a warning/deprecation for this configuration - fix it now"
+            exit 1
+          fi

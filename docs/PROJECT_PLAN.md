@@ -39,7 +39,7 @@ Other risks:
 | R2 | SCD40 temp/humidity skewed by self-heating | Thermal compartment + chimney airflow, low-power mode, `temperature_offset` calibrated vs. reference |
 | R3 | SuperMini may lack CC resistors → no power from USB-C↔USB-C PD chargers | Use USB-A→C cable, or verify 5.1 kΩ on CC1/CC2 |
 | R4 | Pinout/silkscreen differs between SuperMini clones; on-board LED (GPIO8) and BOOT (GPIO9) are strapping pins | Verify pins in §5 against your board before wiring |
-| R5 | WeAct 2.13″ ESPHome model string/driver mismatch | Bring-up test: try `2.13inv2`, then `2.13inv3` / `2.13in-ttgo-b74` |
+| R5 | WeAct 2.13″ ESPHome model string/driver mismatch | Resolved: `epaper_spi` model `Waveshare-2.13in-v3` (was `waveshare_epaper` `2.13inv2`; that component is deprecated) |
 | R9 | C3 Wi-Fi drops (weak antenna) | Lower TX power, antenna placement, test in each room |
 | R11 | Shared nets (3V3, GND, SDA/SCL) cannot share ESP pins with dupont | Splitter cables or a small hub board; see DECISIONS O1 |
 | R12 | Closed SCD40 chamber may exchange air slowly (slow CO₂ response) | Check response time against the Aranet4 in the 48 h test; side slots already added, more rows possible |
@@ -132,7 +132,7 @@ Single licence for simplicity: **Apache-2.0** (`LICENSE`), covering firmware, CA
 Use hysteresis and presence: CO₂ > ~900 ppm for 5 min **or** presence + CO₂ > ~800 → boost; CO₂ < ~700 for 10 min and no presence → normal. See [`home-assistant.md`](home-assistant.md).
 
 ## 14. Open questions
-1. WeAct panel revision / ESPHome model string (see §4 R5): check the label on the panel's flex cable/back; test `2.13inv2` first.
+1. ~~WeAct panel revision / ESPHome model string (see §4 R5)~~ resolved: `epaper_spi` with model `Waveshare-2.13in-v3`.
 2. C3 SuperMini pin labels and LED/antenna behaviour on your exact board.
 3. Hinge: friction pivot yoke with separate pins (current) vs. ball joint.
 4. Open hardware licence for `hardware/` later (Apache-2.0 confirmed for now).
