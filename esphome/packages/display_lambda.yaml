@@ -29,7 +29,11 @@ display:
       bool t_al = id(temp_alert_on).state && id(temperature).has_state() && (id(temperature).state < id(temp_min).state || id(temperature).state > id(temp_max).state);
       bool h_al = id(hum_alert_on).state && id(humidity).has_state() && (id(humidity).state < id(hum_min).state || id(humidity).state > id(hum_max).state);
       it.printf(6, 1, id(font_small), INK, "${room}");
-      if (link == 1) it.image(216, 14, id(icon_nowifi), INK, PAPER);     // connection symbols, right column (32 px): top = link, middle = presence
+      // Right column, top slot (216, 14): the moon when the screen is asleep because the room is dark (it does not refresh
+      // then), otherwise the connection warning. Same condition as the dark early-return in display_refresh.yaml.
+      bool dark_now = id(dark_sleep).state && id(illuminance).has_state() && id(illuminance).state < id(dark_lux).state;
+      if (dark_now) it.image(216, 14, id(icon_dark), INK, PAPER);          // mdi:weather-night (32 px)
+      else if (link == 1) it.image(216, 14, id(icon_nowifi), INK, PAPER);  // connection symbols: top = link, middle = presence (32 px)
       else if (link == 2) it.image(216, 14, id(icon_noha), INK, PAPER);
       {                               // clock, top right, same height as the room name
         auto tm = id(ha_time).now();

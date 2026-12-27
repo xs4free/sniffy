@@ -31,6 +31,7 @@ image:
   - {platform: file, file: "../icons/presence-no.png",  id: icon_absent,       type: BINARY}    # mdi:account-off-outline
   - {platform: file, file: "../icons/link-nowifi.png",   id: icon_nowifi,       type: BINARY}    # mdi:wifi-off (32 px, right middle)
   - {platform: file, file: "../icons/link-noha.png",     id: icon_noha,         type: BINARY}    # mdi:home-assistant with a slash (32 px, right middle)
+  - {platform: file, file: "../icons/dark-sleep.png", id: icon_dark, type: BINARY}    # mdi:weather-night (32 px, top right): screen paused because it is dark
   - {platform: file, file: "../icons/temperature.png",   id: icon_temp,         type: BINARY}    # mdi:thermometer (24 px, in front of the temperature)
   - {platform: file, file: "../icons/humidity.png",      id: icon_hum,          type: BINARY}    # mdi:water (24 px, in front of the humidity)
   - {platform: file, file: "../icons/trend-up-small.png",     id: icon_temp_up,      type: BINARY}    # 24 px, same height as the thermometer (temp trend)

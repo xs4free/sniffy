@@ -22,6 +22,7 @@ ICONS = {   # file name: (mdi name, code point, size)
     "trend-down-small": ("arrow-bottom-right-bold-box-outline", 0xF1967, SMALL),
     "link-nowifi": ("wifi-off", 0xF05AA, LINK),         # top right: no Wi-Fi
     "link-noha": ("home-assistant + slash", 0xF07D0, LINK),   # top right: Wi-Fi ok, Home Assistant not reachable (slash added below)
+    "dark-sleep": ("weather-night", 0xF0594, LINK),     # top right: display paused because it is too dark (moon)
 }
 here = os.path.dirname(os.path.abspath(__file__))
 ttf = "/tmp/mdi-webfont.ttf"

@@ -18,9 +18,11 @@ binary_sensor:
     has_moving_target:
       name: "Moving target"
       id: binary_sensor_moving_target
+      disabled_by_default: true     # diagnostic only (the moving flag jitters every few seconds); floods the HA log
     has_still_target:
       name: "Still target"
       id: binary_sensor_still_target
+      disabled_by_default: true     # diagnostic only
 
 sensor:
   - platform: ld2410
