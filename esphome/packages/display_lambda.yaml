@@ -16,17 +16,21 @@ display:
     busy_pin: ${pin_epd_busy}
     rotation: ${display_rotation}   # 90 / 270: depends on how the module is mounted (see sniffy.yaml)
     update_interval: never          # refreshes are driven by the interval below
-    full_update_every: 20           # periodic full refresh clears ghosting (all others are partial)
+    full_update_every: 10           # periodic full refresh clears ghosting (all others are partial)
     lambda: |-
       // 250 x 122 px, landscape. A cell whose value left its healthy range is inverted (white on black).
-      it.fill(COLOR_OFF);
+      // epaper_spi: COLOR_ON is white (paper) and COLOR_OFF is black (ink) - the reverse of the old waveshare_epaper
+      // component, whose semantics this lambda was written for. Filling COLOR_OFF and drawing in the default COLOR_ON
+      // therefore inverted the whole screen (black background, white text); INK/PAPER below prevent that mix-up.
+      const Color INK = COLOR_OFF, PAPER = COLOR_ON;
+      it.fill(PAPER);
       int link = !wifi::global_wifi_component->is_connected() ? 1 : (!api::global_api_server->is_connected() ? 2 : 0);   // 0 ok, 1 no Wi-Fi, 2 Wi-Fi but no Home Assistant
       bool co2_al = id(co2_alert_on).state && id(co2).has_state() && id(co2).state > id(co2_alert).state;
       bool t_al = id(temp_alert_on).state && id(temperature).has_state() && (id(temperature).state < id(temp_min).state || id(temperature).state > id(temp_max).state);
       bool h_al = id(hum_alert_on).state && id(humidity).has_state() && (id(humidity).state < id(hum_min).state || id(humidity).state > id(hum_max).state);
-      it.printf(6, 1, id(font_small), "${room}");
-      if (link == 1) it.image(216, 52, id(icon_nowifi));     // connection symbols, right middle, above the presence icon (32 px)
-      else if (link == 2) it.image(216, 52, id(icon_noha));
+      it.printf(6, 1, id(font_small), INK, "${room}");
+      if (link == 1) it.image(216, 52, id(icon_nowifi), INK, PAPER);     // connection symbols, right middle, above the presence icon (32 px)
+      else if (link == 2) it.image(216, 52, id(icon_noha), INK, PAPER);
       {                               // clock, top right, same height as the room name
         auto tm = id(ha_time).now();
         int cm = id(clock_mode).active_index().value_or(2);   // 0 off, 1 date and time, 2 date (weekday + date), 3 time
@@ -47,41 +51,43 @@ display:
             fmt = "";  // will build below
             char buf[16];
             snprintf(buf, sizeof(buf), "%s %02d-%s", wd[lang][tm.day_of_week], tm.day_of_month, mn[lang][tm.month-1]);
-            it.printf(249, 1, id(font_small), TextAlign::TOP_RIGHT, buf);
+            it.printf(249, 1, id(font_small), INK, TextAlign::TOP_RIGHT, buf);
           }
           else if (cm == 3) { fmt = "%H:%M"; }
           else { fmt = "%d-%m %H:%M"; }
           if (cm != 2)
-            it.strftime(249, 1, id(font_small), TextAlign::TOP_RIGHT, fmt, tm);
+            it.strftime(249, 1, id(font_small), INK, TextAlign::TOP_RIGHT, fmt, tm);
         }
       }
       if (id(co2).has_state()) {
         int nd = id(co2).state >= 1000 ? 4 : (id(co2).state >= 100 ? 3 : (id(co2).state >= 10 ? 2 : 1));
         int px = 6 + 42 * nd + 4;     // unit + trend icon follow the last digit
-        Color fg = co2_al ? COLOR_OFF : COLOR_ON, bg = co2_al ? COLOR_ON : COLOR_OFF;
-        if (co2_al) it.filled_rectangle(0, 14, px + 36, 75);                // CO2 cell, inverted
+        Color fg = co2_al ? PAPER : INK, bg = co2_al ? INK : PAPER;
+        if (co2_al) it.filled_rectangle(0, 14, px + 36, 75, bg);            // CO2 cell, inverted
         it.printf(6, 15, id(font_big), fg, "%.0f", id(co2).state);          // 72 px digits (y 15..87), 42 px per digit
         it.printf(px, 75, id(font_small), fg, "ppm");
         int tr = id(last_trend);      // -1 falling, 0 steady, +1 rising (same value that triggered the refresh)
         it.image(px, 37, tr > 0 ? id(icon_trend_up) : (tr < 0 ? id(icon_trend_down) : id(icon_trend_steady)), fg, bg);   // 32 x 32, above the unit
       } else {
-        it.printf(6, 40, id(font_med), "warming up...");
+        it.printf(6, 40, id(font_med), INK, "warming up...");
       }
       // Bottom row (y 94..122): 24 px icon + 24 px trend arrow + value, 2 px apart, so nothing overlaps.
       // Temperature: 2 + 24 (icon) + 24 (trend) + text "19.6°" 41 px / "-5.2°" 45 px widest -> x 52..97, cell 0..98.
       if (id(temperature).has_state()) {
-        if (t_al) it.filled_rectangle(0, 94, 98, 28);                       // temperature cell
-        it.image(2, 98, id(icon_temp), t_al ? COLOR_OFF : COLOR_ON, t_al ? COLOR_ON : COLOR_OFF);
+        Color tf = t_al ? PAPER : INK, tb = t_al ? INK : PAPER;
+        if (t_al) it.filled_rectangle(0, 94, 98, 28, tb);                   // temperature cell
+        it.image(2, 98, id(icon_temp), tf, tb);
         int temp_trend = id(last_temp_trend);
-        it.image(26, 98, temp_trend > 0 ? id(icon_temp_up) : (temp_trend < 0 ? id(icon_temp_down) : id(icon_temp_steady)), t_al ? COLOR_OFF : COLOR_ON, t_al ? COLOR_ON : COLOR_OFF);
-        it.printf(52, 102, id(font_med), t_al ? COLOR_OFF : COLOR_ON, "%.1f°", id(temperature).state);
+        it.image(26, 98, temp_trend > 0 ? id(icon_temp_up) : (temp_trend < 0 ? id(icon_temp_down) : id(icon_temp_steady)), tf, tb);
+        it.printf(52, 102, id(font_med), tf, "%.1f°", id(temperature).state);
       }
       // Humidity: 102 + 24 (icon) + 24 (trend) + text "46%" 31 px / "100%" 37 px widest -> x 152..189, cell 100..192.
       if (id(humidity).has_state()) {
-        if (h_al) it.filled_rectangle(100, 94, 92, 28);                     // humidity cell
-        it.image(102, 98, id(icon_hum), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
+        Color hf = h_al ? PAPER : INK, hb = h_al ? INK : PAPER;
+        if (h_al) it.filled_rectangle(100, 94, 92, 28, hb);                 // humidity cell
+        it.image(102, 98, id(icon_hum), hf, hb);
         int hum_trend = id(last_hum_trend);
-        it.image(126, 98, hum_trend > 0 ? id(icon_hum_up) : (hum_trend < 0 ? id(icon_hum_down) : id(icon_hum_steady)), h_al ? COLOR_OFF : COLOR_ON, h_al ? COLOR_ON : COLOR_OFF);
-        it.printf(152, 102, id(font_med), h_al ? COLOR_OFF : COLOR_ON, "%.0f%%", id(humidity).state);
+        it.image(126, 98, hum_trend > 0 ? id(icon_hum_up) : (hum_trend < 0 ? id(icon_hum_down) : id(icon_hum_steady)), hf, hb);
+        it.printf(152, 102, id(font_med), hf, "%.0f%%", id(humidity).state);
       }
-      it.image(216, 90, id(presence).state ? id(icon_present) : id(icon_absent));   // 32 x 32, bottom right
+      it.image(216, 90, id(presence).state ? id(icon_present) : id(icon_absent), INK, PAPER);   // 32 x 32, bottom right
