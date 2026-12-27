@@ -44,9 +44,32 @@ E-paper makers typically rate a panel for about 1,000,000 full refreshes (check 
 ![all symbols the display can show](images/display-icons.png)
 
 - **Trend / presence / temperature / humidity:** Material Design Icons (see above).
-- **Connection symbols** (32 px, Material Design Icons) in the **right middle** of the display, directly above the presence icon (x 216, y 52), so they are hard to miss:
-  - `mdi:wifi-off`: **no Wi-Fi**.
-  - `mdi:home-assistant` with a slash: Wi-Fi is up but **Home Assistant is not reachable** (the ESPHome API connection is down).
-  - Nothing: both are connected. Sniffy talks to Home Assistant over the encrypted ESPHome API and does not use MQTT, so there is no MQTT symbol.
-  A change of this state triggers a refresh. Examples: `images/display-nowifi-example.png`, `images/display-noha-example.png`.
+- **Right column, top slot** (x 216, y 14; 32 px):
+  - `mdi:wifi-off`: **no Wi-Fi**;
+  - `mdi:home-assistant` with a slash: Wi-Fi is up but **Home Assistant is not reachable** (the ESPHome API connection is down);
+  - `mdi:weather-night` (moon, `images/display-dark-example.png`): the screen is **asleep because it is dark**
+    (*Display sleep in the dark* + illuminance below *Display dark threshold*). It is drawn on the frame for the moment the
+    room gets dark and goes away on the first redraw after the light returns; if the moon is there while you think the room
+    is light enough, check **Illuminance** and the threshold;
+  - Nothing: both connections are up and the room is light. Sniffy talks to Home Assistant over the ESPHome API and does not
+    use MQTT, so there is no MQTT symbol.
+  A change of this state triggers a refresh. Examples: `images/display-nowifi-example.png`, `images/display-noha-example.png`,
+  `images/display-dark-example.png`.
+- **Presence** (`mdi:motion-sensor` / `mdi:account-off-outline`) at x 216, y 50. The radar's *Moving target* and *Still target*
+  sensors are diagnostic only and disabled by default (the moving flag jitters every few seconds); *Presence* (`has_target`) is
+  what the icon and the empty-room pause use.
 - `docs/images/display-icons.png` is made by `hardware/tools/render_display.py`.
+
+## API and OTA encryption
+The published config has no key (made-for-ESPHome: no secrets in the repo), so the Device Builder shows **Not encrypted** and the
+API (port 6053) is plaintext. Click that badge → **Enable encryption**: the dashboard generates a key, stores it in `secrets.yaml`
+and adds `api: encryption: key:` to your own device YAML. Install, then update the ESPHome integration in Home Assistant
+(device → ⋮ → *Reconfigure*, paste the key — **Show encryption key** in the dashboard). With an API key the firmware also offers
+Noise-encrypted OTA (ESPHome 2026.9+); to *require* it, extend the package's OTA block in your own YAML:
+```yaml
+ota:
+  - platform: esphome
+    id: !extend ota_esphome
+    encryption:
+```
+(a bare `encryption:` inherits the API key). ESPHome's plaintext OTA fallback for a device without a key is removed in 2027.3.

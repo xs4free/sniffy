@@ -49,7 +49,9 @@ esphome run sniffy.yaml                    # first flash over USB
 ```
 No `secrets.yaml` is needed: there are no Wi-Fi credentials or keys in the config (made-for-ESPHome). After the first boot, provision
 Wi-Fi with **improv**: the ESPHome app (Bluetooth) or <https://web.esphome.io> over the USB cable. Later updates go over the air (OTA) or
-through Home Assistant's "Firmware" entity. (A `secrets.yaml` with your own API key / OTA password is optional, see `esphome/secrets.yaml.example`.)
+through Home Assistant's "Firmware" entity.
+
+After taking control in the ESPHome dashboard, enable the **API encryption key** (click the **Not encrypted** badge → *Enable encryption*) and optionally require encrypted OTA — step by step in [esphome/README.md](esphome/README.md#api-and-ota-encryption-after-taking-control). The published config itself stays free of secrets (made-for-ESPHome); `esphome/secrets.yaml.example` shows the keys.
 
 Alternatively compile in the ESPHome Builder and flash the binary with <https://web.esphome.io>.
 
@@ -81,7 +83,7 @@ BOM.md       Bill of materials with sourcing
 - **Dependabot (PR's worden automatisch gesquasht zodra de CI groen is en er geen conflicten zijn, zie `.github/workflows/dependabot-automerge.yml`)** opens weekly pull requests for GitHub Actions, ESPHome and the Python tool packages; a weekly workflow does the same for FreeCAD (conda-forge) after test-building with the new version. Each pull request runs the matching CI before you merge.
 
 ## Security
-Per-device API encryption key (also encrypts OTA updates) and Wi-Fi credentials via `secrets.yaml` (never committed). See [plan §9](docs/PROJECT_PLAN.md). Please report security issues privately through GitHub's security advisories.
+Per-device API encryption key (also encrypts OTA updates) in your own copy / `secrets.yaml` (never committed; the published config has no key by design — enable it after taking control, see [esphome/README.md](esphome/README.md#api-and-ota-encryption-after-taking-control)); Wi-Fi is provisioned with improv, no credentials stored. See [plan §9](docs/PROJECT_PLAN.md). Please report security issues privately through GitHub's security advisories.
 
 ## Contributing
 Issues and ideas welcome on GitHub.
