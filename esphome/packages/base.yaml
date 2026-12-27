@@ -17,8 +17,12 @@ ota:
   - platform: http_request      # lets the "Firmware" update entity below install from the release manifest
 
 # Firmware updates from Home Assistant's "Firmware" entity: this reads a small JSON manifest that the release workflow
-# (see .github/workflows/esphome-ci.yml) publishes with every tag. The manifest has "version" and "url" (OTA binary) + "md5".
+# (see .github/workflows/esphome-ci.yml) publishes with every tag: {"name", "version", "builds": [{"chipFamily",
+# "ota": {"path", "md5"}}]} (ESP Web Tools format). The version equals esphome.project.version above ("1.0").
 http_request:
+  # GitHub's release download redirects to a signed URL of ~900 characters. The default 512-byte TX buffer fails on that
+  # request line with "HTTP_CLIENT: Out of buffer" -> "Failed to fetch manifest".
+  buffer_size_tx: 1536
 
 update:
   - platform: http_request
