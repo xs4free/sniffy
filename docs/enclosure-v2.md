@@ -105,6 +105,22 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 
 Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 49 m).
 
+## Print settings (slicer)
+The model is designed and checked for **0,2 mm layers at 45°** (`hardware/tools/check_printability.py` slices at 0,2 mm); the thinnest features are the radar skin
+(0,8 mm = 4 layers), the snap bumps (0,6 mm = 3 layers) and the grooves (0,9 mm).
+
+| Setting | Value | Why |
+|---|---|---|
+| Layer height | **0.2 mm** (0.15 mm optional, 0.1 mm only for the engraving) | 0.2 is the fastest and matches the printability check; 0.15 gives slightly crisper bevels/letters/detents (+30-40 % time). The V-engraved dog + "Sniffy" is modelled in six 0.1 mm steps: at 0.2 mm it becomes 3, at 0.15 mm ~4, at 0.1 mm exact 6 |
+| Infill | **20 %** grid / gyroid / cubic (15-25 % all fine) | almost everything is a 2.0-2.4 mm wall filled by the perimeters; infill only matters in the 6.5 mm square posts, the pivot bosses and the snap roots |
+| Perimeters | **3** (0.4 mm nozzle = 1.2 mm); 4 makes the 2.0 mm walls nearly solid | more useful for stiffness than a higher infill % |
+| Top/bottom solid layers | 4-5 (0.8-1.0 mm) | with 3 perimeters the 2.0-2.4 mm walls become effectively solid |
+| Nozzle / extrusion width | 0.4 mm / 0.4-0.45 mm | |
+| First layer | 0.2 mm (0.25 for adhesion) | large flat first layer, **no brim** needed; a 3 mm brim is only useful for the tiny `sniffy2_disp_support` |
+| Orientation | **as exported** (front shell front face down, back cover outer face down, display support flat side down) | **no supports** (checked layer by layer) |
+| Bridges/cooling | normal cooling; the USB-C port in the right wall is a 9 mm bridge (limit 15 mm) | fine at 0.2 mm |
+| Material | **white PLA or PETG** | PLA is fine for the snap arms (they bend in the plane, not across the layers); PETG is tougher and more forgiving for repeated opening; stand parts PETG. White keeps the BH1750 "lux factor" calibration (a darker front skin would need a different `lux factor`) |
+
 ## Assembly
 1. **Solder the header onto the ESP32's component side**, then plug it into J1/J2 *component side down* (flat side with the tails towards the front wall). Flash it first on the bench (or later through the side cable).
 2. Plug all modules into the PCB's sockets, fully seated (the male header body rests on the socket). Pin 1 and the orientation of every module: see the paper test in

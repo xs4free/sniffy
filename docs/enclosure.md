@@ -1,6 +1,6 @@
 # Enclosure design brief
 
-Tool: FreeCAD (parametric spreadsheet: panel size, wall thickness, tolerances). Material: PLA or PETG, white. Printer settings and tolerances get documented after the first print.
+Tool: FreeCAD (parametric spreadsheet: panel size, wall thickness, tolerances). Material: PLA or PETG, white. Slicer settings: see [Print settings in enclosure-v2.md](enclosure-v2.md#print-settings-slicer) (0.2 mm layers, 20 % infill, 3 perimeters, no supports).
 
 ## Requirements
 - Desktop standing, minimal, white; cable exits at the **rear** (Alpstuga-style). Number-first front like the Aranet4.
