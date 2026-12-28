@@ -6,7 +6,7 @@ Source of truth: `hardware/freecad/build_housing_v2.py`. Every position comes fr
 `gen_pcb.py` writes, so the PCB is the master and the housing follows it.
 
 ![front](images/housing2-front.png)
-![inside, seen from the back: posts, corner brackets, window, radar recess](images/housing2-inside.png)
+![inside, seen from the back: square posts, the brackets around the window and the light hole, radar recess](images/housing2-inside.png)
 ![PCB with all modules fitted (simplified stand-ins), seen from the back; the USB-C plug leaves through the right wall](images/housing2-components-inside.png)
 ![on the v0.2 stand](images/housing2-stand.png)
 ![where every part sits in depth](images/housing2-heights.png)
@@ -16,10 +16,13 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 ## Concept
 - Outer size, pivot, side-wall detents, snap cover and the engraved dog + name are the same as v0.2, so **the v0.2 stand, pivot pins, wall bracket and
   cable clip are reused unchanged** (`sniffy_stand_*.stl`, `sniffy_pivot_pin.stl`, …). Only the shell and the cover are new.
-- The PCB sits parallel to the front wall on **3 printed posts** (shoulder + Ø2 pin through the board's mounting holes). The back cover has **3 matching
-  posts** that clamp the board (0.2 mm gap, no screws). The cover snaps on exactly like in v0.2.
-- Every module is plugged into its socket on the PCB's front face and hangs in the cavity between the board and the front wall. **Corner brackets**
-  on the wall (locating in x/z only) keep each module from shifting sideways. No clips, no pressure blades, no wires.
+- The PCB sits parallel to the front wall on **six printed posts** (square shoulder + Ø2 pin through the board's mounting holes). The back cover has **six
+  matching** (round) posts that clamp the board (0.2 mm gap, no screws). The cover snaps on exactly like in v0.2.
+- Every module is plugged into its socket on the PCB's front face and hangs in the cavity between the board and the front wall; the sockets fix them in
+  x/z. **Corner brackets** on the wall (locating in x/z only) are printed only for the two modules that must line up with an opening in the front wall:
+  the e-paper with the window (the visible frame is just 0.25 mm wider than the window) and the BH1750 with the Ø5 light hole. No brackets around the
+  other four modules (they were only needed before the carrier PCB; the radar skin and the USB-C port leave about 1 mm margin). No clips, no pressure
+  blades, no wires.
 - The back cavity holds nothing but the solder joints (every part on the PCB is through-hole on the front face).
 
 ## Dimensions (y = depth from the outside of the front wall)
@@ -58,11 +61,13 @@ the same number of pixels/bytes is sent per refresh, no extra RAM or CPU, and th
 **Bulk capacitors:** C1/C2 are through-hole Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall, in the forehead gap; their tops end 4.5 mm behind the wall's inner face. A 17 mm tall 470 µF would
 poke through the front wall (16 mm is all there is) – see `hardware/pcb/README.md` for what to buy.
 
-**Six mounting posts** (Ø6 shoulder + Ø2 pin in a Ø2.2 hole; the pin only locates - the shoulder and the cover post carry the load) carry the PCB: (−40.5, 8.0), (−6.0, 18.0)
-and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the display, right of the BH1750**.
-The display area was the largest unsupported span, so these two stiffen exactly there.
-**Ø6 is the maximum:** a Ø7 shoulder was tried and the post above the display then touches the glass (0.9 mm³, checked), and Ø3 holes would not fit at the two posts that sit
-1.7 mm from a board edge. Bigger pins add no strength anyway - they only locate. The cover's six posts clamp the board from behind with a 0.2 mm gap – that is what really holds it
+**Six mounting posts** (square shoulder, **6.5 × 6.5 mm**, + Ø2 pin in a Ø2.2 hole; the pin only locates - the shoulder and the cover post carry the load) carry the PCB:
+(−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the
+display, right of the BH1750**. The display area was the largest unsupported span, so these two stiffen exactly there.
+The front-shell posts are **square** (owner: easier and sturdier to print): 6.5 mm side = 42 mm² of cross-section against 28 mm² for the old Ø6 round shoulder, with flat faces.
+The post at **(42.0, 45.0)** is capped at **6.0 mm in x** (6.0 × 6.5): the display module's right edge is at x 38.8 (0.2 mm gap, same as before). A round Ø7 shoulder
+touched the display glass at (6.0, 55.5) (0.9 mm³, checked); the 6.5 square keeps 0.5 mm there and at (−6.0, 18.0). Ø3 pins would not fit at the two posts that sit 1.7 mm
+from a board edge; bigger pins add no strength anyway - they only locate. The cover's six posts (still round Ø6) clamp the board from behind with a 0.2 mm gap – that is what really holds it
 (no screws).
 
 **Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
@@ -77,13 +82,13 @@ The hole is **13 × 9 mm** (plug 11 × 7 + 1 mm all round) with **R2.5 corners**
 
 Why up there: a straight plug cannot leave downwards (the stand's base is only ~10 mm below the body) and a plug lower on the side would hit the stand arm as soon as the body tilts.
 **Above the pivot the plug stays clear of the arm at every angle** (checked −40…+40° in 5° steps; plug 19.2 mm from the pivot axis). The same cable powers, flashes and updates the ESP32.
-Only the two left corner brackets of the ESP32 exist: the right ones would be in the plug's way.
+The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1 mm margin); earlier the two left ones existed because the right ones were in the plug's way.
 
 ## Parts (all support-free, checked with `hardware/tools/check_printability.py`)
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
-| `sniffy2_front_shell` | front face down | white PLA/PETG | 39 g |
-| `sniffy2_back_cover` | outer face down | white PLA/PETG | 18 g |
+| `sniffy2_front_shell` | front face down | white PLA/PETG | 41 g |
+| `sniffy2_back_cover` | outer face down | white PLA/PETG | 19 g |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 
@@ -93,7 +98,7 @@ Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 
 1. **Solder the header onto the ESP32's component side**, then plug it into J1/J2 *component side down* (flat side with the tails towards the front wall). Flash it first on the bench (or later through the side cable).
 2. Plug all modules into the PCB's sockets, fully seated (the male header body rests on the socket). Pin 1 and the orientation of every module: see the paper test in
    [`hardware/pcb/README.md`](../hardware/pcb/README.md).
-3. Slide the PCB with all modules into the shell **from the back** (checked in the model: `SLIDE-IN … clear`): the modules enter their corner brackets, the three pins find the
+3. Slide the PCB with all modules into the shell **from the back** (checked in the model: `SLIDE-IN … clear`): the display and the BH1750 enter their corner brackets, the six pins find the
    mounting holes. Press until the board rests on the post shoulders. Then push the display support in from the back, between the board and the e-paper's right end, its two
    pegs into the module's holes.
 4. Plug the USB-C cable into the ESP32 through the side notch, close the cover (4 snap arms, coin notch at the bottom edge to open it again).
@@ -122,9 +127,9 @@ The temperature offset in the firmware stays; validate with a 48 h comparison.
 3. **USB-C plug overmould:** the notch is sized for 11 × 7 mm (your two cables) with 2 mm play: 15 mm wide, open to the back edge, 1.5 mm clear in front of the plug.
 4. **ESP32 header height**: the model assumes the header body (2.9 mm) is on the component side and the tails/blobs are 2.2 mm (your measurement); the tails then stand 0.85 mm from the wall.
 5. **Light sensor** field of view and lux factor (same calibration as v1).
-6. The corner brackets leave 0.25 mm around each board; the radar's left end almost touches the side wall (0.1 mm): trim the bracket if it does not fit.
+6. The corner brackets (display, BH1750) leave 0.25 mm around the board; if the display or the light hole sits visibly off, open the bracket a little with a knife or shift the module.
 7. Pins of the three posts are Ø2.0 in Ø2.2 holes; the board is also held by the cover posts, so the pins only locate.
 
 ## Changes from v0.2
-No dupont wires, splitters, rails, lips, ESP32 spring arm, sensor clips, display blades, divider plate or SHT40 partition. New: three carrier posts, corner brackets,
-window bevel, USB-C side notch, cover clamp posts, new vents. The stand and the exterior (dog, name, window, light hole, radar skin) are unchanged.
+No dupont wires, splitters, rails, lips, ESP32 spring arm, sensor clips, display blades, divider plate or SHT40 partition. New: six square carrier posts, corner brackets only
+around the window and the light hole, window bevel, USB-C side notch, cover clamp posts, new vents. The stand and the exterior (dog, name, window, light hole, radar skin) are unchanged.

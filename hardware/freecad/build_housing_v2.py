@@ -6,10 +6,11 @@
 # Z = height (0 = bottom). Units: mm. The PCB's front view (x right, z up) is exactly this frame, so every position comes
 # straight from hardware/pcb/sniffy-carrier/board_geometry.json (written by hardware/pcb/gen_pcb.py): the PCB is the master.
 #
-# Concept: ONE carrier PCB parallel to the front wall, on 3 printed posts (shoulder + pin). All modules are plugged into
+# Concept: ONE carrier PCB parallel to the front wall, on 6 printed posts (shoulder + pin). All modules are plugged into
 # sockets on its front face and hang in the cavity between the PCB and the front wall (stack = socket 8.5 + header body 2.9 mm
-# = 11.4 mm); the printed corner brackets only keep them from shifting sideways. The back cavity holds only the USB-C port,
-# the SMD parts and the pin tails. The back cover clamps the PCB with 3 posts (no screws), the cover snaps on like in v0.2.
+# = 11.4 mm); the sockets fix them in x/z. Corner brackets are only printed for the two modules that must line up with an
+# opening in the front wall (the display window and the light hole over the BH1750; see BRACKETED). The back cavity holds only
+# the USB-C port, the SMD parts and the pin tails. The back cover clamps the PCB with 3 posts (no screws), the cover snaps on like in v0.2.
 # The stand (yoke, pivot pins, base, wall bracket) is the one from v0.2: the body keeps its outer size, the pivot position
 # and the side-wall detents, so those STLs are reused unchanged.
 # ALL MODULE HEIGHTS ARE ASSUMPTIONS unless marked (measure a real socket + module stack: docs/enclosure-v2.md).
@@ -39,7 +40,11 @@ P = dict(
     socket_h=8.5, hdr_body=2.9,     # female socket body (spec sheet: 8.5 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
     carrier_t=1.6,
     post_r=3.0, post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
-    # post_r 3.0 = Ø6 shoulder. Tried Ø7: the post at (6, 55.5) then touches the display glass (checked, 0.9 mm3), so Ø6 is the maximum here.
+    # front-shell carrier posts: square instead of round (owner: easier and sturdier to print). Side 6.5 mm = 42 mm2 of
+    # cross-section (a Ø6 shoulder was 28 mm2); the cover's clamping posts stay round (post_r). The post at (42.0, 45.0) is
+    # capped at 6.0 in x: the display module's right edge is at x 38.8 (0.2 mm gap, same as before). A round Ø7 shoulder
+    # touched the display glass at (6, 55.5) (0.9 mm3); the 6.5 square keeps 0.5 mm there and at (-6, 18).
+    post_w=6.5, post_rect={(42.0, 45.0): (6.0, 6.5)},
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
     radar_t=1.0, bh_t=1.6, bh_chip_h=0.9, bh_sensor_u=12.0, bh_win_d=5.0,
     disp_pcb_t=1.6, panel_t=1.5, panel_w=57.4, panel_h=27.6, panel_dx_hdr=1.1,
@@ -47,7 +52,7 @@ P = dict(
     radar_skin=0.8, radar_recess_w=20.0, radar_recess_h=14.0,
     esp_t=1.05, esp_top=3.4, esp_blob=2.2,     # SuperMini fitted COMPONENT SIDE DOWN (towards the PCB): its USB-C is inside the case, the flat side with the header tails faces the wall
     scd_t=1.6, scd_chip=10.1, scd_chip_h=6.5, scd_chip_u=15.6, sht_t=1.6,
-    brk_clear=0.25, brk_leg=4.0, brk_t=1.0, brk_over=1.0,        # corner brackets around every module (they only locate in x/z)
+    brk_clear=0.25, brk_leg=4.0, brk_t=1.0, brk_over=1.0,        # corner brackets (only for the modules in BRACKETED; they locate in x/z)
     # the cable plugs into the SuperMini's own USB-C (right end of the board) and leaves through the side wall
     # USB-C plug overmould: 11 mm wide and 7 mm thick (owner measured two cables: 11 x 6 and 11 x 7). The notch gets a generous margin so
     # any of them fits without touching the wall.
@@ -211,16 +216,21 @@ for s in (-1, 1):
 # Posts run to the front wall: columns when printed front-face-down.
 y_tip = carrier_y1 + post_pin_over
 for (px, pz) in GEO["holes"]:
-    ribs.append(cyl_y(px, pz, post_r, t_front - 0.05, carrier_y0))
+    _wx, _wz = post_rect.get((px, pz), (post_w, post_w))      # square (or slightly rectangular) shoulder in x/z
+    ribs.append(box(px - _wx / 2, px + _wx / 2, t_front - 0.05, carrier_y0, pz - _wz / 2, pz + _wz / 2))
     ribs.append(cyl_y(px, pz, post_pin_r, carrier_y0 - 0.05, y_tip - 0.8))
     ribs.append(Part.makeCone(post_pin_r, 0.4, 0.8, V(px, y_tip - 0.8, pz), V(0, 1, 0)))
-# corner brackets around every module (locating only: x/z); they end just behind the module's PCB back face
+# Corner brackets (locating only: x/z, just behind the module's PCB back face) are only needed where the module has to line
+# up with an opening in the front wall:
+#   - the e-paper with the window: the visible frame is only 0.25 mm wider than the window on each side;
+#   - the BH1750 with the O5 light hole (the dog's eye sits over the sensor chip).
+# Every other module is held in x/z by its socket on the carrier PCB (the pins of the 3 carrier posts locate the PCB in the
+# shell), and the openings near them (radar skin, USB-C port) leave about 1 mm margin.
+BRACKETED = {"WeAct 2.13 e-paper", "BH1750"}
 brk_y1 = max(y_back(n_) for n_ in MOD) + brk_over
-for name, (x0, z0, x1, z1) in MOD.items():
-    _bk = corner_brackets((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 + 2 * brk_clear, z1 - z0 + 2 * brk_clear, brk_leg, brk_t, t_front - 0.05, y_back(name) + brk_over)
-    if name == "ESP32-C3 SuperMini":                 # the plug passes the right end: only the two left brackets
-        _bk = [b_ for b_ in _bk if b_.BoundBox.Center.x < (x0 + x1) / 2]
-    ribs += _bk
+for name in BRACKETED:
+    x0, z0, x1, z1 = MOD[name]
+    ribs += corner_brackets((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 + 2 * brk_clear, z1 - z0 + 2 * brk_clear, brk_leg, brk_t, t_front - 0.05, y_back(name) + brk_over)
 shell = fuse_all(shell, ribs)
 
 cuts = []
