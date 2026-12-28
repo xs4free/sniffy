@@ -68,6 +68,9 @@ The post at **(42.0, 45.0)** is capped at **6.0 mm in x** (6.0 × 6.5): the disp
 touched the display glass at (6.0, 55.5) (0.9 mm³, checked); the 6.5 square keeps 0.5 mm there and at (−6.0, 18.0). Ø3 pins would not fit at the two posts that sit 1.7 mm
 from a board edge; bigger pins add no strength anyway - they only locate. The cover's six posts have the same square footprint, a Ø2.6 hole for the pin tip, and clamp the board from
 behind with a 0.2 mm gap – that is what really holds it (no screws).
+**Side snap tongues lower:** the two side tongues of the cover snap (and the blind grooves in the shell side walls) sit lower than in v0.2: centre z = 32 (`tongue_dz = -6`), arm
+z 21..39. They used to be buried under the square carrier posts at (42.0, 45.0) and (−42.0, 47.0) (z ≥ 41.75); now the full 14 mm side tongues (bump z 32..38) are clear of them.
+The top/bottom tongues are unchanged.
 
 **Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
 the module, presses on the module's PCB back face and has two Ø2 pegs that go into the module's **two holes at its right end**. It is trapped between board and module and located by
@@ -87,7 +90,7 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
 | `sniffy2_front_shell` | front face down | white PLA/PETG | 41 g (32.8 cm³) |
-| `sniffy2_back_cover` | outer face down | white PLA/PETG | 19 g (15.7 cm³) |
+| `sniffy2_back_cover` | outer face down | white PLA/PETG | 20 g (15.8 cm³) |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 

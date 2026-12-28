@@ -64,7 +64,11 @@ P = dict(
     # vents (slots run front-to-back: vertical slits in print, no supports)
     slot=1.6, slot_pitch=3.6,
     # snap fit of the cover (as v0.2; arms start 0.5 mm behind the PCB)
-    tongue_len=7.5, tongue_h=22.0, tongue_t=1.6, bump=0.6, tongue_dz=3.5,
+    tongue_len=7.5, tongue_h=22.0, tongue_t=1.6, bump=0.6,
+    # Side snap tongues (cover) + grooves (shell) sit LOWER than the top/bottom ones: centre z = H/2 + tongue_dz = 32.0 (z 21..39),
+    # so the 14 mm side tongues (free end z 38, bump z 32..38) stay clear of the two carrier posts at (42.0, 45.0) and
+    # (-42.0, 47.0) (square, z >= 41.75) in the back cover - the posts used to bury the lips (round O6 partly, square 6.5 fully).
+    tongue_dz=-6.0,
     arm_len_side=14.0, arm_len_tb=12.0, arm_len_bot=11.0, arm_post=3.0, arm_slot=1.2, arm_slot_out=0.8,
     snap_top_x=(1.0, 7.0), snap_bot_x=(18.0, 26.0), snap_preload=0.2,
     pry_w=10.0, pry_h=1.5, pry_d=1.0,
