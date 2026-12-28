@@ -3,7 +3,7 @@
 
     python3 hardware/tools/render_heights_v2.py        # needs pillow; data from hardware/freecad/heights_v2.json
 
-One row per part: the horizontal axis is the depth (0 = outside of the front wall, 30 = outside of the back cover).
+One row per part: the horizontal axis is the depth (0 = outside of the front wall, D = outside of the back cover).
 Dark bar = the module's PCB + the parts on its wall side, grey bar = socket + header stack, blue = through-hole caps on the carrier.
 The left end of every dark bar is the part that comes closest to the front wall, so the rows can be compared directly with the e-paper.
 """

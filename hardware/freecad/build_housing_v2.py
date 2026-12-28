@@ -34,7 +34,11 @@ SOCK_OVERRIDE = {}      # e.g. {"LD2410C": 11.5} when you buy a taller (11 mm) f
 # ----------------------------------------------------------------------------- parameters
 P = dict(
     # housing (outer size, walls, pivot and detents are identical to v0.2: the v0.2 stand fits)
-    W=94.0, H=76.0, D=30.0, Ds=28.0, wall=2.4, t_front=2.0, t_back=2.0, R=6.0, edge_ch=1.0,
+    # Body depth: the back cavity only holds the solder joints (<= 1 mm behind the PCB); D 30 -> 25 (Ds 23 = cover inner face).
+    # The snap tongues need room behind the PCB: front face at Ds - tongue_len = 19.6 (PCB back face 19.1, 0.5 clearance),
+    # groove 19.3..21.6, 1.4 mm wall behind it. The v0.2 stand still fits (its arms only use y 2..18, pivot y 10) and the
+    # wall bracket gets 5 mm more standoff.
+    W=94.0, H=76.0, D=25.0, Ds=23.0, wall=2.4, t_front=2.0, t_back=2.0, R=6.0, edge_ch=1.0,
     # carrier PCB
     stack_d=15.5,          # inner face of the front wall -> front face of the PCB (smaller = display, light sensor and radar closer to the wall)
     socket_h=8.5, hdr_body=2.9,     # female socket body (spec sheet: 8.5 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
@@ -64,7 +68,7 @@ P = dict(
     # vents (slots run front-to-back: vertical slits in print, no supports)
     slot=1.6, slot_pitch=3.6,
     # snap fit of the cover (as v0.2; arms start 0.5 mm behind the PCB)
-    tongue_len=7.5, tongue_h=22.0, tongue_t=1.6, bump=0.6,
+    tongue_len=3.4, tongue_h=22.0, tongue_t=1.6, bump=0.6,      # tongue depth in y: 7.5 -> 3.4 for the shallower body (see D)
     # Side snap tongues (cover) + grooves (shell) sit LOWER than the top/bottom ones: centre z = H/2 + tongue_dz = 32.0 (z 21..39),
     # so the 14 mm side tongues (free end z 38, bump z 32..38) stay clear of the two carrier posts at (42.0, 45.0) and
     # (-42.0, 47.0) (square, z >= 41.75) in the back cover - the posts used to bury the lips (round O6 partly, square 6.5 fully).
@@ -290,7 +294,7 @@ def slot_columns(x0, x1):
     n = int((x1 - x0 + (slot_pitch - slot)) / slot_pitch)
     return [x0 + i * slot_pitch for i in range(n)]
 vent_front = (brk_y1 + 0.5, carrier_y0 - 1.5)       # above the corner brackets, in front of the PCB
-vent_back = (carrier_y1 + 1.5, Ds - 1.5)            # behind the PCB
+vent_back = (carrier_y1 + 1.0, Ds - 0.9)            # behind the PCB (shallower: 2.0 mm long instead of 7.6)
 top_front = slot_columns(-42, -3) + slot_columns(4, 42)
 top_back = slot_columns(-42, -2) + slot_columns(18, 42)           # not above the top snap arm (x -1..17)
 bot_front = slot_columns(-42, -3) + slot_columns(3, 36)
