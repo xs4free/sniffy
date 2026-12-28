@@ -14,8 +14,11 @@ Source of truth: `hardware/freecad/build_housing_v2.py`. Every position comes fr
 Status: **modelled and checked, not printed.** Values marked *assumed* below are the first things to verify on a real part.
 
 ## Concept
-- Outer size, pivot, side-wall detents, snap cover and the engraved dog + name are the same as v0.2, so **the v0.2 stand, pivot pins, wall bracket and
-  cable clip are reused unchanged** (`sniffy_stand_*.stl`, `sniffy_pivot_pin.stl`, …). Only the shell and the cover are new.
+- Outer size (W 94, H 76), pivot, side-wall detents, snap cover and the engraved dog + name are the same as v0.2, so **the v0.2 stand, pivot pins, wall
+  bracket and cable clip are reused unchanged** (`sniffy_stand_*.stl`, `sniffy_pivot_pin.stl`, …). Only the shell and the cover are new — and the body is
+  **5 mm thinner** than v0.2: D 25 instead of 30 (`Ds` 23, cover plate y 23…25). The back cavity only holds the solder joints (≤ 1 mm), so it is 3.9 mm deep
+  (was 8.9); the snap tongues are shortened to 3.4 mm (`tongue_len`) to keep their grooves behind the PCB. The stand still fits (its arms only use y 2…18,
+  the pivot is at y 10); the wall bracket gets 5 mm more standoff from the wall.
 - The PCB sits parallel to the front wall on **six printed posts** (square shoulder + Ø2 pin through the board's mounting holes). The back cover has **six
   matching square** posts that clamp the board (0.2 mm gap, no screws). The cover snaps on exactly like in v0.2.
 - Every module is plugged into its socket on the PCB's front face and hangs in the cavity between the board and the front wall; the sockets fix them in
@@ -34,7 +37,7 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 | cover posts end | 19.3 | 0.2 mm gap: the board floats 0.2 mm between shoulders and cover |
 | USB-C plug (11 × 7 mm, owner's cables) | 5.35 … 12.35 | centred on the SuperMini's USB-C (3.4 mm tall) on its component face |
 | USB-C port in the right wall | closed 13 × 9 mm hole, R2.5 corners, 45° lead-in, centred at y 8.85, z 63.6 | plug 11 × 7 + 1 mm all round; the cable stays outside the case |
-| cover inner face | 28.0 | cover plate 28 … 30 |
+| cover inner face | 23.0 | cover plate 23 … 25 (body depth D 25) |
 
 The script prints these as `GAP` lines. Wall-side surface of every module, with the model's numbers:
 | Module | Distance to the wall's inner face | What it means |
@@ -72,6 +75,12 @@ behind with a 0.2 mm gap – that is what really holds it (no screws).
 z 21..39. They used to be buried under the square carrier posts at (42.0, 45.0) and (−42.0, 47.0) (z ≥ 41.75); now the full 14 mm side tongues (bump z 32..38) are clear of them.
 The top/bottom tongues are unchanged.
 
+**Depth (D 25, was 30):** the back cavity held 8.9 mm of air behind the PCB while the solder joints stick out at most 1 mm. The body is now 25 mm deep
+(`Ds` 23): the back cavity is 3.9 mm, the cover's clamping posts are 3.75 mm long instead of 8.75, the rear vent slits in the top/bottom walls are 2 mm
+long (was 7.6). The side snap tongues are 3.4 mm deep (`tongue_len`; front face at y 19.6, 0.5 mm behind the PCB's back face at 19.1) and their
+grooves sit at y 19.3…21.6 with 1.4 mm wall behind them. Everything on the front side (window, light hole, radar skin, USB-C port at y 8.85, pivot at
+y 10) is unchanged.
+
 **Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
 the module, presses on the module's PCB back face and has two Ø2 pegs that go into the module's **two holes at its right end**. It is trapped between board and module and located by
 those holes (no glue). Position assumes Ø3 holes 66 × 24 mm apart (u = 69 mm from the header end): if that differs, change `_sup_x` / `_sup_z`. Push it in from the back.
@@ -89,8 +98,8 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 ## Parts (all support-free, checked with `hardware/tools/check_printability.py`)
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
-| `sniffy2_front_shell` | front face down | white PLA/PETG | 41 g (32.8 cm³) |
-| `sniffy2_back_cover` | outer face down | white PLA/PETG | 20 g (15.8 cm³) |
+| `sniffy2_front_shell` | front face down | white PLA/PETG | 36 g (29.4 cm³) |
+| `sniffy2_back_cover` | outer face down | white PLA/PETG | 17 g (14.0 cm³) |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 
