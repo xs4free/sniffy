@@ -6,7 +6,7 @@ Source of truth: `hardware/freecad/build_housing_v2.py`. Every position comes fr
 `gen_pcb.py` writes, so the PCB is the master and the housing follows it.
 
 ![front](images/housing2-front.png)
-![inside, seen from the back: square posts, the brackets around the window and the light hole, radar recess](images/housing2-inside.png)
+![inside, seen from the back: square posts, the brackets around the window, radar recess](images/housing2-inside.png)
 ![PCB with all modules fitted (simplified stand-ins), seen from the back; the USB-C plug leaves through the right wall](images/housing2-components-inside.png)
 ![on the v0.2 stand](images/housing2-stand.png)
 ![where every part sits in depth](images/housing2-heights.png)
@@ -19,10 +19,9 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 - The PCB sits parallel to the front wall on **six printed posts** (square shoulder + Ø2 pin through the board's mounting holes). The back cover has **six
   matching** (round) posts that clamp the board (0.2 mm gap, no screws). The cover snaps on exactly like in v0.2.
 - Every module is plugged into its socket on the PCB's front face and hangs in the cavity between the board and the front wall; the sockets fix them in
-  x/z. **Corner brackets** on the wall (locating in x/z only) are printed only for the two modules that must line up with an opening in the front wall:
-  the e-paper with the window (the visible frame is just 0.25 mm wider than the window) and the BH1750 with the Ø5 light hole. No brackets around the
-  other four modules (they were only needed before the carrier PCB; the radar skin and the USB-C port leave about 1 mm margin). No clips, no pressure
-  blades, no wires.
+  x/z. **Corner brackets** on the wall (locating in x/z only) are printed only around the e-paper: its visible frame is just 0.25 mm wider than the
+  window. No brackets around the other five modules (they were only needed before the carrier PCB): the Ø5 light hole over the BH1750 chip leaves about
+  ±1 mm, the radar skin (20 × 14) and the USB-C port (13 × 9) about 1 mm. No clips, no pressure blades, no wires.
 - The back cavity holds nothing but the solder joints (every part on the PCB is through-hole on the front face).
 
 ## Dimensions (y = depth from the outside of the front wall)
@@ -87,7 +86,7 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 ## Parts (all support-free, checked with `hardware/tools/check_printability.py`)
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
-| `sniffy2_front_shell` | front face down | white PLA/PETG | 41 g |
+| `sniffy2_front_shell` | front face down | white PLA/PETG | 41 g (32.8 cm³) |
 | `sniffy2_back_cover` | outer face down | white PLA/PETG | 19 g |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
@@ -127,9 +126,9 @@ The temperature offset in the firmware stays; validate with a 48 h comparison.
 3. **USB-C plug overmould:** the notch is sized for 11 × 7 mm (your two cables) with 2 mm play: 15 mm wide, open to the back edge, 1.5 mm clear in front of the plug.
 4. **ESP32 header height**: the model assumes the header body (2.9 mm) is on the component side and the tails/blobs are 2.2 mm (your measurement); the tails then stand 0.85 mm from the wall.
 5. **Light sensor** field of view and lux factor (same calibration as v1).
-6. The corner brackets (display, BH1750) leave 0.25 mm around the board; if the display or the light hole sits visibly off, open the bracket a little with a knife or shift the module.
+6. The corner brackets (display only) leave 0.25 mm around the board; if the display sits visibly off in the window, open the bracket a little with a knife or shift the module. The light hole is placed over the chip (Ø5; about ±1 mm margin) and does not need a bracket.
 7. Pins of the three posts are Ø2.0 in Ø2.2 holes; the board is also held by the cover posts, so the pins only locate.
 
 ## Changes from v0.2
 No dupont wires, splitters, rails, lips, ESP32 spring arm, sensor clips, display blades, divider plate or SHT40 partition. New: six square carrier posts, corner brackets only
-around the window and the light hole, window bevel, USB-C side notch, cover clamp posts, new vents. The stand and the exterior (dog, name, window, light hole, radar skin) are unchanged.
+around the window, window bevel, USB-C side notch, cover clamp posts, new vents. The stand and the exterior (dog, name, window, light hole, radar skin) are unchanged.
