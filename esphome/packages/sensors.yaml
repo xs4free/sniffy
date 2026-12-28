@@ -120,7 +120,7 @@ sensor:
     state_class: measurement
     unit_of_measurement: "lx"
     filters:
-      - lambda: return x * id(lux_factor).state;   # compensates the white front skin over the sensor
+      - lambda: return x * id(lux_factor).state;   # calibrate against a reference lux meter (open O5 light hole: factor ~1)
 
   # CO2 trend in ppm per 10 minutes (sampled every minute over the last 10 minutes); drives the arrow on the display
   - platform: template

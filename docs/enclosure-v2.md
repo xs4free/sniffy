@@ -119,7 +119,7 @@ The model is designed and checked for **0,2 mm layers at 45°** (`hardware/tools
 | First layer | 0.2 mm (0.25 for adhesion) | large flat first layer, **no brim** needed; a 3 mm brim is only useful for the tiny `sniffy2_disp_support` |
 | Orientation | **as exported** (front shell front face down, back cover outer face down, display support flat side down) | **no supports** (checked layer by layer) |
 | Bridges/cooling | normal cooling; the USB-C port in the right wall is a 9 mm bridge (limit 15 mm) | fine at 0.2 mm |
-| Material | **white PLA or PETG** | PLA is fine for the snap arms (they bend in the plane, not across the layers); PETG is tougher and more forgiving for repeated opening; stand parts PETG. White keeps the BH1750 "lux factor" calibration (a darker front skin would need a different `lux factor`) |
+| Material | **white PLA or PETG** | PLA is fine for the snap arms (they bend in the plane, not across the layers); PETG is tougher and more forgiving for repeated opening; stand parts PETG. The colour does not change the BH1750 reading: the sensor looks through the **open Ø5 hole**, so the light is direct and the lux factor is ≈ 1 (see [enclosure.md](enclosure.md)); white only reflects a little more oblique light in the bore and is slightly translucent, black would be marginally more light-tight — neither is needed |
 
 ## Assembly
 1. **Solder the header onto the ESP32's component side**, then plug it into J1/J2 *component side down* (flat side with the tails towards the front wall). Flash it first on the bench (or later through the side cable).
