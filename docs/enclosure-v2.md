@@ -17,7 +17,7 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 - Outer size, pivot, side-wall detents, snap cover and the engraved dog + name are the same as v0.2, so **the v0.2 stand, pivot pins, wall bracket and
   cable clip are reused unchanged** (`sniffy_stand_*.stl`, `sniffy_pivot_pin.stl`, …). Only the shell and the cover are new.
 - The PCB sits parallel to the front wall on **six printed posts** (square shoulder + Ø2 pin through the board's mounting holes). The back cover has **six
-  matching** (round) posts that clamp the board (0.2 mm gap, no screws). The cover snaps on exactly like in v0.2.
+  matching square** posts that clamp the board (0.2 mm gap, no screws). The cover snaps on exactly like in v0.2.
 - Every module is plugged into its socket on the PCB's front face and hangs in the cavity between the board and the front wall; the sockets fix them in
   x/z. **Corner brackets** on the wall (locating in x/z only) are printed only around the e-paper: its visible frame is just 0.25 mm wider than the
   window. No brackets around the other five modules (they were only needed before the carrier PCB): the Ø5 light hole over the BH1750 chip leaves about
@@ -63,11 +63,11 @@ poke through the front wall (16 mm is all there is) – see `hardware/pcb/README
 **Six mounting posts** (square shoulder, **6.5 × 6.5 mm**, + Ø2 pin in a Ø2.2 hole; the pin only locates - the shoulder and the cover post carry the load) carry the PCB:
 (−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the
 display, right of the BH1750**. The display area was the largest unsupported span, so these two stiffen exactly there.
-The front-shell posts are **square** (owner: easier and sturdier to print): 6.5 mm side = 42 mm² of cross-section against 28 mm² for the old Ø6 round shoulder, with flat faces.
+The posts of the front shell **and** the back cover are **square** (owner: easier and sturdier to print): 6.5 mm side = 42 mm² of cross-section against 28 mm² for the old Ø6 round shoulder, with flat faces.
 The post at **(42.0, 45.0)** is capped at **6.0 mm in x** (6.0 × 6.5): the display module's right edge is at x 38.8 (0.2 mm gap, same as before). A round Ø7 shoulder
 touched the display glass at (6.0, 55.5) (0.9 mm³, checked); the 6.5 square keeps 0.5 mm there and at (−6.0, 18.0). Ø3 pins would not fit at the two posts that sit 1.7 mm
-from a board edge; bigger pins add no strength anyway - they only locate. The cover's six posts (still round Ø6) clamp the board from behind with a 0.2 mm gap – that is what really holds it
-(no screws).
+from a board edge; bigger pins add no strength anyway - they only locate. The cover's six posts have the same square footprint, a Ø2.6 hole for the pin tip, and clamp the board from
+behind with a 0.2 mm gap – that is what really holds it (no screws).
 
 **Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
 the module, presses on the module's PCB back face and has two Ø2 pegs that go into the module's **two holes at its right end**. It is trapped between board and module and located by
@@ -87,7 +87,7 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
 | `sniffy2_front_shell` | front face down | white PLA/PETG | 41 g (32.8 cm³) |
-| `sniffy2_back_cover` | outer face down | white PLA/PETG | 19 g |
+| `sniffy2_back_cover` | outer face down | white PLA/PETG | 19 g (15.7 cm³) |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 
@@ -127,7 +127,7 @@ The temperature offset in the firmware stays; validate with a 48 h comparison.
 4. **ESP32 header height**: the model assumes the header body (2.9 mm) is on the component side and the tails/blobs are 2.2 mm (your measurement); the tails then stand 0.85 mm from the wall.
 5. **Light sensor** field of view and lux factor (same calibration as v1).
 6. The corner brackets (display only) leave 0.25 mm around the board; if the display sits visibly off in the window, open the bracket a little with a knife or shift the module. The light hole is placed over the chip (Ø5; about ±1 mm margin) and does not need a bracket.
-7. Pins of the three posts are Ø2.0 in Ø2.2 holes; the board is also held by the cover posts, so the pins only locate.
+7. Pins of the six posts are Ø2.0 in Ø2.2 holes; the board is also held by the cover posts, so the pins only locate.
 
 ## Changes from v0.2
 No dupont wires, splitters, rails, lips, ESP32 spring arm, sensor clips, display blades, divider plate or SHT40 partition. New: six square carrier posts, corner brackets only

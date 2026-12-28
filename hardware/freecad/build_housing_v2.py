@@ -39,11 +39,11 @@ P = dict(
     stack_d=15.5,          # inner face of the front wall -> front face of the PCB (smaller = display, light sensor and radar closer to the wall)
     socket_h=8.5, hdr_body=2.9,     # female socket body (spec sheet: 8.5 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
     carrier_t=1.6,
-    post_r=3.0, post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
-    # front-shell carrier posts: square instead of round (owner: easier and sturdier to print). Side 6.5 mm = 42 mm2 of
-    # cross-section (a Ø6 shoulder was 28 mm2); the cover's clamping posts stay round (post_r). The post at (42.0, 45.0) is
-    # capped at 6.0 in x: the display module's right edge is at x 38.8 (0.2 mm gap, same as before). A round Ø7 shoulder
-    # touched the display glass at (6, 55.5) (0.9 mm3); the 6.5 square keeps 0.5 mm there and at (-6, 18).
+    post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
+    # carrier posts, front shell AND back cover: square instead of round (owner: easier and sturdier to print). Side 6.5 mm =
+    # 42 mm2 of cross-section (a Ø6 shoulder was 28 mm2). The post at (42.0, 45.0) is capped at 6.0 in x: the display
+    # module's right edge is at x 38.8 (0.2 mm gap). A round Ø7 shoulder touched the display glass at (6, 55.5) (0.9 mm3);
+    # the 6.5 square keeps 0.5 mm there and at (-6, 18).
     post_w=6.5, post_rect={(42.0, 45.0): (6.0, 6.5)},
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
     radar_t=1.0, bh_t=1.6, bh_chip_h=0.9, bh_sensor_u=12.0, bh_win_d=5.0,
@@ -514,7 +514,8 @@ cover = cut_all(fuse_all(cover, snap_arms + snap_posts), ccuts).removeSplitter()
 # 3 clamping posts: they press (0.2 mm gap) on the PCB's back face at the mounting holes; the pin tip goes into a blind hole
 cover_posts = []
 for (px, pz) in GEO["holes"]:
-    p_ = cyl_y(px, pz, post_r, carrier_y1 + cover_post_gap, Ds + 0.05)
+    _wx, _wz = post_rect.get((px, pz), (post_w, post_w))      # same square footprint as the front-shell posts
+    p_ = box(px - _wx / 2, px + _wx / 2, carrier_y1 + cover_post_gap, Ds + 0.05, pz - _wz / 2, pz + _wz / 2)
     cover_posts.append(p_.cut(cyl_y(px, pz, post_pin_r + 0.3, carrier_y1 + cover_post_gap - 0.1, y_tip + 1.0)))
 cover = fuse_all(cover, cover_posts)
 
