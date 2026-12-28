@@ -8,8 +8,8 @@
 #
 # Concept: ONE carrier PCB parallel to the front wall, on 6 printed posts (shoulder + pin). All modules are plugged into
 # sockets on its front face and hang in the cavity between the PCB and the front wall (stack = socket 8.5 + header body 2.9 mm
-# = 11.4 mm); the sockets fix them in x/z. Corner brackets are only printed for the two modules that must line up with an
-# opening in the front wall (the display window and the light hole over the BH1750; see BRACKETED). The back cavity holds only
+# = 11.4 mm); the sockets fix them in x/z. Corner brackets are only printed around the e-paper, which must line up with the
+# window (see BRACKETED). The back cavity holds only
 # the USB-C port, the SMD parts and the pin tails. The back cover clamps the PCB with 3 posts (no screws), the cover snaps on like in v0.2.
 # The stand (yoke, pivot pins, base, wall bracket) is the one from v0.2: the body keeps its outer size, the pivot position
 # and the side-wall detents, so those STLs are reused unchanged.
@@ -221,12 +221,11 @@ for (px, pz) in GEO["holes"]:
     ribs.append(cyl_y(px, pz, post_pin_r, carrier_y0 - 0.05, y_tip - 0.8))
     ribs.append(Part.makeCone(post_pin_r, 0.4, 0.8, V(px, y_tip - 0.8, pz), V(0, 1, 0)))
 # Corner brackets (locating only: x/z, just behind the module's PCB back face) are only needed where the module has to line
-# up with an opening in the front wall:
-#   - the e-paper with the window: the visible frame is only 0.25 mm wider than the window on each side;
-#   - the BH1750 with the O5 light hole (the dog's eye sits over the sensor chip).
-# Every other module is held in x/z by its socket on the carrier PCB (the pins of the 3 carrier posts locate the PCB in the
-# shell), and the openings near them (radar skin, USB-C port) leave about 1 mm margin.
-BRACKETED = {"WeAct 2.13 e-paper", "BH1750"}
+# up with an opening in the front wall: the e-paper with the window, because the visible frame is only 0.25 mm wider than
+# the window on each side. Every other module is held in x/z by its socket on the carrier PCB (the pins of the 6 carrier
+# posts locate the PCB in the shell); the other openings leave much more margin: the O5 light hole over the BH1750 chip
+# about +-1 mm, the radar skin (20 x 14) and the USB-C port (13 x 9) about 1 mm.
+BRACKETED = {"WeAct 2.13 e-paper"}
 brk_y1 = max(y_back(n_) for n_ in MOD) + brk_over
 for name in BRACKETED:
     x0, z0, x1, z1 = MOD[name]
