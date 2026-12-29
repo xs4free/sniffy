@@ -52,7 +52,7 @@ P = dict(
     post_w=6.5, post_rect={(42.0, 45.0): (6.0, 6.5)},
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
     radar_t=1.0, bh_t=1.6, bh_chip_h=0.9, bh_sensor_u=12.0,
-    bh_win_d=8.0, bh_recess_d=9.2, bh_recess_skin=0.8,      # light hole O8 (was O5) + inner recess (wall thinned to 0.8) for more light
+    bh_win_d=7.2,       # light hole = the dog's left eye O7.2 (was O5; O8 touched the head outline). Equal to the right eye ring (outer O7.2)
     disp_pcb_t=1.6, panel_t=1.5, panel_w=57.4, panel_h=27.6, panel_dx_hdr=1.1,
     frame_w=50.3, frame_h=25.0, win_inset=0.25, win_bevel=1.0,   # window = visible frame - win_inset; 45-degree bevel on the outside (the glass is ~2 mm behind the wall)
     radar_skin=0.8, radar_recess_w=20.0, radar_recess_h=14.0,
@@ -70,7 +70,7 @@ P = dict(
     notch_margin=1.0, notch_r=1.0,             # USB port: hole 13 mm in z (plug 11 + 1 mm each side) x 7 mm in y (plug 7, no margin; was 9), R1 corners (R2.5 pinched the plug's corners at 7 mm depth), closed hole through the wall
     # engraved name + peeking dog (identical to v0.2)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,
-    logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=18.0,     # 18 (was 15): the dog's head moves 1.5 mm right so the bigger O8 eye keeps 0.4 mm to its outline
+    logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=13.5,     # head centre 6.75 mm right of the light hole O7.2: symmetric eyes (left = hole, right = ring outer O7.2)
     # vents (slots run front-to-back: vertical slits in print, no supports)
     slot=1.6, slot_pitch=3.6,
     # snap fit of the cover (as v0.2; arms start 0.5 mm behind the PCB)
@@ -265,10 +265,9 @@ cuts.append(Part.makeLoft([rect_wire(-0.01, win_hw + win_bevel + 0.01, win_hh + 
 cuts.append(box(-win_hw, win_hw, win_bevel - 0.01, t_front + 0.6, frame_zc - win_hh, frame_zc + win_hh))
 # radar thin skin (recess from the inside leaving radar_skin of plastic)
 cuts.append(box(radar_x - radar_recess_w / 2, radar_x + radar_recess_w / 2, radar_skin, t_front + 0.6, strip_zc - radar_recess_h / 2, strip_zc + radar_recess_h / 2))
-# light window: a real through hole over the BH1750 chip (O8 since round 130, was O5), plus a recess in the inner face that thins
-# the wall around the hole to bh_recess_skin (0.8 mm, like the radar skin) so oblique light is not clipped by a 2 mm tube.
+# light window: a real through hole over the BH1750 chip (O7.2 since round 131, was O5; it is the dog's left eye). The head
+# outline is only 4.4 mm from the hole centre, so a recess in the inner face around the hole would cut the engraving; no recess.
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
-cuts.append(cyl_y(bh_hole_x, strip_zc, bh_recess_d / 2, bh_recess_skin, t_front + 0.6))
 # recess for the e-paper 2x4 header's solder joints (panel side; they stick out further than the glass): the inner face of
 # the front wall is pocketed to disp_header_skin around the header pins, left of the window; the outer face stays flat.
 _dhx0, _dhx1 = epd_x - 2.54 - 1.27 - disp_header_clear, epd_x + 1.27 + disp_header_clear
@@ -657,8 +656,8 @@ report.append("INTERFERENCE USB-C plug (%.1f x %.1f, %.0f mm out of the PCB edge
 _rmin = math.hypot(plug_y0 - pivot_y, (jz - plug_w / 2) - pivot_z)
 report.append("PLUG nearest point is %.1f mm from the pivot axis (the stand arm's round end has r=%.0f, its strap lies below the pivot, the plug above it): %s" % (_rmin, arm_w / 2,
               "OK" if _rmin > arm_w / 2 + 1.0 and (jz - plug_w / 2) > pivot_z else "<-- CHECK"))
-report.append("LIGHT APERTURE: hole O%.1f at (x %.2f, z %.2f), inner recess O%.1f to %.1f mm skin (outer face unchanged), chip 3.6 mm behind the outside -> +-%.0f deg (was O5: +-35 deg); dog head centre x %.2f (eye gap %.1f)"
-              % (bh_win_d, bh_hole_x, strip_zc, bh_recess_d, bh_recess_skin, math.degrees(math.atan((bh_win_d / 2) / 3.6)), bh_hole_x + logo_eye_gap / 2, logo_eye_gap))
+report.append("LIGHT APERTURE: hole O%.1f at (x %.2f, z %.2f), chip 3.6 mm behind the outside -> +-%.0f deg for a point on the chip (was O5: +-35 deg); dog head centre x %.2f (eye gap %.1f), both eyes O%.1f"
+              % (bh_win_d, bh_hole_x, strip_zc, math.degrees(math.atan((bh_win_d / 2) / 3.6)), bh_hole_x + logo_eye_gap / 2, logo_eye_gap, bh_win_d))
 report.append("DISPLAY HEADER RECESS: front wall thinned to %.1f mm (was %.1f) over x %.2f..%.2f, z %.2f..%.2f (%.1f x %.1f mm) for the 2x4 header solder joints (outer face unchanged)"
               % (disp_header_skin, t_front, _dhx0, _dhx1, _dhz0, _dhz1, _dhx1 - _dhx0, _dhz1 - _dhz0))
 report.append("LOCATING PINS: %d of 6 carrier posts carry an O%.0f pin (x, z): %s; the other posts are plain shoulders" % (len(PIN_HOLES), 2 * post_pin_r, sorted(PIN_HOLES)))

@@ -19,10 +19,12 @@ def build(xc, zl, ez):
     paw = [(4.3, 0.0), (4.2, 1.7), (5.3, 2.9), (6.8, 3.2), (8.3, 2.9), (9.4, 1.7), (9.3, 0.0)]
     toe1 = [(6.0, 3.0), (6.0, 1.5)]
     toe2 = [(7.6, 3.0), (7.6, 1.5)]
-    # right eye: an open ring (a filled Ø5 disc would be a 3.8 mm unsupported roof when the shell prints front-face-down);
-    # the gap is the "highlight"
+    # right eye: an open ring (a filled disc would be an unsupported roof when the shell prints front-face-down); the gap is
+    # the "highlight". Centreline radius 3.2 + stroke 0.8 = outer O7.2, the same as the light hole (the left eye); the centre
+    # is the mirror of the light hole about the head centre (xc +/- 6.75 with logo_eye_gap 13.5). The arc starts at 75 deg
+    # (not 70) so its upper-right end keeps 0.8 mm to the head outline.
     import math
-    ring = [(xc + 6.0 + 2.1 * math.cos(math.radians(a)), ez + 2.1 * math.sin(math.radians(a))) for a in range(70, 351, 20)]
+    ring = [(xc + 6.75 + 3.2 * math.cos(math.radians(a)), ez + 3.2 * math.sin(math.radians(a))) for a in range(75, 356, 20)]
     open_pieces = [ring, P(head), P(ear), P(ear, True), P(mouth_l), P(mouth_r), P(paw), P(paw, True), P(toe1), P(toe1, True), P(toe2), P(toe2, True)]
     # filled dots (x, z, radius): nose
     dots = [(xc, zl + 6.6, 1.3)]
