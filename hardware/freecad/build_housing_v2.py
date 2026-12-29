@@ -58,6 +58,10 @@ P = dict(
     esp_t=1.05, esp_top=3.4, esp_blob=2.2,     # SuperMini fitted COMPONENT SIDE DOWN (towards the PCB): its USB-C is inside the case, the flat side with the header tails faces the wall
     scd_t=1.6, scd_chip=10.1, scd_chip_h=6.5, scd_chip_u=15.6, sht_t=1.6,
     brk_clear=0.25, brk_leg=4.0, brk_t=1.0, brk_over=1.0,        # corner brackets (only for the modules in BRACKETED; they locate in x/z)
+    # the e-paper's 2x4 header is soldered on the panel side and its solder joints stick out further than the glass; without a
+    # recess they hit the front wall and push the display off the wall at the left end (owner's first assembly). A pocket in the
+    # inner face of the front wall around the header pins leaves disp_header_skin of wall (outer face stays flat and white).
+    disp_header_skin=0.8, disp_header_clear=1.0,
     # the cable plugs into the SuperMini's own USB-C (right end of the board) and leaves through the side wall
     # USB-C plug overmould: 11 mm wide and 7 mm thick (owner measured two cables: 11 x 6 and 11 x 7). The notch gets a generous margin so
     # any of them fits without touching the wall.
@@ -198,6 +202,7 @@ strip_zc = (bh[1] + bh[3]) / 2
 radar_x = (rd[0] + rd[2]) / 2
 bh_hole_x = bh[2] - bh_sensor_u                    # the light sensor chip sits bh_sensor_u mm from the header edge (v0.2 caliper photo)
 frame_zc = (dp[1] + dp[3]) / 2
+epd_x, epd_z = GEO["epd_origin"]                   # 2x4 display header: pin columns at x epd_x-2.54, epd_x; rows z epd_z-7.62..epd_z
 win_hw, win_hh = frame_w / 2 - win_inset, frame_h / 2 - win_inset
 jz, jx = GEO["esp_usb"]["z"], GEO["esp_usb"]["x_mouth"]   # the SuperMini's USB-C: centre height and mouth position
 # The SuperMini's USB-C stands on its component face (which faces the PCB): the connector is esp_top tall on the module PCB's
@@ -225,18 +230,23 @@ for s in (-1, 1):
     ribs.append(box(xa, xb, pivot_y - boss_r, pivot_y + boss_r, pivot_z - boss_r, pivot_z + boss_r))
     ribs.append(gusset_xy(s * (inner_x + 0.05), s * (inner_x - boss_t), pivot_y - boss_r + 0.01,
                           pivot_z - boss_r, pivot_z + boss_r, t_front - 0.05))                            # print support (45 deg)
-# the 3 carrier posts: a shoulder (the PCB rests on it) and a pin through the PCB hole; the cover's posts clamp the PCB from behind.
+# Six carrier posts: a square shoulder (the PCB rests on it) and, on THREE of them, a pin through the PCB hole that locates the
+# board (non-collinear: bottom middle, left middle, top middle). On the first print the pins at (-40.5, 8), (42.5, 12) and
+# (42, 45) broke off during assembly; they are not needed - the other three locate the board in x/z and the cover posts clamp
+# it. The cover's clamping posts are separate (see COVER_HOLE_POSTS / COVER_PAD_POSTS below).
 # Posts run to the front wall: columns when printed front-face-down.
+PIN_HOLES = {(-6.0, 18.0), (-42.0, 47.0), (6.0, 55.5)}
 y_tip = carrier_y1 + post_pin_over
 for (px, pz) in GEO["holes"]:
     _wx, _wz = post_rect.get((px, pz), (post_w, post_w))      # square (or slightly rectangular) shoulder in x/z
     ribs.append(box(px - _wx / 2, px + _wx / 2, t_front - 0.05, carrier_y0, pz - _wz / 2, pz + _wz / 2))
-    ribs.append(cyl_y(px, pz, post_pin_r, carrier_y0 - 0.05, y_tip - 0.8))
-    ribs.append(Part.makeCone(post_pin_r, 0.4, 0.8, V(px, y_tip - 0.8, pz), V(0, 1, 0)))
+    if (px, pz) in PIN_HOLES:
+        ribs.append(cyl_y(px, pz, post_pin_r, carrier_y0 - 0.05, y_tip - 0.8))
+        ribs.append(Part.makeCone(post_pin_r, 0.4, 0.8, V(px, y_tip - 0.8, pz), V(0, 1, 0)))
 # Corner brackets (locating only: x/z, just behind the module's PCB back face) are only needed where the module has to line
 # up with an opening in the front wall: the e-paper with the window, because the visible frame is only 0.25 mm wider than
-# the window on each side. Every other module is held in x/z by its socket on the carrier PCB (the pins of the 6 carrier
-# posts locate the PCB in the shell); the other openings leave much more margin: the O5 light hole over the BH1750 chip
+# the window on each side. Every other module is held in x/z by its socket on the carrier PCB (the 3 locating pins of the
+# carrier posts locate the PCB in the shell); the other openings leave much more margin: the O5 light hole over the BH1750 chip
 # about +-1 mm, the radar skin (20 x 14) and the USB-C port (13 x 7) about 1 mm.
 BRACKETED = {"WeAct 2.13 e-paper"}
 brk_y1 = max(y_back(n_) for n_ in MOD) + brk_over
@@ -256,6 +266,11 @@ cuts.append(box(-win_hw, win_hw, win_bevel - 0.01, t_front + 0.6, frame_zc - win
 cuts.append(box(radar_x - radar_recess_w / 2, radar_x + radar_recess_w / 2, radar_skin, t_front + 0.6, strip_zc - radar_recess_h / 2, strip_zc + radar_recess_h / 2))
 # light window: a real through hole over the BH1750 chip
 cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
+# recess for the e-paper 2x4 header's solder joints (panel side; they stick out further than the glass): the inner face of
+# the front wall is pocketed to disp_header_skin around the header pins, left of the window; the outer face stays flat.
+_dhx0, _dhx1 = epd_x - 2.54 - 1.27 - disp_header_clear, epd_x + 1.27 + disp_header_clear
+_dhz0, _dhz1 = epd_z - 3 * 2.54 - 1.27 - disp_header_clear, epd_z + 1.27 + disp_header_clear
+cuts.append(box(_dhx0, _dhx1, disp_header_skin, t_front + 0.6, _dhz0, _dhz1))
 
 # USB-C plug opening in the right side wall, open to the back edge (no roof to bridge). The plug sits ABOVE the stand's pivot, so it never meets the stand arm; it passes behind the front wall (y > 4)
 # USB-C port: a closed, rounded hole through the side wall - the plug's overmould goes through it and the cable stays outside,
@@ -639,6 +654,9 @@ report.append("INTERFERENCE USB-C plug (%.1f x %.1f, %.0f mm out of the PCB edge
 _rmin = math.hypot(plug_y0 - pivot_y, (jz - plug_w / 2) - pivot_z)
 report.append("PLUG nearest point is %.1f mm from the pivot axis (the stand arm's round end has r=%.0f, its strap lies below the pivot, the plug above it): %s" % (_rmin, arm_w / 2,
               "OK" if _rmin > arm_w / 2 + 1.0 and (jz - plug_w / 2) > pivot_z else "<-- CHECK"))
+report.append("DISPLAY HEADER RECESS: front wall thinned to %.1f mm (was %.1f) over x %.2f..%.2f, z %.2f..%.2f (%.1f x %.1f mm) for the 2x4 header solder joints (outer face unchanged)"
+              % (disp_header_skin, t_front, _dhx0, _dhx1, _dhz0, _dhz1, _dhx1 - _dhx0, _dhz1 - _dhz0))
+report.append("LOCATING PINS: %d of 6 carrier posts carry an O%.0f pin (x, z): %s; the other posts are plain shoulders" % (len(PIN_HOLES), 2 * post_pin_r, sorted(PIN_HOLES)))
 report.append("DISPLAY SUPPORT: U %.1f mm walls at x %.1f, bar z %.1f..%.1f, legs z %.1f..%.1f and %.1f..%.1f from x %.1f (module centre), height %.1f (y %.1f..%.1f), O%.0f x %.1f mm pins at z %s (module holes)"
               % (_sup_t, _sup_x, _sup_z0, _sup_z1, _sup_z0, _sup_z0 + _sup_t, _sup_z1 - _sup_t, _sup_z1, _sup_x0,
                  carrier_y0 - _ymod, _ymod, carrier_y0, 2 * _sup_peg_r, _sup_peg_l, _sup_z))
