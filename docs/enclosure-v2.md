@@ -64,6 +64,14 @@ the same number of pixels/bytes is sent per refresh, no extra RAM or CPU, and th
 **Bulk capacitors:** C1/C2 are through-hole Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall, in the forehead gap; their tops end 4.5 mm behind the wall's inner face. A 17 mm tall 470 µF would
 poke through the front wall (16 mm is all there is) – see `hardware/pcb/README.md` for what to buy.
 
+**Light sensor aperture (after the first measurements):** the BH1750, the 6-pin SMD chip with the clear window above the "BH1750" silkscreen, sees the room through the Ø5 hole
+in the 2.0 mm wall with 1.6 mm of air to the chip (3.6 mm total). Only light within about **±35°** of the front normal reaches a point on the chip (±48° including the 1.5 mm
+chip window). That is fine for a diffusely lit room but cuts most of an overhead lamp out of a vertically standing device: the owner's readings dropped from 111 lx (bare) to
+11 lx (in the housing). The chip is centred under the hole (12.0 mm from the header edge = 10.6 mm from the pin row, checked against the module photo). Options: tilt the device
+up on the stand (aims the sensor at the ceiling; the stand tilts ±40°); scale with the *Illuminance calibration factor* in HA (note `dark_lux`, the dark-mode threshold, is
+compared with the calibrated value); or enlarge the hole / thin the wall locally — the hole is the dog's left eye and the engraved head runs ~3.6 mm from its centre, so an
+inside recess can only be about Ø6.8 (≈1.6× more light with the wall thinned to 0.8 mm); a bigger gain needs a bigger hole, which changes the front face.
+
 **Six mounting posts** (square shoulder, **6.5 × 6.5 mm**, + Ø2 pin in a Ø2.2 hole; the pin only locates - the shoulder and the cover post carry the load) carry the PCB:
 (−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the
 display, right of the BH1750**. The display area was the largest unsupported span, so these two stiffen exactly there.
@@ -78,8 +86,11 @@ them (checked against `board_geometry.json`), and clear of the cover vents and s
 stand uncovered in the back cavity.
 The post at **(42.0, 45.0)** is capped at **6.0 mm in x** (6.0 × 6.5): the display module's right edge is at x 38.8 (0.2 mm gap, same as before). A round Ø7 shoulder
 touched the display glass at (6.0, 55.5) (0.9 mm³, checked); the 6.5 square keeps 0.5 mm there and at (−6.0, 18.0). Ø3 pins would not fit at the two posts that sit 1.7 mm
-from a board edge; bigger pins add no strength anyway - they only locate. The cover's six posts have the same square footprint, a Ø2.6 hole for the pin tip, and clamp the board from
-behind with a 0.2 mm gap – that is what really holds it (no screws).
+from a board edge; bigger pins add no strength anyway - they only locate. The back cover's pads and two pierced posts clamp the board from behind with a 0.2 mm gap – that is what
+really holds it (no screws).
+**Locating pins, after the first print:** only **three** of the six front-shell posts carry their Ø2 pin — **(−6.0, 18.0), (−42.0, 47.0) and (6.0, 55.5)** (a non-collinear
+triangle). The pins at (−40.5, 8.0), (42.5, 12.0) and (42.0, 45.0) broke off during the owner's first assembly and are not needed: the three remaining pins locate the board in
+x/z, the six square shoulders and the cover pads hold it. The other three posts are plain square shoulders. Front-shell posts are otherwise unchanged (owner: they are good).
 **Side snap tongues lower:** the two side tongues of the cover snap (and the blind grooves in the shell side walls) sit lower than in v0.2: centre z = 32 (`tongue_dz = -6`), arm
 z 21..39. They used to be buried under the square carrier posts at (42.0, 45.0) and (−42.0, 47.0) (z ≥ 41.75); now the full 14 mm side tongues (bump z 32..38) are clear of them.
 The top/bottom tongues are unchanged.
@@ -97,6 +108,11 @@ tip chamfer); the two legs run under the module's top and bottom edges (z 22.7�
 support **half the e-paper**. Printed carrier-side down it now stands on a 34.5 × 28 mm U footprint instead of a 2.5 mm wide blade (the first print
 fell over). It is trapped between board and module and located by those holes (no glue). Position assumes Ø3 holes 66 × 24 mm apart (u = 69 mm from the
 header end): if that differs, change `_sup_x` / `_sup_z`. Push it in from the back.
+
+**Display header recess (after the first print):** the e-paper's 2×4 header is soldered on the panel side and its solder joints stick out a little further than the glass, so they
+hit the front wall and pushed the display off the wall at the left end. The inner face of the front wall is now pocketed to **0.8 mm** (`disp_header_skin`) over
+**x −33.7…−26.6, z 30.7…42.8** (7.1 × 12.2 mm, around the header pins, left of the window; `disp_header_clear` 1.0 mm); the outer face stays flat and white. The glass can now
+sit at its nominal 1.0 mm from the wall.
 
 ## USB-C
 There is no USB-C port on the PCB any more: **the cable plugs into the ESP32's own USB-C**, which points at the right wall at the height z = 63.6. The SuperMini is fitted **component side down**
@@ -116,7 +132,7 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 ## Parts (all support-free, checked with `hardware/tools/check_printability.py`)
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
-| `sniffy2_front_shell` | front face down | white PLA/PETG | 37 g (29.5 cm³) |
+| `sniffy2_front_shell` | front face down | white PLA/PETG | 36 g (29.3 cm³) |
 | `sniffy2_back_cover` | outer face down | white PLA/PETG | 18 g (14.3 cm³) |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 4 g (3.1 cm³): U with two Ø3 × 2 mm pins in the e-paper's Ø3 holes, 24 mm apart |
 | `sniffy2_usb_port_test` | front face down (like the shell) | white PLA/PETG | 1 g (0.6 cm³): USB-C port check piece |
