@@ -44,7 +44,7 @@ The script prints these as `GAP` lines. Wall-side surface of every module, with 
 | Module | Distance to the wall's inner face | What it means |
 |---|---|---|
 | **WeAct e-paper** | glass 1.0 mm behind the wall | window has a **45° bevel on the outside** (1.0 mm), so the 3 mm tunnel does not hide the edges when seen from the side |
-| **BH1750** | chip 1.6 mm | light tunnel = 2.0 wall + 1.6 = 3.6 mm to the Ø5 hole; the chip sees up to about ±48° |
+| **BH1750** | chip 1.6 mm | hole **Ø8** (was Ø5) with the wall around it recessed to **0.8 mm** from the inside (recess Ø9.2); chip 1.6 mm behind the inner face, 3.6 mm to the outside → about **±48°** for a point on the chip (±57° incl. the 1.5 mm window) |
 | **LD2410C** | antenna 3.1 mm | air gap to the 0.8 mm radar skin: **4.3 mm**. The module sits 1.5 mm inside the board's left edge (x −42.2, board edge −43.7) and **2.4 mm** from the inner side wall, so its 22.0–22.6 mm width always fits; 1.0 mm stays to the BH1750 even at 22.6 mm |
 | ESP32-C3 SuperMini | header tails and solder blobs 0.85 mm | fitted component side down: the flat side faces the wall, its USB-C is between the module and the PCB |
 | SCD40, SHT40 | PCB 2.5 mm | chips face the PCB, in the air that comes up through the bottom slits |
@@ -53,7 +53,7 @@ The script prints these as `GAP` lines. Wall-side surface of every module, with 
 `SOCK_OVERRIDE = {"LD2410C": 11.0}` re-computes the brackets and all checks. The radar profits most; the display must not go above ≈ 9.2 mm (glass would touch the wall).
 `stack_d` can be reduced further as long as the ESP32's header tails keep ≥ 0.3 mm from the wall.
 
-**Peeking dog (round 82):** the light hole is the BH1750 and the dog's head is drawn relative to it (`logo_eye_gap`); when the forehead group moved 1.1 mm right, the dog moved with it. The head now sits 7.5 mm right of the light hole (was 6 mm) so its left ear stays 0.9 mm clear of the 0.8 mm radar skin - a new check (`LOGO vs radar skin`) measures the engraved volume inside the skin and requires 0.
+**Peeking dog (round 82, moved again round 130):** the light hole is the BH1750's left eye and the dog's head is drawn relative to it (`logo_eye_gap`). When the forehead group moved 1.1 mm right, the dog moved with it; when the light hole grew from Ø5 to Ø8 (round 130) the head moved another 1.5 mm right (`logo_eye_gap` 15 → 18): the head now sits **9.0 mm** right of the light hole, so the face outline keeps 0.4 mm to the bigger eye and its left ear is 2.1 mm clear of the 0.8 mm radar skin — the `LOGO vs radar skin` check measures the engraved volume inside the skin and requires 0. The dog's right eye ring is unchanged (Ø5 outer).
 
 **Radar distance to the front wall.** The module's antenna patches face the wall and sit **3.1 mm** behind it (4.3 mm to the outside through the 0.8 mm skin). At 24 GHz the wavelength is
 12.5 mm, so a few millimetres of air barely matter: the plastic must be thin, flat, uniform and metal-free, which it is. Moving the module closer (a 11 mm socket → 2.3 mm air) gains
@@ -64,13 +64,15 @@ the same number of pixels/bytes is sent per refresh, no extra RAM or CPU, and th
 **Bulk capacitors:** C1/C2 are through-hole Ø8 mm, 3.5 mm pitch, ≤ 12 mm tall, in the forehead gap; their tops end 4.5 mm behind the wall's inner face. A 17 mm tall 470 µF would
 poke through the front wall (16 mm is all there is) – see `hardware/pcb/README.md` for what to buy.
 
-**Light sensor aperture (after the first measurements):** the BH1750, the 6-pin SMD chip with the clear window above the "BH1750" silkscreen, sees the room through the Ø5 hole
-in the 2.0 mm wall with 1.6 mm of air to the chip (3.6 mm total). Only light within about **±35°** of the front normal reaches a point on the chip (±48° including the 1.5 mm
-chip window). That is fine for a diffusely lit room but cuts most of an overhead lamp out of a vertically standing device: the owner's readings dropped from 111 lx (bare) to
-11 lx (in the housing). The chip is centred under the hole (12.0 mm from the header edge = 10.6 mm from the pin row, checked against the module photo). Options: tilt the device
-up on the stand (aims the sensor at the ceiling; the stand tilts ±40°); scale with the *Illuminance calibration factor* in HA (note `dark_lux`, the dark-mode threshold, is
-compared with the calibrated value); or enlarge the hole / thin the wall locally — the hole is the dog's left eye and the engraved head runs ~3.6 mm from its centre, so an
-inside recess can only be about Ø6.8 (≈1.6× more light with the wall thinned to 0.8 mm); a bigger gain needs a bigger hole, which changes the front face.
+**Light sensor aperture (first measurements, then enlarged in round 130):** the BH1750 (the 6-pin SMD chip with the clear window above the "BH1750" silkscreen) sees the room
+through a hole in the 2.0 mm front wall with 1.6 mm of air to the chip (3.6 mm total). With the original **Ø5** hole only light within about **±35°** of the front normal reached a
+point on the chip: fine for a diffusely lit room but it cut most of an overhead lamp out of a vertically standing device — the owner's readings dropped from 111 lx (bare) to 11 lx
+(in the housing). The chip is centred under the hole (12.0 mm from the header edge = 10.6 mm from the pin row, checked against the module photo). Now the hole is **Ø8** and the
+inner face is recessed around it to **0.8 mm** skin (**Ø9.2**, outer face unchanged): ±48° for a point on the chip (±57° incl. the 1.5 mm window) and no 2 mm tube clipping
+oblique rays → roughly **1.7×** more light on diffuse illumination (sin² 48° / sin² 35°) and more on oblique light. The eye of the engraved dog is this hole: the head moved
+1.5 mm right and the hole keeps 0.4 mm to the outline; the dog's right eye ring is unchanged. Because the aperture is still finite, expect the reading to stay below a bare
+sensor — tilt the device up on the stand (±40°) for ceiling light and calibrate with the *Illuminance calibration factor* in HA if you want room-lux values (note `dark_lux`, the
+dark-mode threshold, is compared with the calibrated value).
 
 **Six mounting posts** (square shoulder, **6.5 × 6.5 mm**, + Ø2 pin in a Ø2.2 hole; the pin only locates - the shoulder and the cover post carry the load) carry the PCB:
 (−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the
@@ -132,7 +134,7 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 ## Parts (all support-free, checked with `hardware/tools/check_printability.py`)
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
-| `sniffy2_front_shell` | front face down | white PLA/PETG | 36 g (29.3 cm³) |
+| `sniffy2_front_shell` | front face down | white PLA/PETG | 36 g (29.2 cm³) |
 | `sniffy2_back_cover` | outer face down | white PLA/PETG | 18 g (14.3 cm³) |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 4 g (3.1 cm³): U with two Ø3 × 2 mm pins in the e-paper's Ø3 holes, 24 mm apart |
 | `sniffy2_usb_port_test` | front face down (like the shell) | white PLA/PETG | 1 g (0.6 cm³): USB-C port check piece |
