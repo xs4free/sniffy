@@ -19,12 +19,13 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
   **5 mm thinner** than v0.2: D 25 instead of 30 (`Ds` 23, cover plate y 23…25). The back cavity only holds the solder joints (≤ 1 mm), so it is 3.9 mm deep
   (was 8.9); the snap tongues are shortened to 3.4 mm (`tongue_len`) to keep their grooves behind the PCB. The stand still fits (its arms only use y 2…18,
   the pivot is at y 10); the wall bracket gets 5 mm more standoff from the wall.
-- The PCB sits parallel to the front wall on **six printed posts** (square shoulder + Ø2 pin through the board's mounting holes). The back cover has **six
-  matching square** posts that clamp the board (0.2 mm gap, no screws). The cover snaps on exactly like in v0.2.
+- The PCB sits parallel to the front wall on **six printed posts** (square shoulder + Ø2 pin through the board's mounting holes). The back cover
+  clamps the board (0.2 mm gap, no screws) with **two square posts with a Ø2.6 pin hole** at (−6.0, 18.0) and (6.0, 55.5) plus **five plain square
+  clamping pads** on empty PCB spots — see the posts paragraph below. The cover snaps on exactly like in v0.2.
 - Every module is plugged into its socket on the PCB's front face and hangs in the cavity between the board and the front wall; the sockets fix them in
   x/z. **Corner brackets** on the wall (locating in x/z only) are printed only around the e-paper: its visible frame is just 0.25 mm wider than the
   window. No brackets around the other five modules (they were only needed before the carrier PCB): the Ø5 light hole over the BH1750 chip leaves about
-  ±1 mm, the radar skin (20 × 14) and the USB-C port (13 × 9) about 1 mm. No clips, no pressure blades, no wires.
+  ±1 mm, the radar skin (20 × 14) and the USB-C port (13 × 7) about 1 mm. No clips, no pressure blades, no wires.
 - The back cavity holds nothing but the solder joints (every part on the PCB is through-hole on the front face).
 
 ## Dimensions (y = depth from the outside of the front wall)
@@ -35,8 +36,8 @@ Status: **modelled and checked, not printed.** Values marked *assumed* below are
 | PCB front face | 17.5 | `stack_d` 15.5 mm behind the wall |
 | PCB back face | 19.1 | 1.6 mm board |
 | cover posts end | 19.3 | 0.2 mm gap: the board floats 0.2 mm between shoulders and cover |
-| USB-C plug (11 × 7 mm, owner's cables) | 5.35 … 12.35 | centred on the SuperMini's USB-C (3.4 mm tall) on its component face |
-| USB-C port in the right wall | closed 13 × 9 mm hole, R2.5 corners, 45° lead-in, centred at y 8.85, z 63.6 | plug 11 × 7 + 1 mm all round; the cable stays outside the case |
+| USB-C plug (11 × 7 mm, owner's cables) | 4.35 … 11.35 | centred on the SuperMini's USB-C (3.4 mm tall on the module PCB's component face at y 6.1 → centre 7.8) |
+| USB-C port in the right wall | closed 13 × 7 mm hole, R1 corners, 45° lead-in, centred at y 7.85, z 63.6 | plug 11 × 7 + 1 mm in z only; front edge at y 4.35 as before, the rear 2 mm filled; the cable stays outside the case |
 | cover inner face | 23.0 | cover plate 23 … 25 (body depth D 25) |
 
 The script prints these as `GAP` lines. Wall-side surface of every module, with the model's numbers:
@@ -67,6 +68,14 @@ poke through the front wall (16 mm is all there is) – see `hardware/pcb/README
 (−40.5, 8.0), (−6.0, 18.0) and (42.5, 12.0) along the bottom edge, (42.0, 45.0) in the right middle, and **(−42.0, 47.0) left of the display** and **(6.0, 55.5) above the
 display, right of the BH1750**. The display area was the largest unsupported span, so these two stiffen exactly there.
 The posts of the front shell **and** the back cover are **square** (owner: easier and sturdier to print): 6.5 mm side = 42 mm² of cross-section against 28 mm² for the old Ø6 round shoulder, with flat faces.
+**Front-shell posts are unchanged** (owner: they are good). **Back-cover posts, after the first print:** the four posts at mounting holes near the
+edges (at (−40.5, 8.0), (42.5, 12.0), (42.0, 45.0) and (−42.0, 47.0)) are **removed** — being so close to the side walls, the square posts at
+(42.5, 12.0), (42.0, 45.0) and (−42.0, 47.0) even dipped 0.4–1.15 mm into the side walls, so the front shell's rim hit the posts before the snap
+arms could engage and the cover could not be closed. The two interior posts at (−6.0, 18.0) and (6.0, 55.5) stay (square, with the Ø2.6 pin hole).
+The clamping that moved inwards: **five plain square pads** (6.5 × 6.5 mm, flat on the PCB's back at the same 0.2 mm gap, no hole) at
+**(−20, 27), (28, 30), (28, 50), (−18, 54.5)** and **(−34, 54)** — all on empty PCB spots: no socket pin, through-hole lead or mounting pin behind
+them (checked against `board_geometry.json`), and clear of the cover vents and snap arms. The four unused pin tips at the removed holes simply
+stand uncovered in the back cavity.
 The post at **(42.0, 45.0)** is capped at **6.0 mm in x** (6.0 × 6.5): the display module's right edge is at x 38.8 (0.2 mm gap, same as before). A round Ø7 shoulder
 touched the display glass at (6.0, 55.5) (0.9 mm³, checked); the 6.5 square keeps 0.5 mm there and at (−6.0, 18.0). Ø3 pins would not fit at the two posts that sit 1.7 mm
 from a board edge; bigger pins add no strength anyway - they only locate. The cover's six posts have the same square footprint, a Ø2.6 hole for the pin tip, and clamp the board from
@@ -78,18 +87,25 @@ The top/bottom tongues are unchanged.
 **Depth (D 25, was 30):** the back cavity held 8.9 mm of air behind the PCB while the solder joints stick out at most 1 mm. The body is now 25 mm deep
 (`Ds` 23): the back cavity is 3.9 mm, the cover's clamping posts are 3.75 mm long instead of 8.75, the rear vent slits in the top/bottom walls are 2 mm
 long (was 7.6). The side snap tongues are 3.4 mm deep (`tongue_len`; front face at y 19.6, 0.5 mm behind the PCB's back face at 19.1) and their
-grooves sit at y 19.3…21.6 with 1.4 mm wall behind them. Everything on the front side (window, light hole, radar skin, USB-C port at y 8.85, pivot at
+grooves sit at y 19.3…21.6 with 1.4 mm wall behind them. Everything on the front side (window, light hole, radar skin, USB-C port at y 7.85, pivot at
 y 10) is unchanged.
 
-**Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A 2.5 × 27 mm printed wall stands on the carrier in the gap behind
-the module, presses on the module's PCB back face and has two Ø2 pegs that go into the module's **two holes at its right end**. It is trapped between board and module and located by
-those holes (no glue). Position assumes Ø3 holes 66 × 24 mm apart (u = 69 mm from the header end): if that differs, change `_sup_x` / `_sup_z`. Push it in from the back.
+**Display support (new part `sniffy2_disp_support.stl`):** the e-paper hangs on its 2×4 socket at one end only. A **U-shaped** printed wall (3.0 mm thick)
+stands on the carrier in the gap behind the module: the base bar at the module's right end (x 35.8, z 22.7…50.8) presses on the module's PCB back face
+and has **two Ø3 × 2 mm pins** into the module's **two holes at its right end** (z 24.75 / 48.75; through the 1.6 mm module PCB, 0.4 mm proud, small
+tip chamfer); the two legs run under the module's top and bottom edges (z 22.7…25.7 and 47.8…50.8) from the bar to the module centre (x 2.8), so they
+support **half the e-paper**. Printed carrier-side down it now stands on a 34.5 × 28 mm U footprint instead of a 2.5 mm wide blade (the first print
+fell over). It is trapped between board and module and located by those holes (no glue). Position assumes Ø3 holes 66 × 24 mm apart (u = 69 mm from the
+header end): if that differs, change `_sup_x` / `_sup_z`. Push it in from the back.
 
 ## USB-C
 There is no USB-C port on the PCB any more: **the cable plugs into the ESP32's own USB-C**, which points at the right wall at the height z = 63.6. The SuperMini is fitted **component side down**
 (header soldered on the component side), so its USB-C sits between the module and the PCB and its flat side with the header tails faces the front wall. The plug goes through a **closed, rounded hole in the right wall** — no slot, no cable channel: the overmould passes through the wall and the cable stays outside.
-The hole is **13 × 9 mm** (plug 11 × 7 + 1 mm all round) with **R2.5 corners** and a **45° lead-in** on the outside, centred at y 8.85 / z 63.6 (if the CAD kernel cannot build the lead-in loft, the script falls back to a straight cut and says so). In print orientation its roof is a
-9 mm bridge, which is fine (the checker allows 15 mm) - that is why it can be a real hole instead of a slot.
+The hole is **13 × 7 mm** (plug 11 × 7: 1 mm margin in z, none in y; it was 13 × 9) with **R1 corners** and a **45° lead-in** on the outside, centred at
+y 7.85 / z 63.6 (if the CAD kernel cannot build the lead-in loft, the script falls back to a straight cut and says so). The front edge stays where it
+was (y 4.35) and the rear 2 mm is filled (owner's first print: the 9 mm hole had spare room at the back only). The old R2.5 corners would pinch the
+plug's corners in a 7 mm deep hole (at the plug's 11 mm height the hole was only 8 mm wide at the y edges), hence R1. In print orientation its roof is a
+11 mm bridge, which is fine (the checker allows 15 mm) - that is why it can be a real hole instead of a slot.
 
 Why up there: a straight plug cannot leave downwards (the stand's base is only ~10 mm below the body) and a plug lower on the side would hit the stand arm as soon as the body tilts.
 **Above the pivot the plug stays clear of the arm at every angle** (checked −40…+40° in 5° steps; plug 19.2 mm from the pivot axis). The same cable powers, flashes and updates the ESP32.
@@ -98,9 +114,9 @@ The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1
 ## Parts (all support-free, checked with `hardware/tools/check_printability.py`)
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
-| `sniffy2_front_shell` | front face down | white PLA/PETG | 36 g (29.4 cm³) |
-| `sniffy2_back_cover` | outer face down | white PLA/PETG | 17 g (14.0 cm³) |
-| `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 1 g (two Ø2 pegs in the e-paper's Ø3 holes, 24 mm apart) |
+| `sniffy2_front_shell` | front face down | white PLA/PETG | 37 g (29.5 cm³) |
+| `sniffy2_back_cover` | outer face down | white PLA/PETG | 18 g (14.3 cm³) |
+| `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 4 g (3.1 cm³): U with two Ø3 × 2 mm pins in the e-paper's Ø3 holes, 24 mm apart |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 
 Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 49 m).
@@ -118,7 +134,7 @@ The model is designed and checked for **0,2 mm layers at 45°** (`hardware/tools
 | Nozzle / extrusion width | 0.4 mm / 0.4-0.45 mm | |
 | First layer | 0.2 mm (0.25 for adhesion) | large flat first layer, **no brim** needed; a 3 mm brim is only useful for the tiny `sniffy2_disp_support` |
 | Orientation | **as exported** (front shell front face down, back cover outer face down, display support flat side down) | **no supports** (checked layer by layer) |
-| Bridges/cooling | normal cooling; the USB-C port in the right wall is a 9 mm bridge (limit 15 mm) | fine at 0.2 mm |
+| Bridges/cooling | normal cooling; the USB-C port in the right wall is an 11 mm bridge (limit 15 mm) | fine at 0.2 mm |
 | Material | **white PLA or PETG** | PLA is fine for the snap arms (they bend in the plane, not across the layers); PETG is tougher and more forgiving for repeated opening; stand parts PETG. The colour does not change the BH1750 reading: the sensor looks through the **open Ø5 hole**, so the light is direct and the lux factor is ≈ 1 (see [enclosure.md](enclosure.md)); white only reflects a little more oblique light in the bore and is slightly translucent, black would be marginally more light-tight — neither is needed |
 
 ## Assembly
