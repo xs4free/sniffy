@@ -44,10 +44,11 @@ P = dict(
     socket_h=8.5, hdr_body=2.9,     # female socket body (spec sheet: 8.5 mm), male header plastic (ESP32 measured 2.9): module PCB back face sits socket_h + hdr_body in front of the PCB
     carrier_t=1.6,
     post_pin_r=1.0, post_pin_hole=1.1, post_pin_over=1.4, cover_post_gap=0.2,
-    # carrier posts, front shell AND back cover: square instead of round (owner: easier and sturdier to print). Side 6.5 mm =
+    # carrier posts in the FRONT SHELL: square instead of round (owner: easier and sturdier to print). Side 6.5 mm =
     # 42 mm2 of cross-section (a Ø6 shoulder was 28 mm2). The post at (42.0, 45.0) is capped at 6.0 in x: the display
     # module's right edge is at x 38.8 (0.2 mm gap). A round Ø7 shoulder touched the display glass at (6, 55.5) (0.9 mm3);
-    # the 6.5 square keeps 0.5 mm there and at (-6, 18).
+    # the 6.5 square keeps 0.5 mm there and at (-6, 18). (The back cover only has 2 square posts at the mounting holes
+    # (-6, 18) and (6, 55.5) plus 5 square pads on empty PCB spots: COVER_HOLE_POSTS / COVER_PAD_POSTS below.)
     post_w=6.5, post_rect={(42.0, 45.0): (6.0, 6.5)},
     # modules (thickness of the PCB; heights of the tallest parts on the wall side)
     radar_t=1.0, bh_t=1.6, bh_chip_h=0.9, bh_sensor_u=12.0, bh_win_d=5.0,
@@ -61,7 +62,7 @@ P = dict(
     # USB-C plug overmould: 11 mm wide and 7 mm thick (owner measured two cables: 11 x 6 and 11 x 7). The notch gets a generous margin so
     # any of them fits without touching the wall.
     plug_w=11.0, plug_t=7.0, plug_len=25.0,
-    notch_margin=1.0, notch_r=2.5,             # USB port: plug 11 x 7 mm + 1 mm all round, R2.5 corners, closed hole through the wall     # notch: plug width + 2 x 2 mm in z, front edge 1.5 mm in front of the plug's front face
+    notch_margin=1.0, notch_r=1.0,             # USB port: hole 13 mm in z (plug 11 + 1 mm each side) x 7 mm in y (plug 7, no margin; was 9), R1 corners (R2.5 pinched the plug's corners at 7 mm depth), closed hole through the wall
     # engraved name + peeking dog (identical to v0.2)
     logo_text="Sniffy", logo_size=9.0, logo_depth=0.6, logo_text_x=0.0, logo_text_z=12.0, logo_steps=6,
     logo_dog=True, logo_dog_stroke=0.8, logo_eye_gap=15.0,
@@ -199,10 +200,14 @@ bh_hole_x = bh[2] - bh_sensor_u                    # the light sensor chip sits 
 frame_zc = (dp[1] + dp[3]) / 2
 win_hw, win_hh = frame_w / 2 - win_inset, frame_h / 2 - win_inset
 jz, jx = GEO["esp_usb"]["z"], GEO["esp_usb"]["x_mouth"]   # the SuperMini's USB-C: centre height and mouth position
-# the SuperMini's USB-C stands on its component face (which faces the PCB): the connector is esp_top tall, so the plug is centred esp_t + esp_top/2 behind the module PCB's back face
-plug_c = y_back("ESP32-C3 SuperMini") + esp_t + esp_top / 2
-plug_y0 = plug_c - plug_t / 2
-plug_y1 = plug_c + plug_t / 2
+# The SuperMini's USB-C stands on its component face (which faces the PCB): the connector is esp_top tall on the module PCB's
+# back face (y_back 6.1), so the plug is centred at y_back + esp_top/2 = 7.8. The old model added esp_t there (8.85), 1 mm
+# too far back: the owner's print showed 2 mm spare at the back of the 9 mm hole and none at the front.
+# USB-C port hole: 13 mm in z (plug 11 + 1 mm each side), 7 mm in y (was 9): the front edge stays at y 4.35 where it was
+# and the rear 2 mm is filled (owner) - the plug (7 mm thick) fills the hole in y. plug_c is the centre used in the reports.
+port_y0, port_y1 = 4.35, 11.35
+plug_c = (port_y0 + port_y1) / 2                                # 7.85 (connector centre 7.8)
+plug_y0, plug_y1 = port_y0 + 0.05, port_y1 - 0.05          # 0.05 mm clearance in the model: coincident faces break the overlap check
 snap_top_x, snap_bot_x = tuple(snap_top_x), tuple(snap_bot_x)
 DET_ANGLES = [a_ for a_ in range(-int(det_range), int(det_range) + 1, int(det_step))]
 
@@ -232,7 +237,7 @@ for (px, pz) in GEO["holes"]:
 # up with an opening in the front wall: the e-paper with the window, because the visible frame is only 0.25 mm wider than
 # the window on each side. Every other module is held in x/z by its socket on the carrier PCB (the pins of the 6 carrier
 # posts locate the PCB in the shell); the other openings leave much more margin: the O5 light hole over the BH1750 chip
-# about +-1 mm, the radar skin (20 x 14) and the USB-C port (13 x 9) about 1 mm.
+# about +-1 mm, the radar skin (20 x 14) and the USB-C port (13 x 7) about 1 mm.
 BRACKETED = {"WeAct 2.13 e-paper"}
 brk_y1 = max(y_back(n_) for n_ in MOD) + brk_over
 for name in BRACKETED:
@@ -258,7 +263,7 @@ cuts.append(cyl_y(bh_hole_x, strip_zc, bh_win_d / 2, -1, t_front + 0.6))
 # the outside gets a 45-degree lead-in so it reads as a connector.
 def _port_profile(x, d=0.0, r=notch_r):
     """closed (y, z) profile at plane x: rounded rectangle, grown by d on every side"""
-    y0, y1 = plug_c - plug_t / 2 - notch_margin - d, plug_c + plug_t / 2 + notch_margin + d
+    y0, y1 = port_y0 - d, port_y1 + d
     z0, z1 = jz - plug_w / 2 - notch_margin - d, jz + plug_w / 2 + notch_margin + d
     rr = r + d
     pts = []
@@ -519,27 +524,45 @@ for z0 in (58.0, 61.6, 65.2):
     ccuts.append(box(16.0, 36.0, Ds - 0.1, D + 0.1, z0, z0 + slot))
 ccuts.append(box(-pry_w / 2, pry_w / 2, Ds - 0.1, Ds + pry_d, -0.1, pry_h))   # coin notch: twist a coin here to lift the cover
 cover = cut_all(fuse_all(cover, snap_arms + snap_posts), ccuts).removeSplitter()
-# 3 clamping posts: they press (0.2 mm gap) on the PCB's back face at the mounting holes; the pin tip goes into a blind hole
+# Clamping posts: they press (0.2 mm gap) on the PCB's back face. The four posts at mounting holes near the edges are GONE:
+# being that close to the side/bottom walls they hit the front shell's rim (the square posts at (42.5, 12), (42.0, 45.0) and
+# (-42.0, 47.0) even dipped 0.4-1.15 mm into the side walls) so the cover could not be pushed on far enough for the snap
+# arms to engage (owner's first print). Only the two interior holes keep a post with a blind hole for the pin tip; the
+# other clamping comes from plain pads on empty spots of the PCB (no pin or solder joint behind them). The pin tips at the
+# four removed holes stay uncovered in the back cavity.
+COVER_HOLE_POSTS = [(-6.0, 18.0), (6.0, 55.5)]
+COVER_PAD_POSTS = [(-20.0, 27.0), (28.0, 30.0), (28.0, 50.0), (-18.0, 54.5), (-34.0, 54.0)]
 cover_posts = []
-for (px, pz) in GEO["holes"]:
+for (px, pz) in COVER_HOLE_POSTS:
     _wx, _wz = post_rect.get((px, pz), (post_w, post_w))      # same square footprint as the front-shell posts
     p_ = box(px - _wx / 2, px + _wx / 2, carrier_y1 + cover_post_gap, Ds + 0.05, pz - _wz / 2, pz + _wz / 2)
     cover_posts.append(p_.cut(cyl_y(px, pz, post_pin_r + 0.3, carrier_y1 + cover_post_gap - 0.1, y_tip + 1.0)))
+for (px, pz) in COVER_PAD_POSTS:                              # square pads, flat on the PCB back (no hole)
+    cover_posts.append(box(px - post_w / 2, px + post_w / 2, carrier_y1 + cover_post_gap, Ds + 0.05, pz - post_w / 2, pz + post_w / 2))
 cover = fuse_all(cover, cover_posts)
 
 
 
 # ----------------------------------------------------------------------------- DISPLAY SUPPORT (separate printed part)
-# The e-paper hangs on its 2x4 socket at one end only; pressing the other end would flex it. A small printed wall stands on the carrier PCB and
-# pegs into the two mounting holes at the module's right end (assumed O3 holes, 66 x 24 mm apart, so u = 69 mm from the header end -> x = 35.8).
+# The e-paper hangs on its 2x4 socket at one end only; pressing the other end would flex it. A U-shaped printed wall stands on the
+# carrier PCB behind the display: the base bar at the module's right end pegs into its two O3 holes (pins O3 x 2 mm long, through
+# the 1.6 mm module PCB + 0.4 mm proud) and two legs run under the module's top and bottom edges up to the module's centre
+# (x 2.8: half the e-paper). Printed on its carrier side the U is a wide, stable footprint (the old 2.5 x 27 mm single wall fell
+# over, owner's first print).
 _sup_x = 35.8                     # x of the module's right-end holes (from board_geometry: module x 0 + 69 mm)
 _sup_z = [24.75, 48.75]           # z of those holes (v = 3 and v = 27 mm from the module's top edge)
 _ymod = y_back("WeAct 2.13 e-paper")            # module PCB back face (the support presses on it)
-_sup_t, _sup_peg_l = 2.5, 1.6                   # wall thickness in x, peg length into the module
-disp_support = box(_sup_x - _sup_t / 2, _sup_x + _sup_t / 2, _ymod, carrier_y0,
-                   min(_sup_z) - 1.75, max(_sup_z) + 1.25)      # stays between the display pocket's corner brackets
-for _z in _sup_z:                               # pegs into the module's two right-end holes (locate it in x and z)
-    disp_support = disp_support.fuse(cyl_y(_sup_x, _z, 1.0, _ymod - _sup_peg_l, _ymod + 0.1))
+_sup_t = 3.0                      # wall thickness: 3.0 = the O3 pins are flush with the bar; legs 3.0 in z
+_sup_peg_r, _sup_peg_l = 1.5, 2.0 # O3 pins, 2 mm long (owner)
+_sup_x0 = 2.8                     # legs reach to the module centre (module x -33.2..38.8): half the e-paper
+_sup_z0, _sup_z1 = 22.7, 50.8     # z extent of the U: 0.2 mm clear of the display's corner brackets (20.5..21.5, 52..53)
+disp_support = box(_sup_x - _sup_t / 2, _sup_x + _sup_t / 2, _ymod, carrier_y0, _sup_z0, _sup_z1)        # base bar
+disp_support = disp_support.fuse(box(_sup_x0, _sup_x + _sup_t / 2, _ymod, carrier_y0, _sup_z0, _sup_z0 + _sup_t))   # bottom leg
+disp_support = disp_support.fuse(box(_sup_x0, _sup_x + _sup_t / 2, _ymod, carrier_y0, _sup_z1 - _sup_t, _sup_z1))   # top leg
+for _z in _sup_z:                 # pins into the module's two right-end holes (O3, 2 mm long; 0.4 mm tip chamfer)
+    _pin = cyl_y(_sup_x, _z, _sup_peg_r, _ymod - _sup_peg_l, _ymod + 0.1)
+    _pin = _pin.cut(Part.makeCone(_sup_peg_r, 1.1, 0.4, V(_sup_x, _ymod - _sup_peg_l, _z), V(0, 1, 0)))
+    disp_support = disp_support.fuse(_pin)
 
 # ----------------------------------------------------------------------------- MOCK-UPS (fit checks; simplified stand-ins)
 def dedupe(pts):
@@ -616,11 +639,12 @@ report.append("INTERFERENCE USB-C plug (%.1f x %.1f, %.0f mm out of the PCB edge
 _rmin = math.hypot(plug_y0 - pivot_y, (jz - plug_w / 2) - pivot_z)
 report.append("PLUG nearest point is %.1f mm from the pivot axis (the stand arm's round end has r=%.0f, its strap lies below the pivot, the plug above it): %s" % (_rmin, arm_w / 2,
               "OK" if _rmin > arm_w / 2 + 1.0 and (jz - plug_w / 2) > pivot_z else "<-- CHECK"))
-report.append("DISPLAY SUPPORT: wall %.1f x %.1f x %.1f mm at x %.1f, pegs into the module holes at z %s (assumed O3, from the module's u=69/v=3 and v=27), pins into the carrier"
-              % (_sup_t, carrier_y0 - _ymod, max(_sup_z) - min(_sup_z) + 8.0, _sup_x, _sup_z))
+report.append("DISPLAY SUPPORT: U %.1f mm walls at x %.1f, bar z %.1f..%.1f, legs z %.1f..%.1f and %.1f..%.1f from x %.1f (module centre), height %.1f (y %.1f..%.1f), O%.0f x %.1f mm pins at z %s (module holes)"
+              % (_sup_t, _sup_x, _sup_z0, _sup_z1, _sup_z0, _sup_z0 + _sup_t, _sup_z1 - _sup_t, _sup_z1, _sup_x0,
+                 carrier_y0 - _ymod, _ymod, carrier_y0, 2 * _sup_peg_r, _sup_peg_l, _sup_z))
 report.append("PLUG y %.2f .. %.2f at z %.1f (centred on the SuperMini's USB-C, behind the front wall)" % (plug_y0, plug_y1, jz))
-report.append("USB-C PORT in the right wall: closed hole %.1f x %.1f mm (plug %.0f x %.0f + 1 mm all round) with R%.0f corners and a 45-degree lead-in outside, centred at y %.2f, z %.1f"
-              % (plug_w + 2 * notch_margin, plug_t + 2 * notch_margin, plug_w, plug_t, notch_r, plug_c, jz))
+report.append("USB-C PORT in the right wall: closed hole %.1f x %.1f mm (plug %.0f x %.0f: %.0f mm margin in z, none in y; front edge y %.2f as before) with R%.0f corners and a 45-degree lead-in outside, centred at y %.2f, z %.1f"
+              % (plug_w + 2 * notch_margin, port_y1 - port_y0, plug_w, plug_t, notch_margin, port_y0, notch_r, plug_c, jz))
 # tilt: the plug turns with the body about the pivot and must not hit the (v0.2) stand arm. Body frame -> stand frame: z + 5 (gap_bottom); arm: y 2..18 at x 46..49.2
 _gap_b, _arm_in, _arm_t = 5.0, W / 2 - arm_preload, 3.2
 _pz = _gap_b + pivot_z
