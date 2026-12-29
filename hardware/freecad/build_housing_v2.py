@@ -695,6 +695,13 @@ report.append("LOGO vs radar skin: skin x %.1f..%.1f (z %.1f..%.1f), engraving x
               % (_rr[0], _rr[2], _rr[1], _rr[3], _lb.XMin, _lb.XMax, "clear by %.1f mm" % _gap if _gap > 0 else "overlaps",
                  _skin_vol, "OK (no stroke over the 0.8 mm skin)" if _skin_vol < 1e-4 else "<-- CHECK a stroke lies over the thin skin"))
 
+# ----------------------------------------------------------------------------- USB-C PORT TEST PIECE
+# A cut-out around the USB-C port that keeps the front wall (front face at y = 0) as the datum, so the hole position
+# relative to the front (front edge y 4.35, rear y 11.35, hole 13 x 7 mm) can be test-printed without printing the whole
+# front shell. Cut from the finished shell: x 42..50 (right side wall), y 0..14 (front wall + port + 2.6 mm behind it),
+# z 54..76 (port + top wall for stiffness). Printed like the shell: front face down.
+usb_test = shell.common(box(42.0, 50.0, 0.0, 14.0, 54.0, H))
+
 # ----------------------------------------------------------------------------- document + export
 stl_dir = os.path.abspath(os.path.join(here, "..", "stl"))
 os.makedirs(stl_dir, exist_ok=True)
@@ -734,7 +741,8 @@ _sp = disp_support.copy()
 _sp.rotate(V(0, 0, 0), V(1, 0, 0), -90)                      # y up, carrier side on the bed: the pegs at the module end point up
 _b = _sp.BoundBox
 export("sniffy2_disp_support", _sp, 0, (-(_b.XMin + _b.XMax) / 2, -_b.YMin, -_b.ZMin))
+export("sniffy2_usb_port_test", usb_test, 90, (0, 0, 0))      # same orientation as the shell: front face down
 # CI counts these lines ("valid=True") to make sure every part was built - keep them
-for _n_, _s_ in (("shell", shell), ("cover", cover), ("disp_support", disp_support)):
+for _n_, _s_ in (("shell", shell), ("cover", cover), ("disp_support", disp_support), ("usb_test", usb_test)):
     report.append("PART %s valid=%s volume %.0f mm3 (%.0f g PLA)" % (_n_, _s_.isValid(), _s_.Volume, _s_.Volume * 1.24e-3))
 print("\n".join(report))
