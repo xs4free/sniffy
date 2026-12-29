@@ -111,12 +111,15 @@ Why up there: a straight plug cannot leave downwards (the stand's base is only ~
 **Above the pivot the plug stays clear of the arm at every angle** (checked −40…+40° in 5° steps; plug 19.2 mm from the pivot axis). The same cable powers, flashes and updates the ESP32.
 The ESP32 has no corner brackets (its socket fixes it and the USB-C port has ±1 mm margin); earlier the two left ones existed because the right ones were in the plug's way.
 
+**USB-C port test piece:** `hardware/stl/sniffy2_usb_port_test.stl` is a 5 × 22 × 14 mm cut-out of the right side wall around the port, cut from the finished shell and printed in the same orientation (front face down, no supports). The front wall is included as the datum: its outer face is the bed (y = 0 in the body frame), so the hole's front edge sits **4.35 mm above the bed**, the hole is 13 mm wide (z) × 7 mm high and the rear edge is at 11.35 mm. Print this first to check the plug fit without printing the whole front shell.
+
 ## Parts (all support-free, checked with `hardware/tools/check_printability.py`)
 | STL | Print orientation | Material | Mass (solid estimate) |
 |---|---|---|---|
 | `sniffy2_front_shell` | front face down | white PLA/PETG | 37 g (29.5 cm³) |
 | `sniffy2_back_cover` | outer face down | white PLA/PETG | 18 g (14.3 cm³) |
 | `sniffy2_disp_support` | carrier side down (as exported) | white PLA/PETG | 4 g (3.1 cm³): U with two Ø3 × 2 mm pins in the e-paper's Ø3 holes, 24 mm apart |
+| `sniffy2_usb_port_test` | front face down (like the shell) | white PLA/PETG | 1 g (0.6 cm³): USB-C port check piece |
 | stand, pivot pins, wall bracket, cable clip | unchanged, see [`enclosure.md`](enclosure.md) | PETG | – |
 
 Print times are not measured yet (the shell is a little lighter than v0.2's 3 h 49 m).
